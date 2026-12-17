@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Agent for Acquisitions 3.0"
+description = "Institutional real estate development and acquisitions underwriting workbench featuring multi-year DCF, development yield-on-cost and residual land value modeling, LP/GP promote waterfalls, AI OM/Rent Roll/T-12 document parsing and cross-document reconciliation, Dealpath-style pipeline governance, configurable Buy Box presets, due diligence checklists, and live-formula Excel (.xlsx) and IC memo exports."
+version = "1.0.0"
+id = "artifacts/acquisitions-agent"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23232
+
+[services.development]
+run = "pnpm --filter @workspace/acquisitions-agent run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/acquisitions-agent", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/acquisitions-agent/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23232"
+BASE_PATH = "/"

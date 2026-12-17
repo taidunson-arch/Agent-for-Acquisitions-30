@@ -1,0 +1,966 @@
+import { Router, type IRouter } from "express";
+import crypto from "node:crypto";
+import { eq, desc, inArray } from "drizzle-orm";
+import {
+  db,
+  buyBoxesTable,
+  dealsTable,
+  dealDocumentsTable,
+  dealCompsTable,
+  ddChecklistItemsTable,
+  type BuyBoxRow,
+  type DealRow,
+} from "@workspace/db";
+import {
+  CreateDealBody,
+  UpdateDealBody,
+  RunUnderwritingBody,
+  CompareDealsBody,
+  ParseDealDocumentBody,
+  CreateChecklistItemBody,
+  UpdateChecklistItemBody,
+  AddDealCompBody,
+  CreateBuyBoxBody,
+  UpdateBuyBoxBody,
+} from "@workspace/api-zod";
+import {
+  buildUnderwritingReport,
+  generateIcMemoAndLoi,
+} from "../lib/underwritingEngine";
+import { parseRealEstateDocument } from "../lib/documentParser";
+import { buildExcelUnderwritingModel } from "../lib/excelExport";
+import { ensureSeeded } from "../lib/seedData";
+
+const router: IRouter = Router();
+
+// Ensure seed data exists on first API hit
+router.use(async (_req, _res, next) => {
+  try {
+    await ensureSeeded();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
+async function resolveBuyBox(
+  buyBoxId: string | null | undefined,
+  strategy: string,
+  allBuyBoxes: BuyBoxRow[],
+): Promise<BuyBoxRow> {
+  if (buyBoxId) {
+    const found = allBuyBoxes.find((b) => b.id === buyBoxId);
+    if (found) return found;
+  }
+  const byStrategy = allBuyBoxes.find((b) => b.strategy === strategy);
+  if (byStrategy) return byStrategy;
+  const def = allBuyBoxes.find((b) => b.isDefault);
+  if (def) return def;
+  return (
+    allBuyBoxes[0] ?? {
+      id: "bb-fallback",
+      name: "Default Institutional Buy Box",
+      versionTag: "acq3-default-2026",
+      strategy: "value_add",
+      minLeveredIrrPct: 15,
+      minEquityMultiple: 1.8,
+      minDevSpreadBps: 125,
+      minDscr: 1.25,
+      maxLtcPct: 70,
+      maxMarketConcentrationCount: 5,
+      maxAssetTypeConcentrationCount: 8,
+      strongAdvantageScore: 72,
+      negotiateScore: 52,
+      isDefault: true,
+      updatedAt: new Date(),
+    }
+  );
+}
+
+function serializeBuyBox(b: BuyBoxRow) {
+  return {
+    id: b.id,
+    name: b.name,
+    versionTag: b.versionTag,
+    strategy: b.strategy,
+    minLeveredIrrPct: b.minLeveredIrrPct,
+    minEquityMultiple: b.minEquityMultiple,
+    minDevSpreadBps: b.minDevSpreadBps,
+    minDscr: b.minDscr,
+    maxLtcPct: b.maxLtcPct,
+    maxMarketConcentrationCount: b.maxMarketConcentrationCount,
+    maxAssetTypeConcentrationCount: b.maxAssetTypeConcentrationCount,
+    strongAdvantageScore: b.strongAdvantageScore,
+    negotiateScore: b.negotiateScore,
+    isDefault: b.isDefault,
+    updatedAt: b.updatedAt.toISOString(),
+  };
+}
+
+async function assembleDealDetail(dealId: string) {
+  const [deal] = await db
+    .select()
+    .from(dealsTable)
+    .where(eq(dealsTable.id, dealId));
+  if (!deal) return null;
+
+  const [allDeals, allBuyBoxes, documents, comps, checklist] =
+    await Promise.all([
+      db.select().from(dealsTable),
+      db.select().from(buyBoxesTable),
+      db
+        .select()
+        .from(dealDocumentsTable)
+        .where(eq(dealDocumentsTable.dealId, dealId))
+        .orderBy(desc(dealDocumentsTable.uploadedAt)),
+      db
+        .select()
+        .from(dealCompsTable)
+        .where(eq(dealCompsTable.dealId, dealId)),
+      db
+        .select()
+        .from(ddChecklistItemsTable)
+        .where(eq(ddChecklistItemsTable.dealId, dealId)),
+    ]);
+
+  const buyBox = await resolveBuyBox(deal.buyBoxId, deal.strategy, allBuyBoxes);
+  const report = buildUnderwritingReport({
+    deal,
+    buyBox,
+    documents,
+    allDeals,
+    compsCount: comps.length,
+  });
+
+  return {
+    id: deal.id,
+    dealName: deal.dealName,
+    address: deal.address,
+    market: deal.market,
+    submarket: deal.submarket,
+    assetType: deal.assetType,
+    strategy: deal.strategy,
+    stage: deal.stage,
+    sponsorName: deal.sponsorName,
+    brokerName: deal.brokerName,
+    buyBoxId: deal.buyBoxId,
+    notes: deal.notes,
+    assumptions: deal.assumptions,
+    report,
+    documents: documents.map((d) => ({
+      id: d.id,
+      dealId: d.dealId,
+      docType: d.docType,
+      fileName: d.fileName,
+      uploadedAt: d.uploadedAt.toISOString(),
+      parsedByAi: d.parsedByAi,
+      extractedUnits: d.extractedUnits,
+      extractedAskingPrice: d.extractedAskingPrice,
+      extractedInPlaceRent: d.extractedInPlaceRent,
+      extractedMarketRent: d.extractedMarketRent,
+      extractedTrailingNoi: d.extractedTrailingNoi,
+      extractedOpexRatioPct: d.extractedOpexRatioPct,
+      extractedVacancyPct: d.extractedVacancyPct,
+      redFlags: d.redFlags ?? [],
+      summary: d.summary,
+    })),
+    comps: comps.map((c) => ({
+      id: c.id,
+      dealId: c.dealId,
+      address: c.address,
+      distanceMi: c.distanceMi,
+      units: c.units,
+      yearBuilt: c.yearBuilt,
+      pricePerUnit: c.pricePerUnit,
+      capRatePct: c.capRatePct,
+      avgRent: c.avgRent,
+      saleDate: c.saleDate,
+      source: c.source,
+    })),
+    checklist: checklist.map((item) => ({
+      id: item.id,
+      dealId: item.dealId,
+      category: item.category,
+      title: item.title,
+      status: item.status,
+      owner: item.owner,
+      dueDate: item.dueDate,
+      notes: item.notes,
+    })),
+    createdAt: deal.createdAt.toISOString(),
+    updatedAt: deal.updatedAt.toISOString(),
+  };
+}
+
+async function buildDealSummaries(deals: DealRow[]) {
+  const [allBuyBoxes, allDocs, allComps, allChecklist] = await Promise.all([
+    db.select().from(buyBoxesTable),
+    db.select().from(dealDocumentsTable),
+    db.select().from(dealCompsTable),
+    db.select().from(ddChecklistItemsTable),
+  ]);
+
+  return Promise.all(
+    deals.map(async (deal) => {
+      const docs = allDocs.filter((d) => d.dealId === deal.id);
+      const comps = allComps.filter((c) => c.dealId === deal.id);
+      const checks = allChecklist.filter((c) => c.dealId === deal.id);
+      const buyBox = await resolveBuyBox(deal.buyBoxId, deal.strategy, allBuyBoxes);
+      const report = buildUnderwritingReport({
+        deal,
+        buyBox,
+        documents: docs,
+        allDeals: deals,
+        compsCount: comps.length,
+      });
+      const openFlagsCount =
+        checks.filter((c) => c.status === "flagged").length +
+        report.reconciliation.filter(
+          (r) => r.severity === "critical" || r.severity === "warning",
+        ).length;
+
+      return {
+        id: deal.id,
+        dealName: deal.dealName,
+        address: deal.address,
+        market: deal.market,
+        submarket: deal.submarket,
+        assetType: deal.assetType,
+        strategy: deal.strategy,
+        stage: deal.stage,
+        sponsorName: deal.sponsorName,
+        units: deal.assumptions.units,
+        askingPrice: deal.assumptions.askingPrice,
+        totalDevelopmentCost: report.metrics.totalDevelopmentCost,
+        verdict: report.verdict,
+        score: report.scores.total,
+        leveredIrrPct: report.metrics.leveredIrrPct,
+        equityMultiple: report.metrics.equityMultiple,
+        stabilizedYocPct: report.metrics.stabilizedYocPct,
+        devSpreadBps: report.metrics.devSpreadBps,
+        year1Dscr: report.metrics.year1Dscr,
+        modelConfidencePct: report.modelConfidencePct,
+        documentsCount: docs.length,
+        openFlagsCount,
+        updatedAt: deal.updatedAt.toISOString(),
+      };
+    }),
+  );
+}
+
+// ── Portfolio Summary ──────────────────────────────────────────────────
+router.get("/portfolio/summary", async (_req, res, next) => {
+  try {
+    const allDeals = await db
+      .select()
+      .from(dealsTable)
+      .orderBy(desc(dealsTable.updatedAt));
+    const summaries = await buildDealSummaries(allDeals);
+    const active = summaries.filter((d) => d.stage !== "passed");
+
+    const totalPipelineBasis = active.reduce(
+      (s, d) => s + d.totalDevelopmentCost,
+      0,
+    );
+    const totalUnits = active.reduce((s, d) => s + d.units, 0);
+    const avgScore =
+      active.length > 0
+        ? Math.round(
+            (active.reduce((s, d) => s + d.score, 0) / active.length) * 10,
+          ) / 10
+        : 0;
+    const avgLeveredIrrPct =
+      active.length > 0
+        ? Math.round(
+            (active.reduce((s, d) => s + d.leveredIrrPct, 0) / active.length) *
+              10,
+          ) / 10
+        : 0;
+    const avgDevSpreadBps =
+      active.length > 0
+        ? Math.round(
+            active.reduce((s, d) => s + d.devSpreadBps, 0) / active.length,
+          )
+        : 0;
+    const strongAdvantageCount = active.filter(
+      (d) => d.verdict === "STRONG ADVANTAGE",
+    ).length;
+
+    const stages = [
+      "intake",
+      "screening",
+      "underwriting",
+      "loi",
+      "due_diligence",
+      "ic_approved",
+      "closed",
+      "passed",
+    ] as const;
+
+    const stageBreakdown = stages.map((stage) => {
+      const matching = summaries.filter((d) => d.stage === stage);
+      return {
+        stage,
+        count: matching.length,
+        totalBasis: matching.reduce((s, d) => s + d.totalDevelopmentCost, 0),
+      };
+    });
+
+    const marketMap = new Map<string, { count: number; totalBasis: number }>();
+    for (const d of active) {
+      const cur = marketMap.get(d.market) ?? { count: 0, totalBasis: 0 };
+      cur.count += 1;
+      cur.totalBasis += d.totalDevelopmentCost;
+      marketMap.set(d.market, cur);
+    }
+    const marketExposure = Array.from(marketMap.entries())
+      .map(([market, v]) => ({
+        market,
+        count: v.count,
+        totalBasis: v.totalBasis,
+        sharePct:
+          totalPipelineBasis > 0
+            ? Math.round((v.totalBasis / totalPipelineBasis) * 1000) / 10
+            : 0,
+      }))
+      .sort((a, b) => b.totalBasis - a.totalBasis);
+
+    const topDeals = [...summaries]
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5);
+
+    res.json({
+      totalDeals: summaries.length,
+      activeDeals: active.length,
+      totalPipelineBasis,
+      totalUnits,
+      avgScore,
+      avgLeveredIrrPct,
+      avgDevSpreadBps,
+      strongAdvantageCount,
+      stageBreakdown,
+      marketExposure,
+      benchmarks: [
+        { label: "5Y US Treasury", value: "4.28%", delta: "-6 bps WoW" },
+        { label: "SOFR 30-Day Avg", value: "4.35%", delta: "Flat" },
+        { label: "Freddie Mac 5Y Agency", value: "6.35%", delta: "+185–210 bps" },
+        { label: "Construction Debt (SOFR+)", value: "6.95%", delta: "+260 bps" },
+        { label: "Sun Belt MF Exit Cap", value: "5.25%", delta: "-10 bps QoQ" },
+      ],
+      topDeals,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ── Deals CRUD ─────────────────────────────────────────────────────────
+router.get("/deals", async (req, res, next) => {
+  try {
+    const allDeals = await db
+      .select()
+      .from(dealsTable)
+      .orderBy(desc(dealsTable.updatedAt));
+    let summaries = await buildDealSummaries(allDeals);
+
+    const stage = typeof req.query.stage === "string" ? req.query.stage : "";
+    const strategy =
+      typeof req.query.strategy === "string" ? req.query.strategy : "";
+    const market = typeof req.query.market === "string" ? req.query.market : "";
+    const search =
+      typeof req.query.search === "string"
+        ? req.query.search.toLowerCase().trim()
+        : "";
+
+    if (stage && stage !== "all") {
+      summaries = summaries.filter((d) => d.stage === stage);
+    }
+    if (strategy && strategy !== "all") {
+      summaries = summaries.filter((d) => d.strategy === strategy);
+    }
+    if (market && market !== "all") {
+      summaries = summaries.filter((d) =>
+        d.market.toLowerCase().includes(market.toLowerCase()),
+      );
+    }
+    if (search) {
+      summaries = summaries.filter(
+        (d) =>
+          d.dealName.toLowerCase().includes(search) ||
+          d.address.toLowerCase().includes(search) ||
+          d.market.toLowerCase().includes(search) ||
+          (d.sponsorName ?? "").toLowerCase().includes(search),
+      );
+    }
+
+    res.json(summaries);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/deals", async (req, res, next) => {
+  try {
+    const parsed = CreateDealBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const id = `deal-${crypto.randomUUID().slice(0, 8)}`;
+    const d = parsed.data;
+    await db.insert(dealsTable).values({
+      id,
+      dealName: d.dealName,
+      address: d.address,
+      market: d.market,
+      submarket: d.submarket ?? null,
+      assetType: d.assetType,
+      strategy: d.strategy,
+      stage: d.stage ?? "intake",
+      sponsorName: d.sponsorName ?? null,
+      brokerName: d.brokerName ?? null,
+      buyBoxId: d.buyBoxId ?? null,
+      notes: d.notes ?? null,
+      assumptions: d.assumptions,
+    });
+
+    // Auto-seed starter institutional due diligence checklist items
+    await db.insert(ddChecklistItemsTable).values([
+      {
+        id: `dd-${crypto.randomUUID().slice(0, 8)}`,
+        dealId: id,
+        category: "financial",
+        title: "Verify T-12 operating statements vs. OM pro forma",
+        status: "open",
+        owner: "Acquisitions",
+        dueDate: null,
+        notes: null,
+      },
+      {
+        id: `dd-${crypto.randomUUID().slice(0, 8)}`,
+        dealId: id,
+        category: "physical",
+        title: "Complete PCA & hard cost / renovation scope review",
+        status: "open",
+        owner: "Construction",
+        dueDate: null,
+        notes: null,
+      },
+      {
+        id: `dd-${crypto.randomUUID().slice(0, 8)}`,
+        dealId: id,
+        category: "debt",
+        title: "Confirm agency / construction lender term sheet & DSCR sizing",
+        status: "open",
+        owner: "Capital Markets",
+        dueDate: null,
+        notes: null,
+      },
+    ]);
+
+    const detail = await assembleDealDetail(id);
+    res.status(201).json(detail);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/deals/compare", async (req, res, next) => {
+  try {
+    const parsed = CompareDealsBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const details = (
+      await Promise.all(parsed.data.dealIds.map((id) => assembleDealDetail(id)))
+    ).filter((d): d is NonNullable<typeof d> => d !== null);
+
+    if (details.length < 2) {
+      res.status(400).json({ error: "Select at least 2 valid deals to compare." });
+      return;
+    }
+
+    const sorted = [...details].sort(
+      (a, b) => b.report.scores.total - a.report.scores.total,
+    );
+    const winner = sorted[0];
+    const runnerUp = sorted[1];
+
+    res.json({
+      deals: details,
+      winnerId: winner.id,
+      summaryNote: `${winner.dealName} leads on risk-adjusted Buy Box score (${winner.report.scores.total}/100 vs. ${runnerUp.dealName} at ${runnerUp.report.scores.total}/100), delivering ${winner.report.metrics.leveredIrrPct.toFixed(1)}% Levered IRR, ${winner.report.metrics.equityMultiple.toFixed(2)}x EMx, and +${winner.report.metrics.devSpreadBps} bps YoC development spread.`,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/deals/:id", async (req, res, next) => {
+  try {
+    const detail = await assembleDealDetail(req.params.id);
+    if (!detail) {
+      res.status(404).json({ error: "Deal not found" });
+      return;
+    }
+    res.json(detail);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch("/deals/:id", async (req, res, next) => {
+  try {
+    const parsed = UpdateDealBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const [existing] = await db
+      .select()
+      .from(dealsTable)
+      .where(eq(dealsTable.id, req.params.id));
+    if (!existing) {
+      res.status(404).json({ error: "Deal not found" });
+      return;
+    }
+    const u = parsed.data;
+    await db
+      .update(dealsTable)
+      .set({
+        ...(u.dealName !== undefined ? { dealName: u.dealName } : {}),
+        ...(u.address !== undefined ? { address: u.address } : {}),
+        ...(u.market !== undefined ? { market: u.market } : {}),
+        ...(u.submarket !== undefined ? { submarket: u.submarket } : {}),
+        ...(u.assetType !== undefined ? { assetType: u.assetType } : {}),
+        ...(u.strategy !== undefined ? { strategy: u.strategy } : {}),
+        ...(u.stage !== undefined ? { stage: u.stage } : {}),
+        ...(u.sponsorName !== undefined ? { sponsorName: u.sponsorName } : {}),
+        ...(u.brokerName !== undefined ? { brokerName: u.brokerName } : {}),
+        ...(u.buyBoxId !== undefined ? { buyBoxId: u.buyBoxId } : {}),
+        ...(u.notes !== undefined ? { notes: u.notes } : {}),
+        ...(u.assumptions !== undefined ? { assumptions: u.assumptions } : {}),
+        updatedAt: new Date(),
+      })
+      .where(eq(dealsTable.id, req.params.id));
+
+    const detail = await assembleDealDetail(req.params.id);
+    res.json(detail);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/deals/:id", async (req, res, next) => {
+  try {
+    const [existing] = await db
+      .select()
+      .from(dealsTable)
+      .where(eq(dealsTable.id, req.params.id));
+    if (!existing) {
+      res.status(404).json({ error: "Deal not found" });
+      return;
+    }
+    await db.delete(dealsTable).where(eq(dealsTable.id, req.params.id));
+    res.json({ deleted: true, id: req.params.id });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/deals/:id/underwrite", async (req, res, next) => {
+  try {
+    const parsed = RunUnderwritingBody.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const [deal] = await db
+      .select()
+      .from(dealsTable)
+      .where(eq(dealsTable.id, req.params.id));
+    if (!deal) {
+      res.status(404).json({ error: "Deal not found" });
+      return;
+    }
+    const [allDeals, allBuyBoxes, documents, comps] = await Promise.all([
+      db.select().from(dealsTable),
+      db.select().from(buyBoxesTable),
+      db
+        .select()
+        .from(dealDocumentsTable)
+        .where(eq(dealDocumentsTable.dealId, deal.id)),
+      db
+        .select()
+        .from(dealCompsTable)
+        .where(eq(dealCompsTable.dealId, deal.id)),
+    ]);
+
+    const buyBox = await resolveBuyBox(
+      parsed.data.buyBoxId ?? deal.buyBoxId,
+      deal.strategy,
+      allBuyBoxes,
+    );
+    const report = buildUnderwritingReport({
+      deal,
+      assumptionsOverride: parsed.data.assumptionsOverride,
+      buyBox,
+      documents,
+      allDeals,
+      compsCount: comps.length,
+    });
+    res.json(report);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ── AI Document Ingestion & Reconciliation ─────────────────────────────
+router.post("/deals/:id/documents/parse", async (req, res, next) => {
+  try {
+    const parsed = ParseDealDocumentBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const [deal] = await db
+      .select()
+      .from(dealsTable)
+      .where(eq(dealsTable.id, req.params.id));
+    if (!deal) {
+      res.status(404).json({ error: "Deal not found" });
+      return;
+    }
+
+    const { docType, fileName, rawContent, applyToAssumptions } = parsed.data;
+    const extracted = await parseRealEstateDocument(docType, fileName, rawContent);
+
+    const docId = `doc-${crypto.randomUUID().slice(0, 8)}`;
+    await db.insert(dealDocumentsTable).values({
+      id: docId,
+      dealId: deal.id,
+      docType,
+      fileName,
+      rawContent,
+      parsedByAi: extracted.parsedByAi,
+      extractedUnits: extracted.extractedUnits,
+      extractedAskingPrice: extracted.extractedAskingPrice,
+      extractedInPlaceRent: extracted.extractedInPlaceRent,
+      extractedMarketRent: extracted.extractedMarketRent,
+      extractedTrailingNoi: extracted.extractedTrailingNoi,
+      extractedOpexRatioPct: extracted.extractedOpexRatioPct,
+      extractedVacancyPct: extracted.extractedVacancyPct,
+      redFlags: extracted.redFlags,
+      summary: extracted.summary,
+    });
+
+    if (applyToAssumptions) {
+      const nextAssumptions = { ...deal.assumptions };
+      if (extracted.extractedUnits && extracted.extractedUnits > 0) {
+        nextAssumptions.units = extracted.extractedUnits;
+      }
+      if (extracted.extractedAskingPrice && extracted.extractedAskingPrice > 0) {
+        nextAssumptions.askingPrice = extracted.extractedAskingPrice;
+      }
+      if (extracted.extractedInPlaceRent && extracted.extractedInPlaceRent > 0) {
+        nextAssumptions.currentRent = extracted.extractedInPlaceRent;
+      }
+      if (extracted.extractedMarketRent && extracted.extractedMarketRent > 0) {
+        nextAssumptions.marketRent = extracted.extractedMarketRent;
+      }
+      if (extracted.extractedOpexRatioPct && extracted.extractedOpexRatioPct > 0) {
+        nextAssumptions.opexRatioPct = extracted.extractedOpexRatioPct;
+      }
+      if (extracted.extractedVacancyPct != null && extracted.extractedVacancyPct >= 0) {
+        nextAssumptions.vacancyPct = extracted.extractedVacancyPct;
+      }
+      await db
+        .update(dealsTable)
+        .set({ assumptions: nextAssumptions, updatedAt: new Date() })
+        .where(eq(dealsTable.id, deal.id));
+    }
+
+    const detail = await assembleDealDetail(deal.id);
+    res.status(201).json(detail);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/deals/:id/documents/:docId", async (req, res, next) => {
+  try {
+    await db
+      .delete(dealDocumentsTable)
+      .where(eq(dealDocumentsTable.id, req.params.docId));
+    const detail = await assembleDealDetail(req.params.id);
+    if (!detail) {
+      res.status(404).json({ error: "Deal not found" });
+      return;
+    }
+    res.json(detail);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ── Due Diligence Checklist ────────────────────────────────────────────
+router.post("/deals/:id/checklist", async (req, res, next) => {
+  try {
+    const parsed = CreateChecklistItemBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const id = `dd-${crypto.randomUUID().slice(0, 8)}`;
+    const [inserted] = await db
+      .insert(ddChecklistItemsTable)
+      .values({
+        id,
+        dealId: req.params.id,
+        category: parsed.data.category,
+        title: parsed.data.title,
+        status: "open",
+        owner: parsed.data.owner ?? "Acquisitions",
+        dueDate: parsed.data.dueDate ?? null,
+        notes: parsed.data.notes ?? null,
+      })
+      .returning();
+
+    res.status(201).json(inserted);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch("/deals/:id/checklist/:itemId", async (req, res, next) => {
+  try {
+    const parsed = UpdateChecklistItemBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const u = parsed.data;
+    const [updated] = await db
+      .update(ddChecklistItemsTable)
+      .set({
+        ...(u.status !== undefined ? { status: u.status } : {}),
+        ...(u.owner !== undefined ? { owner: u.owner } : {}),
+        ...(u.dueDate !== undefined ? { dueDate: u.dueDate } : {}),
+        ...(u.notes !== undefined ? { notes: u.notes } : {}),
+      })
+      .where(eq(ddChecklistItemsTable.id, req.params.itemId))
+      .returning();
+
+    if (!updated) {
+      res.status(404).json({ error: "Checklist item not found" });
+      return;
+    }
+    res.json(updated);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ── Verified Comps ─────────────────────────────────────────────────────
+router.post("/deals/:id/comps", async (req, res, next) => {
+  try {
+    const parsed = AddDealCompBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const id = `comp-${crypto.randomUUID().slice(0, 8)}`;
+    const [inserted] = await db
+      .insert(dealCompsTable)
+      .values({
+        id,
+        dealId: req.params.id,
+        address: parsed.data.address,
+        distanceMi: parsed.data.distanceMi,
+        units: parsed.data.units,
+        yearBuilt: parsed.data.yearBuilt,
+        pricePerUnit: parsed.data.pricePerUnit,
+        capRatePct: parsed.data.capRatePct,
+        avgRent: parsed.data.avgRent,
+        saleDate: parsed.data.saleDate,
+        source: parsed.data.source ?? "Verified Comp",
+      })
+      .returning();
+
+    res.status(201).json(inserted);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/deals/:id/comps/:compId", async (req, res, next) => {
+  try {
+    await db
+      .delete(dealCompsTable)
+      .where(eq(dealCompsTable.id, req.params.compId));
+    res.json({ deleted: true, id: req.params.compId });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ── Institutional Exports: IC Memo + LOI & Live-Formula Excel (.xlsx) ─
+router.get("/deals/:id/export/ic-memo", async (req, res, next) => {
+  try {
+    const detail = await assembleDealDetail(req.params.id);
+    if (!detail) {
+      res.status(404).json({ error: "Deal not found" });
+      return;
+    }
+    const [deal] = await db
+      .select()
+      .from(dealsTable)
+      .where(eq(dealsTable.id, req.params.id));
+    const memo = generateIcMemoAndLoi(deal, detail.report);
+    res.json(memo);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/deals/:id/export/excel", async (req, res, next) => {
+  try {
+    const detail = await assembleDealDetail(req.params.id);
+    if (!detail) {
+      res.status(404).json({ error: "Deal not found" });
+      return;
+    }
+    const [deal] = await db
+      .select()
+      .from(dealsTable)
+      .where(eq(dealsTable.id, req.params.id));
+    const buf = await buildExcelUnderwritingModel(deal, detail.report);
+    const safeName = deal.dealName
+      .replace(/[^a-zA-Z0-9]+/g, "_")
+      .replace(/^_|_$/g, "");
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="ACQ3_${safeName}_Model.xlsx"`,
+    );
+    res.send(buf);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ── Buy Box Governance ─────────────────────────────────────────────────
+router.get("/buy-boxes", async (_req, res, next) => {
+  try {
+    const rows = await db
+      .select()
+      .from(buyBoxesTable)
+      .orderBy(desc(buyBoxesTable.isDefault), desc(buyBoxesTable.updatedAt));
+    res.json(rows.map(serializeBuyBox));
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/buy-boxes", async (req, res, next) => {
+  try {
+    const parsed = CreateBuyBoxBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const b = parsed.data;
+    const id = `bb-${crypto.randomUUID().slice(0, 8)}`;
+    if (b.isDefault) {
+      await db.update(buyBoxesTable).set({ isDefault: false });
+    }
+    const [inserted] = await db
+      .insert(buyBoxesTable)
+      .values({
+        id,
+        name: b.name,
+        versionTag: b.versionTag,
+        strategy: b.strategy,
+        minLeveredIrrPct: b.minLeveredIrrPct,
+        minEquityMultiple: b.minEquityMultiple,
+        minDevSpreadBps: b.minDevSpreadBps,
+        minDscr: b.minDscr,
+        maxLtcPct: b.maxLtcPct,
+        maxMarketConcentrationCount: b.maxMarketConcentrationCount ?? 5,
+        maxAssetTypeConcentrationCount: b.maxAssetTypeConcentrationCount ?? 8,
+        strongAdvantageScore: b.strongAdvantageScore ?? 72,
+        negotiateScore: b.negotiateScore ?? 52,
+        isDefault: b.isDefault ?? false,
+      })
+      .returning();
+
+    res.status(201).json(serializeBuyBox(inserted));
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch("/buy-boxes/:id", async (req, res, next) => {
+  try {
+    const parsed = UpdateBuyBoxBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const u = parsed.data;
+    if (u.isDefault) {
+      await db.update(buyBoxesTable).set({ isDefault: false });
+    }
+    const [updated] = await db
+      .update(buyBoxesTable)
+      .set({
+        ...(u.name !== undefined ? { name: u.name } : {}),
+        ...(u.versionTag !== undefined ? { versionTag: u.versionTag } : {}),
+        ...(u.strategy !== undefined ? { strategy: u.strategy } : {}),
+        ...(u.minLeveredIrrPct !== undefined
+          ? { minLeveredIrrPct: u.minLeveredIrrPct }
+          : {}),
+        ...(u.minEquityMultiple !== undefined
+          ? { minEquityMultiple: u.minEquityMultiple }
+          : {}),
+        ...(u.minDevSpreadBps !== undefined
+          ? { minDevSpreadBps: u.minDevSpreadBps }
+          : {}),
+        ...(u.minDscr !== undefined ? { minDscr: u.minDscr } : {}),
+        ...(u.maxLtcPct !== undefined ? { maxLtcPct: u.maxLtcPct } : {}),
+        ...(u.maxMarketConcentrationCount !== undefined
+          ? { maxMarketConcentrationCount: u.maxMarketConcentrationCount }
+          : {}),
+        ...(u.maxAssetTypeConcentrationCount !== undefined
+          ? { maxAssetTypeConcentrationCount: u.maxAssetTypeConcentrationCount }
+          : {}),
+        ...(u.strongAdvantageScore !== undefined
+          ? { strongAdvantageScore: u.strongAdvantageScore }
+          : {}),
+        ...(u.negotiateScore !== undefined
+          ? { negotiateScore: u.negotiateScore }
+          : {}),
+        ...(u.isDefault !== undefined ? { isDefault: u.isDefault } : {}),
+        updatedAt: new Date(),
+      })
+      .where(eq(buyBoxesTable.id, req.params.id))
+      .returning();
+
+    if (!updated) {
+      res.status(404).json({ error: "Buy box not found" });
+      return;
+    }
+    res.json(serializeBuyBox(updated));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Keep unused import clean
+void inArray;
+
+export default router;

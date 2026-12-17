@@ -1,0 +1,1318 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.3.0
+  description: Agent for Acquisitions 3.0 — Institutional Real Estate Acquisitions & Development Underwriting API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: portfolio
+    description: Portfolio analytics and governance
+  - name: deals
+    description: Deal pipeline, underwriting, and scenarios
+  - name: documents
+    description: AI document ingestion and cross-document reconciliation
+  - name: buyboxes
+    description: Versioned Buy Box investment criteria
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /portfolio/summary:
+    get:
+      operationId: getPortfolioSummary
+      tags: [portfolio]
+      summary: Portfolio summary, pipeline analytics, concentration exposure, and market benchmarks
+      responses:
+        "200":
+          description: Portfolio dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioSummary"
+
+  /deals:
+    get:
+      operationId: listDeals
+      tags: [deals]
+      summary: List deals in pipeline with latest underwriting summary
+      parameters:
+        - name: stage
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: strategy
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: market
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of pipeline deals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DealSummary"
+    post:
+      operationId: createDeal
+      tags: [deals]
+      summary: Create a new deal and run initial institutional underwriting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealCreateInput"
+      responses:
+        "201":
+          description: Created deal with full underwriting report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealDetail"
+
+  /deals/compare:
+    post:
+      operationId: compareDeals
+      tags: [deals]
+      summary: Side-by-side institutional comparison of 2 to 5 deals
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompareDealsInput"
+      responses:
+        "200":
+          description: Side-by-side deal comparison matrix
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealComparison"
+
+  /deals/{id}:
+    get:
+      operationId: getDeal
+      tags: [deals]
+      summary: Get full deal detail including live multi-year DCF report, documents, comps, and checklist
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Full deal detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealDetail"
+        "404":
+          description: Deal not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateDeal
+      tags: [deals]
+      summary: Update deal inputs, stage, buy box, or sponsor notes and re-underwrite
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealUpdateInput"
+      responses:
+        "200":
+          description: Updated deal detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealDetail"
+    delete:
+      operationId: deleteDeal
+      tags: [deals]
+      summary: Delete a deal from pipeline
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /deals/{id}/underwrite:
+    post:
+      operationId: runUnderwriting
+      tags: [deals]
+      summary: Run or stress-test underwriting for a deal with optional scenario overrides
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnderwriteScenarioInput"
+      responses:
+        "200":
+          description: Fresh underwriting report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnderwritingReport"
+
+  /deals/{id}/documents/parse:
+    post:
+      operationId: parseDealDocument
+      tags: [documents]
+      summary: AI-parse an Offering Memorandum, Rent Roll, or T-12 statement and run cross-document reconciliation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentParseInput"
+      responses:
+        "201":
+          description: Parsed document and refreshed deal detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealDetail"
+
+  /deals/{id}/documents/{docId}:
+    delete:
+      operationId: deleteDealDocument
+      tags: [documents]
+      summary: Remove a parsed document from a deal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: docId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated deal detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealDetail"
+
+  /deals/{id}/checklist:
+    post:
+      operationId: createChecklistItem
+      tags: [deals]
+      summary: Add a due diligence checklist item to a deal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChecklistItemInput"
+      responses:
+        "201":
+          description: Created checklist item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChecklistItem"
+
+  /deals/{id}/checklist/{itemId}:
+    patch:
+      operationId: updateChecklistItem
+      tags: [deals]
+      summary: Update status or notes on a due diligence item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChecklistItemUpdate"
+      responses:
+        "200":
+          description: Updated checklist item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChecklistItem"
+
+  /deals/{id}/comps:
+    post:
+      operationId: addDealComp
+      tags: [deals]
+      summary: Add a verified sales or rent comparable to a deal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealCompInput"
+      responses:
+        "201":
+          description: Created comparable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealComp"
+
+  /deals/{id}/comps/{compId}:
+    delete:
+      operationId: deleteDealComp
+      tags: [deals]
+      summary: Delete a comparable from a deal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: compId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /deals/{id}/export/ic-memo:
+    get:
+      operationId: exportIcMemo
+      tags: [deals]
+      summary: Generate institutional Investment Committee memo and draft LOI for a deal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Structured IC Memo and LOI draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IcMemoExport"
+
+  /buy-boxes:
+    get:
+      operationId: listBuyBoxes
+      tags: [buyboxes]
+      summary: List all versioned investment Buy Box presets
+      responses:
+        "200":
+          description: List of buy boxes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BuyBox"
+    post:
+      operationId: createBuyBox
+      tags: [buyboxes]
+      summary: Create a new versioned Buy Box preset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BuyBoxInput"
+      responses:
+        "201":
+          description: Created buy box
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BuyBox"
+
+  /buy-boxes/{id}:
+    patch:
+      operationId: updateBuyBox
+      tags: [buyboxes]
+      summary: Update a Buy Box preset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BuyBoxUpdate"
+      responses:
+        "200":
+          description: Updated buy box
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BuyBox"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+
+    DeleteResult:
+      type: object
+      required: [deleted, id]
+      properties:
+        deleted: { type: boolean }
+        id: { type: string }
+
+    AssetType:
+      type: string
+      enum: [multifamily, mixeduse, industrial, retail, btr_sfr, land_dev]
+
+    DealStrategy:
+      type: string
+      enum: [value_add, ground_up_dev, core_plus, opportunistic]
+
+    DealStage:
+      type: string
+      enum: [intake, screening, underwriting, loi, due_diligence, ic_approved, closed, passed]
+
+    Verdict:
+      type: string
+      enum: [STRONG ADVANTAGE, NEGOTIATE, PASS]
+
+    DealAssumptions:
+      type: object
+      required:
+        - askingPrice
+        - landOrArvValue
+        - hardCosts
+        - softCostsPct
+        - contingencyPct
+        - closingCostPct
+        - units
+        - totalSqft
+        - currentRent
+        - marketRent
+        - vacancyPct
+        - concessionsPct
+        - opexRatioPct
+        - ancillaryPct
+        - capexReservePerUnit
+        - rentGrowthPct
+        - opexGrowthPct
+        - holdYears
+        - exitCapPct
+        - dispositionCostPct
+        - ltcPct
+        - maxLtvPct
+        - ratePct
+        - amortYears
+        - ioMonths
+        - minDscr
+        - minDebtYieldPct
+        - lpEquitySplitPct
+        - prefReturnPct
+        - hurdle1IrrPct
+        - hurdle1LpSplitPct
+        - hurdle2IrrPct
+        - hurdle2LpSplitPct
+      properties:
+        askingPrice: { type: number }
+        landOrArvValue: { type: number }
+        hardCosts: { type: number }
+        softCostsPct: { type: number }
+        contingencyPct: { type: number }
+        closingCostPct: { type: number }
+        units: { type: integer }
+        totalSqft: { type: number }
+        currentRent: { type: number }
+        marketRent: { type: number }
+        vacancyPct: { type: number }
+        concessionsPct: { type: number }
+        opexRatioPct: { type: number }
+        ancillaryPct: { type: number }
+        capexReservePerUnit: { type: number }
+        rentGrowthPct: { type: number }
+        opexGrowthPct: { type: number }
+        holdYears: { type: integer }
+        exitCapPct: { type: number }
+        dispositionCostPct: { type: number }
+        ltcPct: { type: number }
+        maxLtvPct: { type: number }
+        ratePct: { type: number }
+        amortYears: { type: integer }
+        ioMonths: { type: integer }
+        minDscr: { type: number }
+        minDebtYieldPct: { type: number }
+        lpEquitySplitPct: { type: number }
+        prefReturnPct: { type: number }
+        hurdle1IrrPct: { type: number }
+        hurdle1LpSplitPct: { type: number }
+        hurdle2IrrPct: { type: number }
+        hurdle2LpSplitPct: { type: number }
+
+    DealCreateInput:
+      type: object
+      required: [dealName, address, market, assetType, strategy, assumptions]
+      properties:
+        dealName: { type: string, minLength: 1 }
+        address: { type: string, minLength: 1 }
+        market: { type: string, minLength: 1 }
+        submarket: { type: string }
+        assetType: { $ref: "#/components/schemas/AssetType" }
+        strategy: { $ref: "#/components/schemas/DealStrategy" }
+        stage: { $ref: "#/components/schemas/DealStage" }
+        sponsorName: { type: string }
+        brokerName: { type: string }
+        buyBoxId: { type: string }
+        notes: { type: string }
+        assumptions: { $ref: "#/components/schemas/DealAssumptions" }
+
+    DealUpdateInput:
+      type: object
+      properties:
+        dealName: { type: string }
+        address: { type: string }
+        market: { type: string }
+        submarket: { type: ["string", "null"] }
+        assetType: { $ref: "#/components/schemas/AssetType" }
+        strategy: { $ref: "#/components/schemas/DealStrategy" }
+        stage: { $ref: "#/components/schemas/DealStage" }
+        sponsorName: { type: ["string", "null"] }
+        brokerName: { type: ["string", "null"] }
+        buyBoxId: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        assumptions: { $ref: "#/components/schemas/DealAssumptions" }
+
+    UnderwriteScenarioInput:
+      type: object
+      properties:
+        buyBoxId: { type: string }
+        assumptionsOverride: { $ref: "#/components/schemas/DealAssumptions" }
+
+    CashFlowYear:
+      type: object
+      required:
+        - year
+        - pgi
+        - vacancyAndConcessions
+        - ancillaryIncome
+        - egi
+        - opex
+        - capexReserves
+        - noi
+        - debtService
+        - cashFlowBeforeTax
+        - exitProceedsNet
+        - loanPayoff
+        - totalUnleveredCf
+        - totalLeveredCf
+        - dscr
+        - debtYieldPct
+      properties:
+        year: { type: integer }
+        pgi: { type: number }
+        vacancyAndConcessions: { type: number }
+        ancillaryIncome: { type: number }
+        egi: { type: number }
+        opex: { type: number }
+        capexReserves: { type: number }
+        noi: { type: number }
+        debtService: { type: number }
+        cashFlowBeforeTax: { type: number }
+        exitProceedsNet: { type: number }
+        loanPayoff: { type: number }
+        totalUnleveredCf: { type: number }
+        totalLeveredCf: { type: number }
+        dscr: { type: number }
+        debtYieldPct: { type: number }
+
+    DebtSizingAnalysis:
+      type: object
+      required:
+        - requestedLoan
+        - ltcConstrainedLoan
+        - ltvConstrainedLoan
+        - dscrConstrainedLoan
+        - debtYieldConstrainedLoan
+        - bindingLoanAmount
+        - bindingConstraint
+        - actualLtcPct
+        - actualLtvPct
+        - year1Dscr
+        - stabilizedDscr
+        - year1DebtYieldPct
+        - stabilizedDebtYieldPct
+        - ioAnnualDebtService
+        - amortAnnualDebtService
+      properties:
+        requestedLoan: { type: number }
+        ltcConstrainedLoan: { type: number }
+        ltvConstrainedLoan: { type: number }
+        dscrConstrainedLoan: { type: number }
+        debtYieldConstrainedLoan: { type: number }
+        bindingLoanAmount: { type: number }
+        bindingConstraint: { type: string }
+        actualLtcPct: { type: number }
+        actualLtvPct: { type: number }
+        year1Dscr: { type: number }
+        stabilizedDscr: { type: number }
+        year1DebtYieldPct: { type: number }
+        stabilizedDebtYieldPct: { type: number }
+        ioAnnualDebtService: { type: number }
+        amortAnnualDebtService: { type: number }
+
+    WaterfallResult:
+      type: object
+      required:
+        - totalEquity
+        - lpEquity
+        - gpEquity
+        - totalDistributions
+        - lpDistributions
+        - gpDistributions
+        - gpPromoteDollars
+        - lpIrrPct
+        - gpIrrPct
+        - lpEquityMultiple
+        - gpEquityMultiple
+        - tiers
+      properties:
+        totalEquity: { type: number }
+        lpEquity: { type: number }
+        gpEquity: { type: number }
+        totalDistributions: { type: number }
+        lpDistributions: { type: number }
+        gpDistributions: { type: number }
+        gpPromoteDollars: { type: number }
+        lpIrrPct: { type: number }
+        gpIrrPct: { type: number }
+        lpEquityMultiple: { type: number }
+        gpEquityMultiple: { type: number }
+        tiers:
+          type: array
+          items:
+            $ref: "#/components/schemas/WaterfallTier"
+
+    WaterfallTier:
+      type: object
+      required: [name, lpSharePct, gpSharePct, lpDollars, gpDollars, totalDollars]
+      properties:
+        name: { type: string }
+        lpSharePct: { type: number }
+        gpSharePct: { type: number }
+        lpDollars: { type: number }
+        gpDollars: { type: number }
+        totalDollars: { type: number }
+
+    ScenarioSummary:
+      type: object
+      required: [name, rentGrowthPct, exitCapPct, hardCostDeltaPct, leveredIrrPct, equityMultiple, stabilizedYocPct, devSpreadBps, dscr]
+      properties:
+        name: { type: string }
+        rentGrowthPct: { type: number }
+        exitCapPct: { type: number }
+        hardCostDeltaPct: { type: number }
+        leveredIrrPct: { type: number }
+        equityMultiple: { type: number }
+        stabilizedYocPct: { type: number }
+        devSpreadBps: { type: number }
+        dscr: { type: number }
+
+    SensitivityCell:
+      type: object
+      required: [rowValue, colValue, leveredIrrPct, equityMultiple, devSpreadBps, dscr]
+      properties:
+        rowValue: { type: number }
+        colValue: { type: number }
+        leveredIrrPct: { type: number }
+        equityMultiple: { type: number }
+        devSpreadBps: { type: number }
+        dscr: { type: number }
+
+    SensitivityMatrix:
+      type: object
+      required: [title, rowLabel, colLabel, rowValues, colValues, cells]
+      properties:
+        title: { type: string }
+        rowLabel: { type: string }
+        colLabel: { type: string }
+        rowValues:
+          type: array
+          items: { type: number }
+        colValues:
+          type: array
+          items: { type: number }
+        cells:
+          type: array
+          items:
+            type: array
+            items:
+              $ref: "#/components/schemas/SensitivityCell"
+
+    ReconciliationCheck:
+      type: object
+      required: [field, omValue, rentRollValue, t12Value, variancePct, matches, severity, note]
+      properties:
+        field: { type: string }
+        omValue: { type: ["string", "null"] }
+        rentRollValue: { type: ["string", "null"] }
+        t12Value: { type: ["string", "null"] }
+        variancePct: { type: ["number", "null"] }
+        matches: { type: boolean }
+        severity: { type: string, enum: [pass, warning, critical, missing] }
+        note: { type: string }
+
+    ComputationAuditItem:
+      type: object
+      required: [metric, reportedValue, recomputedValue, varianceBps, passed]
+      properties:
+        metric: { type: string }
+        reportedValue: { type: number }
+        recomputedValue: { type: number }
+        varianceBps: { type: number }
+        passed: { type: boolean }
+
+    VerificationItem:
+      type: object
+      required: [item, status, source, note]
+      properties:
+        item: { type: string }
+        status: { type: string, enum: [verified, flagged, not_performed] }
+        source: { type: string }
+        note: { type: string }
+
+    AdvantageLever:
+      type: object
+      required: [title, detail, impact, kind]
+      properties:
+        title: { type: string }
+        detail: { type: string }
+        impact: { type: string }
+        kind: { type: string, enum: [upside, execution, risk] }
+
+    PortfolioConcentrationCheck:
+      type: object
+      required: [dimension, label, currentCount, limitCount, currentExposureDollars, limitExposurePct, withinLimit, note]
+      properties:
+        dimension: { type: string }
+        label: { type: string }
+        currentCount: { type: integer }
+        limitCount: { type: integer }
+        currentExposureDollars: { type: number }
+        limitExposurePct: { type: number }
+        withinLimit: { type: boolean }
+        note: { type: string }
+
+    UnderwritingMetrics:
+      type: object
+      required:
+        - totalDevelopmentCost
+        - closingCosts
+        - hardCosts
+        - softCosts
+        - contingency
+        - totalEquity
+        - seniorLoan
+        - pricePerUnit
+        - costPerUnit
+        - costPerSqft
+        - goingInCapPct
+        - stabilizedYocPct
+        - exitCapPct
+        - devSpreadBps
+        - residualLandValue
+        - unleveredIrrPct
+        - leveredIrrPct
+        - equityMultiple
+        - avgCocPct
+        - year1CocPct
+        - year1Dscr
+        - stabilizedDscr
+        - year1DebtYieldPct
+        - breakEvenOccPct
+        - rentGapPct
+        - year1Noi
+        - stabilizedNoi
+        - exitValuation
+        - supportedOffer
+        - ceilingOffer
+        - openingOffer
+        - targetOffer
+        - spreadDollars
+        - spreadPct
+      properties:
+        totalDevelopmentCost: { type: number }
+        closingCosts: { type: number }
+        hardCosts: { type: number }
+        softCosts: { type: number }
+        contingency: { type: number }
+        totalEquity: { type: number }
+        seniorLoan: { type: number }
+        pricePerUnit: { type: number }
+        costPerUnit: { type: number }
+        costPerSqft: { type: number }
+        goingInCapPct: { type: number }
+        stabilizedYocPct: { type: number }
+        exitCapPct: { type: number }
+        devSpreadBps: { type: number }
+        residualLandValue: { type: number }
+        unleveredIrrPct: { type: number }
+        leveredIrrPct: { type: number }
+        equityMultiple: { type: number }
+        avgCocPct: { type: number }
+        year1CocPct: { type: number }
+        year1Dscr: { type: number }
+        stabilizedDscr: { type: number }
+        year1DebtYieldPct: { type: number }
+        breakEvenOccPct: { type: number }
+        rentGapPct: { type: number }
+        year1Noi: { type: number }
+        stabilizedNoi: { type: number }
+        exitValuation: { type: number }
+        supportedOffer: { type: number }
+        ceilingOffer: { type: number }
+        openingOffer: { type: number }
+        targetOffer: { type: number }
+        spreadDollars: { type: number }
+        spreadPct: { type: number }
+
+    ScoreBreakdown:
+      type: object
+      required: [irrScore, devSpreadScore, dscrScore, basisSpreadScore, total]
+      properties:
+        irrScore: { type: integer }
+        devSpreadScore: { type: integer }
+        dscrScore: { type: integer }
+        basisSpreadScore: { type: integer }
+        total: { type: integer }
+
+    UnderwritingReport:
+      type: object
+      required:
+        - refNo
+        - generatedAt
+        - buyBoxVersion
+        - buyBoxName
+        - verdict
+        - verdictLine
+        - scores
+        - modelConfidencePct
+        - metrics
+        - debtSizing
+        - cashFlows
+        - waterfall
+        - scenarios
+        - sensitivityExitVsRent
+        - sensitivityCapexVsExit
+        - levers
+        - reconciliation
+        - computationAudit
+        - verificationItems
+        - portfolioChecks
+        - rateFreshnessBps
+        - benchmarkAgencyRatePct
+        - narrative
+      properties:
+        refNo: { type: string }
+        generatedAt: { type: string }
+        buyBoxVersion: { type: string }
+        buyBoxName: { type: string }
+        verdict: { $ref: "#/components/schemas/Verdict" }
+        verdictLine: { type: string }
+        scores: { $ref: "#/components/schemas/ScoreBreakdown" }
+        modelConfidencePct: { type: integer }
+        metrics: { $ref: "#/components/schemas/UnderwritingMetrics" }
+        debtSizing: { $ref: "#/components/schemas/DebtSizingAnalysis" }
+        cashFlows:
+          type: array
+          items:
+            $ref: "#/components/schemas/CashFlowYear"
+        waterfall: { $ref: "#/components/schemas/WaterfallResult" }
+        scenarios:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScenarioSummary"
+        sensitivityExitVsRent: { $ref: "#/components/schemas/SensitivityMatrix" }
+        sensitivityCapexVsExit: { $ref: "#/components/schemas/SensitivityMatrix" }
+        levers:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdvantageLever"
+        reconciliation:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReconciliationCheck"
+        computationAudit:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComputationAuditItem"
+        verificationItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/VerificationItem"
+        portfolioChecks:
+          type: array
+          items:
+            $ref: "#/components/schemas/PortfolioConcentrationCheck"
+        rateFreshnessBps: { type: integer }
+        benchmarkAgencyRatePct: { type: number }
+        narrative:
+          type: array
+          items: { type: string }
+
+    DealDocument:
+      type: object
+      required: [id, dealId, docType, fileName, uploadedAt, parsedByAi, extractedUnits, extractedAskingPrice, extractedInPlaceRent, extractedMarketRent, extractedTrailingNoi, extractedOpexRatioPct, extractedVacancyPct, redFlags, summary]
+      properties:
+        id: { type: string }
+        dealId: { type: string }
+        docType: { type: string, enum: [om, rent_roll, t12] }
+        fileName: { type: string }
+        uploadedAt: { type: string }
+        parsedByAi: { type: boolean }
+        extractedUnits: { type: ["integer", "null"] }
+        extractedAskingPrice: { type: ["number", "null"] }
+        extractedInPlaceRent: { type: ["number", "null"] }
+        extractedMarketRent: { type: ["number", "null"] }
+        extractedTrailingNoi: { type: ["number", "null"] }
+        extractedOpexRatioPct: { type: ["number", "null"] }
+        extractedVacancyPct: { type: ["number", "null"] }
+        redFlags:
+          type: array
+          items: { type: string }
+        summary: { type: string }
+
+    DocumentParseInput:
+      type: object
+      required: [docType, fileName, rawContent]
+      properties:
+        docType: { type: string, enum: [om, rent_roll, t12] }
+        fileName: { type: string, minLength: 1 }
+        rawContent: { type: string, minLength: 10 }
+        applyToAssumptions: { type: boolean }
+
+    ChecklistItem:
+      type: object
+      required: [id, dealId, category, title, status, owner, dueDate, notes]
+      properties:
+        id: { type: string }
+        dealId: { type: string }
+        category: { type: string, enum: [financial, physical, legal, environmental, market, debt] }
+        title: { type: string }
+        status: { type: string, enum: [open, in_progress, cleared, flagged] }
+        owner: { type: string }
+        dueDate: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+
+    ChecklistItemInput:
+      type: object
+      required: [category, title]
+      properties:
+        category: { type: string, enum: [financial, physical, legal, environmental, market, debt] }
+        title: { type: string, minLength: 1 }
+        owner: { type: string }
+        dueDate: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+
+    ChecklistItemUpdate:
+      type: object
+      properties:
+        status: { type: string, enum: [open, in_progress, cleared, flagged] }
+        owner: { type: string }
+        dueDate: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+
+    DealComp:
+      type: object
+      required: [id, dealId, address, distanceMi, units, yearBuilt, pricePerUnit, capRatePct, avgRent, saleDate, source]
+      properties:
+        id: { type: string }
+        dealId: { type: string }
+        address: { type: string }
+        distanceMi: { type: number }
+        units: { type: integer }
+        yearBuilt: { type: integer }
+        pricePerUnit: { type: number }
+        capRatePct: { type: number }
+        avgRent: { type: number }
+        saleDate: { type: string }
+        source: { type: string }
+
+    DealCompInput:
+      type: object
+      required: [address, distanceMi, units, yearBuilt, pricePerUnit, capRatePct, avgRent, saleDate]
+      properties:
+        address: { type: string, minLength: 1 }
+        distanceMi: { type: number }
+        units: { type: integer }
+        yearBuilt: { type: integer }
+        pricePerUnit: { type: number }
+        capRatePct: { type: number }
+        avgRent: { type: number }
+        saleDate: { type: string }
+        source: { type: string }
+
+    DealSummary:
+      type: object
+      required:
+        - id
+        - dealName
+        - address
+        - market
+        - assetType
+        - strategy
+        - stage
+        - units
+        - askingPrice
+        - totalDevelopmentCost
+        - verdict
+        - score
+        - leveredIrrPct
+        - equityMultiple
+        - stabilizedYocPct
+        - devSpreadBps
+        - year1Dscr
+        - modelConfidencePct
+        - documentsCount
+        - openFlagsCount
+        - updatedAt
+      properties:
+        id: { type: string }
+        dealName: { type: string }
+        address: { type: string }
+        market: { type: string }
+        submarket: { type: ["string", "null"] }
+        assetType: { $ref: "#/components/schemas/AssetType" }
+        strategy: { $ref: "#/components/schemas/DealStrategy" }
+        stage: { $ref: "#/components/schemas/DealStage" }
+        sponsorName: { type: ["string", "null"] }
+        units: { type: integer }
+        askingPrice: { type: number }
+        totalDevelopmentCost: { type: number }
+        verdict: { $ref: "#/components/schemas/Verdict" }
+        score: { type: integer }
+        leveredIrrPct: { type: number }
+        equityMultiple: { type: number }
+        stabilizedYocPct: { type: number }
+        devSpreadBps: { type: number }
+        year1Dscr: { type: number }
+        modelConfidencePct: { type: integer }
+        documentsCount: { type: integer }
+        openFlagsCount: { type: integer }
+        updatedAt: { type: string }
+
+    DealDetail:
+      type: object
+      required:
+        - id
+        - dealName
+        - address
+        - market
+        - assetType
+        - strategy
+        - stage
+        - assumptions
+        - report
+        - documents
+        - comps
+        - checklist
+        - createdAt
+        - updatedAt
+      properties:
+        id: { type: string }
+        dealName: { type: string }
+        address: { type: string }
+        market: { type: string }
+        submarket: { type: ["string", "null"] }
+        assetType: { $ref: "#/components/schemas/AssetType" }
+        strategy: { $ref: "#/components/schemas/DealStrategy" }
+        stage: { $ref: "#/components/schemas/DealStage" }
+        sponsorName: { type: ["string", "null"] }
+        brokerName: { type: ["string", "null"] }
+        buyBoxId: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        assumptions: { $ref: "#/components/schemas/DealAssumptions" }
+        report: { $ref: "#/components/schemas/UnderwritingReport" }
+        documents:
+          type: array
+          items:
+            $ref: "#/components/schemas/DealDocument"
+        comps:
+          type: array
+          items:
+            $ref: "#/components/schemas/DealComp"
+        checklist:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChecklistItem"
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    CompareDealsInput:
+      type: object
+      required: [dealIds]
+      properties:
+        dealIds:
+          type: array
+          minItems: 2
+          maxItems: 5
+          items: { type: string }
+
+    DealComparison:
+      type: object
+      required: [deals, winnerId, summaryNote]
+      properties:
+        deals:
+          type: array
+          items:
+            $ref: "#/components/schemas/DealDetail"
+        winnerId: { type: string }
+        summaryNote: { type: string }
+
+    BuyBox:
+      type: object
+      required:
+        - id
+        - name
+        - versionTag
+        - strategy
+        - minLeveredIrrPct
+        - minEquityMultiple
+        - minDevSpreadBps
+        - minDscr
+        - maxLtcPct
+        - maxMarketConcentrationCount
+        - maxAssetTypeConcentrationCount
+        - strongAdvantageScore
+        - negotiateScore
+        - isDefault
+        - updatedAt
+      properties:
+        id: { type: string }
+        name: { type: string }
+        versionTag: { type: string }
+        strategy: { $ref: "#/components/schemas/DealStrategy" }
+        minLeveredIrrPct: { type: number }
+        minEquityMultiple: { type: number }
+        minDevSpreadBps: { type: integer }
+        minDscr: { type: number }
+        maxLtcPct: { type: number }
+        maxMarketConcentrationCount: { type: integer }
+        maxAssetTypeConcentrationCount: { type: integer }
+        strongAdvantageScore: { type: integer }
+        negotiateScore: { type: integer }
+        isDefault: { type: boolean }
+        updatedAt: { type: string }
+
+    BuyBoxInput:
+      type: object
+      required:
+        - name
+        - versionTag
+        - strategy
+        - minLeveredIrrPct
+        - minEquityMultiple
+        - minDevSpreadBps
+        - minDscr
+        - maxLtcPct
+      properties:
+        name: { type: string, minLength: 1 }
+        versionTag: { type: string, minLength: 1 }
+        strategy: { $ref: "#/components/schemas/DealStrategy" }
+        minLeveredIrrPct: { type: number }
+        minEquityMultiple: { type: number }
+        minDevSpreadBps: { type: integer }
+        minDscr: { type: number }
+        maxLtcPct: { type: number }
+        maxMarketConcentrationCount: { type: integer }
+        maxAssetTypeConcentrationCount: { type: integer }
+        strongAdvantageScore: { type: integer }
+        negotiateScore: { type: integer }
+        isDefault: { type: boolean }
+
+    BuyBoxUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        versionTag: { type: string }
+        strategy: { $ref: "#/components/schemas/DealStrategy" }
+        minLeveredIrrPct: { type: number }
+        minEquityMultiple: { type: number }
+        minDevSpreadBps: { type: integer }
+        minDscr: { type: number }
+        maxLtcPct: { type: number }
+        maxMarketConcentrationCount: { type: integer }
+        maxAssetTypeConcentrationCount: { type: integer }
+        strongAdvantageScore: { type: integer }
+        negotiateScore: { type: integer }
+        isDefault: { type: boolean }
+
+    StageCount:
+      type: object
+      required: [stage, count, totalBasis]
+      properties:
+        stage: { $ref: "#/components/schemas/DealStage" }
+        count: { type: integer }
+        totalBasis: { type: number }
+
+    MarketExposure:
+      type: object
+      required: [market, count, totalBasis, sharePct]
+      properties:
+        market: { type: string }
+        count: { type: integer }
+        totalBasis: { type: number }
+        sharePct: { type: number }
+
+    MarketBenchmark:
+      type: object
+      required: [label, value, delta]
+      properties:
+        label: { type: string }
+        value: { type: string }
+        delta: { type: string }
+
+    PortfolioSummary:
+      type: object
+      required:
+        - totalDeals
+        - activeDeals
+        - totalPipelineBasis
+        - totalUnits
+        - avgScore
+        - avgLeveredIrrPct
+        - avgDevSpreadBps
+        - strongAdvantageCount
+        - stageBreakdown
+        - marketExposure
+        - benchmarks
+        - topDeals
+      properties:
+        totalDeals: { type: integer }
+        activeDeals: { type: integer }
+        totalPipelineBasis: { type: number }
+        totalUnits: { type: integer }
+        avgScore: { type: number }
+        avgLeveredIrrPct: { type: number }
+        avgDevSpreadBps: { type: number }
+        strongAdvantageCount: { type: integer }
+        stageBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/StageCount"
+        marketExposure:
+          type: array
+          items:
+            $ref: "#/components/schemas/MarketExposure"
+        benchmarks:
+          type: array
+          items:
+            $ref: "#/components/schemas/MarketBenchmark"
+        topDeals:
+          type: array
+          items:
+            $ref: "#/components/schemas/DealSummary"
+
+    IcMemoExport:
+      type: object
+      required: [dealId, dealName, refNo, generatedAt, icMemoMarkdown, loiDraftMarkdown]
+      properties:
+        dealId: { type: string }
+        dealName: { type: string }
+        refNo: { type: string }
+        generatedAt: { type: string }
+        icMemoMarkdown: { type: string }
+        loiDraftMarkdown: { type: string }
