@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
@@ -49,76 +49,79 @@
   --color-sidebar-ring: hsl(var(--sidebar-ring));
   --color-ink: hsl(var(--ink));
   --color-signal: hsl(var(--signal));
+  --color-gold: hsl(var(--gold));
   --color-gain: hsl(var(--gain));
   --color-warn: hsl(var(--warn));
   --font-sans: var(--app-font-sans);
   --font-serif: var(--app-font-serif);
   --font-mono: var(--app-font-mono);
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 2px);
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
 }
 
 :root {
-  --button-outline: rgba(20, 24, 40, 0.12);
-  --badge-outline: rgba(20, 24, 40, 0.08);
+  --button-outline: rgba(20, 18, 15, 0.18);
+  --badge-outline: rgba(20, 18, 15, 0.14);
   --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(20, 24, 40, 0.03);
-  --elevate-2: rgba(20, 24, 40, 0.07);
+  --elevate-1: rgba(20, 18, 15, 0.035);
+  --elevate-2: rgba(20, 18, 15, 0.075);
 
-  /* Bone paper, ink navy, signal vermilion */
-  --background: 42 33% 95%;
-  --foreground: 228 32% 13%;
-  --border: 38 18% 82%;
-  --card: 44 40% 98%;
-  --card-foreground: 228 32% 13%;
-  --card-border: 38 18% 84%;
-  --sidebar: 228 34% 12%;
-  --sidebar-foreground: 42 30% 88%;
-  --sidebar-border: 228 22% 20%;
-  --sidebar-primary: 11 86% 52%;
-  --sidebar-primary-foreground: 42 40% 97%;
-  --sidebar-accent: 228 26% 18%;
-  --sidebar-accent-foreground: 42 40% 96%;
-  --sidebar-ring: 11 86% 52%;
-  --popover: 44 40% 98%;
-  --popover-foreground: 228 32% 13%;
-  --popover-border: 38 18% 80%;
-  --primary: 228 34% 14%;
-  --primary-foreground: 42 40% 96%;
-  --secondary: 40 24% 90%;
-  --secondary-foreground: 228 32% 13%;
-  --muted: 40 22% 91%;
-  --muted-foreground: 228 10% 42%;
-  --accent: 11 86% 52%;
-  --accent-foreground: 42 40% 97%;
-  --destructive: 354 70% 44%;
-  --destructive-foreground: 42 40% 97%;
-  --input: 38 16% 76%;
-  --ring: 11 86% 52%;
-  --chart-1: 11 86% 52%;
-  --chart-2: 228 34% 22%;
-  --chart-3: 164 48% 32%;
-  --chart-4: 38 80% 50%;
-  --chart-5: 228 14% 58%;
-  --ink: 228 34% 14%;
-  --signal: 11 86% 52%;
-  --gain: 164 52% 30%;
-  --warn: 36 88% 44%;
+  /* Monarch Archival Certificate Palette: Warm Vellum Parchment, Obsidian Ink, Antique Gold & Oxblood */
+  --background: 41 28% 89%;
+  --foreground: 40 16% 8%;
+  --border: 40 16% 74%;
+  --card: 42 33% 92%;
+  --card-foreground: 40 16% 8%;
+  --card-border: 40 16% 18%;
+  --sidebar: 40 18% 7%;
+  --sidebar-foreground: 41 26% 86%;
+  --sidebar-border: 40 14% 18%;
+  --sidebar-primary: 41 47% 46%;
+  --sidebar-primary-foreground: 40 18% 7%;
+  --sidebar-accent: 40 14% 13%;
+  --sidebar-accent-foreground: 42 33% 94%;
+  --sidebar-ring: 41 47% 46%;
+  --popover: 42 33% 93%;
+  --popover-foreground: 40 16% 8%;
+  --popover-border: 40 16% 24%;
+  --primary: 40 18% 8%;
+  --primary-foreground: 42 33% 93%;
+  --secondary: 41 22% 84%;
+  --secondary-foreground: 40 16% 8%;
+  --muted: 41 20% 85%;
+  --muted-foreground: 40 10% 39%;
+  --accent: 41 47% 42%;
+  --accent-foreground: 42 33% 96%;
+  --destructive: 4 51% 33%;
+  --destructive-foreground: 42 33% 96%;
+  --input: 40 14% 64%;
+  --ring: 41 47% 42%;
+  --chart-1: 41 47% 42%;
+  --chart-2: 40 18% 10%;
+  --chart-3: 4 51% 33%;
+  --chart-4: 148 34% 26%;
+  --chart-5: 40 12% 52%;
+  --ink: 40 18% 8%;
+  --signal: 4 51% 33%;
+  --gold: 41 47% 44%;
+  --gain: 148 34% 26%;
+  --warn: 41 52% 40%;
 
+  --app-font-display: 'Archivo', 'IBM Plex Sans', sans-serif;
   --app-font-sans: 'IBM Plex Sans', sans-serif;
   --app-font-serif: 'Newsreader', Georgia, serif;
   --app-font-mono: 'IBM Plex Mono', monospace;
-  --radius: 0.25rem;
-  --shadow-2xs: 0 1px 0 0 hsl(228 30% 20% / 0.04);
-  --shadow-xs: 0 1px 0 0 hsl(228 30% 20% / 0.05);
-  --shadow-sm: 0 1px 2px 0 hsl(228 30% 20% / 0.06);
-  --shadow: 0 1px 3px 0 hsl(228 30% 20% / 0.08);
-  --shadow-md: 0 4px 12px -2px hsl(228 30% 20% / 0.1);
-  --shadow-lg: 0 10px 30px -8px hsl(228 30% 20% / 0.18);
-  --shadow-xl: 0 20px 50px -12px hsl(228 30% 20% / 0.25);
-  --shadow-2xl: 0 30px 60px -12px hsl(228 30% 20% / 0.3);
+  --radius: 0px;
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: 0 2px 8px -2px hsl(40 18% 8% / 0.08);
+  --shadow-lg: 0 8px 24px -6px hsl(40 18% 8% / 0.14);
+  --shadow-xl: 0 16px 40px -10px hsl(40 18% 8% / 0.2);
+  --shadow-2xl: 0 24px 52px -12px hsl(40 18% 8% / 0.26);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
@@ -132,40 +135,44 @@
 }
 
 .dark {
-  --background: 228 30% 9%;
-  --foreground: 42 30% 92%;
-  --border: 228 20% 20%;
-  --card: 228 28% 12%;
-  --card-foreground: 42 30% 92%;
-  --card-border: 228 20% 20%;
-  --sidebar: 228 34% 7%;
-  --sidebar-foreground: 42 30% 88%;
-  --sidebar-border: 228 22% 16%;
-  --sidebar-primary: 11 86% 55%;
-  --sidebar-primary-foreground: 42 40% 97%;
-  --sidebar-accent: 228 26% 15%;
-  --sidebar-accent-foreground: 42 40% 96%;
-  --sidebar-ring: 11 86% 55%;
-  --popover: 228 28% 12%;
-  --popover-foreground: 42 30% 92%;
-  --popover-border: 228 20% 22%;
-  --primary: 42 30% 92%;
-  --primary-foreground: 228 32% 12%;
-  --secondary: 228 22% 18%;
-  --secondary-foreground: 42 30% 92%;
-  --muted: 228 22% 16%;
-  --muted-foreground: 228 10% 62%;
-  --accent: 11 86% 55%;
-  --accent-foreground: 42 40% 97%;
-  --destructive: 354 70% 52%;
-  --destructive-foreground: 42 40% 97%;
-  --input: 228 20% 26%;
-  --ring: 11 86% 55%;
-  --chart-1: 11 86% 55%;
-  --chart-2: 42 30% 80%;
-  --chart-3: 164 48% 44%;
-  --chart-4: 38 80% 56%;
-  --chart-5: 228 14% 58%;
+  --background: 40 16% 8%;
+  --foreground: 42 30% 90%;
+  --border: 40 12% 22%;
+  --card: 40 15% 11%;
+  --card-foreground: 42 30% 90%;
+  --card-border: 40 12% 26%;
+  --sidebar: 40 20% 5%;
+  --sidebar-foreground: 42 26% 86%;
+  --sidebar-border: 40 12% 16%;
+  --sidebar-primary: 41 52% 52%;
+  --sidebar-primary-foreground: 40 18% 7%;
+  --sidebar-accent: 40 14% 14%;
+  --sidebar-accent-foreground: 42 30% 94%;
+  --sidebar-ring: 41 52% 52%;
+  --popover: 40 15% 11%;
+  --popover-foreground: 42 30% 90%;
+  --popover-border: 40 12% 24%;
+  --primary: 42 30% 90%;
+  --primary-foreground: 40 16% 8%;
+  --secondary: 40 12% 17%;
+  --secondary-foreground: 42 30% 90%;
+  --muted: 40 12% 16%;
+  --muted-foreground: 40 10% 60%;
+  --accent: 41 52% 50%;
+  --accent-foreground: 40 18% 7%;
+  --destructive: 4 58% 46%;
+  --destructive-foreground: 42 30% 96%;
+  --input: 40 12% 28%;
+  --ring: 41 52% 50%;
+  --chart-1: 41 52% 52%;
+  --chart-2: 42 30% 82%;
+  --chart-3: 4 58% 48%;
+  --chart-4: 148 40% 42%;
+  --chart-5: 40 12% 56%;
+  --gold: 41 52% 52%;
+  --signal: 4 58% 48%;
+  --gain: 148 40% 42%;
+  --warn: 41 55% 52%;
 }
 
 @layer base {
@@ -180,26 +187,96 @@
     inset: 0;
     pointer-events: none;
     z-index: 100;
-    opacity: 0.035;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.048;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
 
-.font-display { font-family: var(--app-font-serif); letter-spacing: -0.015em; }
-.num { font-family: var(--app-font-mono); font-variant-numeric: tabular-nums; }
-.eyebrow { font-family: var(--app-font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
-.rule-top { border-top: 2px solid hsl(var(--ink)); }
-.panel { background: hsl(var(--card)); border: 1px solid hsl(var(--card-border)); border-radius: var(--radius); }
-.dt th { font-family: var(--app-font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: hsl(var(--muted-foreground)); font-weight: 500; text-align: right; padding: 6px 10px; border-bottom: 1px solid hsl(var(--border)); white-space: nowrap; }
+.font-display {
+  font-family: var(--app-font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.font-editorial {
+  font-family: var(--app-font-serif);
+}
+.num {
+  font-family: var(--app-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.num-display {
+  font-family: var(--app-font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.eyebrow {
+  font-family: var(--app-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.rule-top {
+  border-top: 1.5px solid hsl(var(--ink));
+}
+.panel {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--ink) / 0.85);
+  border-radius: 0px;
+}
+.obsidian-band {
+  background: hsl(var(--ink));
+  color: hsl(42 33% 93%);
+  border: 1px solid hsl(var(--ink));
+}
+.schedule-bar {
+  background: hsl(var(--muted) / 0.65);
+  border-bottom: 1px solid hsl(var(--ink) / 0.85);
+}
+.dt th {
+  font-family: var(--app-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+  font-weight: 500;
+  text-align: right;
+  padding: 7px 10px;
+  border-bottom: 1px solid hsl(var(--ink) / 0.75);
+  white-space: nowrap;
+}
 .dt th:first-child, .dt td:first-child { text-align: left; }
-.dt td { font-family: var(--app-font-mono); font-size: 12px; text-align: right; padding: 5px 10px; border-bottom: 1px dashed hsl(var(--border)); white-space: nowrap; }
-.dt tr:hover td { background: hsl(var(--muted) / 0.6); }
-.field { width: 100%; background: hsl(var(--card)); border: 1px solid hsl(var(--input)); border-radius: var(--radius); padding: 6px 8px; font-size: 13px; transition: border-color .15s, box-shadow .15s; }
-.field:focus { outline: none; border-color: hsl(var(--signal)); box-shadow: 0 0 0 3px hsl(var(--signal) / 0.15); }
+.dt td {
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+  text-align: right;
+  padding: 7px 10px;
+  border-bottom: 1px solid hsl(var(--border));
+  white-space: nowrap;
+}
+.dt tr:hover td {
+  background: hsl(var(--muted) / 0.75);
+}
+.field {
+  width: 100%;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--ink) / 0.45);
+  border-radius: 0px;
+  padding: 6px 8px;
+  font-size: 13px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.field:focus {
+  outline: none;
+  border-color: hsl(var(--ink));
+  box-shadow: inset 0 0 0 1px hsl(var(--ink));
+}
 
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.rise { animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes flash { 0% { background: hsl(var(--signal) / .18); } 100% { background: transparent; } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .4s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes flash { 0% { background: hsl(var(--gold) / .22); } 100% { background: transparent; } }
 .flash { animation: flash 1.2s ease-out; }
 
 @layer utilities {
