@@ -10,6 +10,7 @@ import type { BidAnalysis } from './bidAnalysis';
 import type { CashFlowYear } from './cashFlowYear';
 import type { ComputationAuditItem } from './computationAuditItem';
 import type { DebtSizingAnalysis } from './debtSizingAnalysis';
+import type { MonthlyFlow } from './monthlyFlow';
 import type { PortfolioConcentrationCheck } from './portfolioConcentrationCheck';
 import type { ReconciliationCheck } from './reconciliationCheck';
 import type { ScenarioSummary } from './scenarioSummary';
@@ -27,6 +28,7 @@ export interface UnderwritingReport {
   buyBoxName: string;
   verdict: Verdict;
   verdictLine: string;
+  monthlyFlows?: MonthlyFlow[];
   bidAnalysis: BidAnalysis;
   scores: ScoreBreakdown;
   modelConfidencePct: number;

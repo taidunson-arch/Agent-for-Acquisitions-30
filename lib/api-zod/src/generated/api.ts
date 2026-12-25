@@ -119,6 +119,51 @@ export const createDealBodyAddressMin = 1;
 
 export const createDealBodyMarketMin = 1;
 
+export const createDealBodyAssumptionsOperatingPlanRentRollItemLabelMin = 1;
+export const createDealBodyAssumptionsOperatingPlanRentRollItemLabelMax = 80;
+
+export const createDealBodyAssumptionsOperatingPlanRentRollItemCountMin = 1;
+export const createDealBodyAssumptionsOperatingPlanRentRollItemCountMax = 100000;
+
+export const createDealBodyAssumptionsOperatingPlanRentRollItemRentMin = 0;
+export const createDealBodyAssumptionsOperatingPlanRentRollItemRentMax = 10000000;
+
+export const createDealBodyAssumptionsOperatingPlanRentRollItemMarketExclusiveMin = 0;
+export const createDealBodyAssumptionsOperatingPlanRentRollItemMarketMax = 10000000;
+
+export const createDealBodyAssumptionsOperatingPlanRentRollItemStartMin = 1;
+export const createDealBodyAssumptionsOperatingPlanRentRollItemStartMax = 120;
+
+export const createDealBodyAssumptionsOperatingPlanRentRollItemPaceMin = 1;
+export const createDealBodyAssumptionsOperatingPlanRentRollItemPaceMax = 100000;
+
+export const createDealBodyAssumptionsOperatingPlanRentRollItemDowntimeMin = 0;
+export const createDealBodyAssumptionsOperatingPlanRentRollItemDowntimeMax = 120;
+
+export const createDealBodyAssumptionsOperatingPlanRentRollItemBudgetMin = 0;
+export const createDealBodyAssumptionsOperatingPlanRentRollItemBudgetMax = 100000000;
+
+export const createDealBodyAssumptionsOperatingPlanRentRollMin = 1;
+export const createDealBodyAssumptionsOperatingPlanRentRollMax = 2000;
+
+export const createDealBodyAssumptionsOperatingPlanExpensesItemLabelMin = 1;
+export const createDealBodyAssumptionsOperatingPlanExpensesItemLabelMax = 80;
+
+export const createDealBodyAssumptionsOperatingPlanExpensesItemTrailingMin = 0;
+
+export const createDealBodyAssumptionsOperatingPlanExpensesItemBrokerMin = 0;
+
+export const createDealBodyAssumptionsOperatingPlanExpensesItemResetMin = 0;
+
+export const createDealBodyAssumptionsOperatingPlanExpensesItemAnnualCostMin = 0;
+export const createDealBodyAssumptionsOperatingPlanExpensesItemAnnualCostMax = 10000000000;
+
+export const createDealBodyAssumptionsOperatingPlanExpensesItemGrowthPctMin = -100;
+export const createDealBodyAssumptionsOperatingPlanExpensesItemGrowthPctMax = 100;
+
+export const createDealBodyAssumptionsOperatingPlanExpensesMin = 1;
+export const createDealBodyAssumptionsOperatingPlanExpensesMax = 100;
+
 export const createDealBodyAssumptionsBidIrrPctMin = 0;
 export const createDealBodyAssumptionsBidIrrPctMax = 200;
 
@@ -173,6 +218,27 @@ export const CreateDealBody = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "operatingPlan": zod.object({
+  "enabled": zod.boolean(),
+  "rentRoll": zod.array(zod.object({
+  "label": zod.string().min(createDealBodyAssumptionsOperatingPlanRentRollItemLabelMin).max(createDealBodyAssumptionsOperatingPlanRentRollItemLabelMax),
+  "count": zod.int().min(createDealBodyAssumptionsOperatingPlanRentRollItemCountMin).max(createDealBodyAssumptionsOperatingPlanRentRollItemCountMax),
+  "rent": zod.number().min(createDealBodyAssumptionsOperatingPlanRentRollItemRentMin).max(createDealBodyAssumptionsOperatingPlanRentRollItemRentMax),
+  "market": zod.number().gt(createDealBodyAssumptionsOperatingPlanRentRollItemMarketExclusiveMin).max(createDealBodyAssumptionsOperatingPlanRentRollItemMarketMax),
+  "start": zod.int().min(createDealBodyAssumptionsOperatingPlanRentRollItemStartMin).max(createDealBodyAssumptionsOperatingPlanRentRollItemStartMax),
+  "pace": zod.int().min(createDealBodyAssumptionsOperatingPlanRentRollItemPaceMin).max(createDealBodyAssumptionsOperatingPlanRentRollItemPaceMax),
+  "downtime": zod.int().min(createDealBodyAssumptionsOperatingPlanRentRollItemDowntimeMin).max(createDealBodyAssumptionsOperatingPlanRentRollItemDowntimeMax),
+  "budget": zod.number().min(createDealBodyAssumptionsOperatingPlanRentRollItemBudgetMin).max(createDealBodyAssumptionsOperatingPlanRentRollItemBudgetMax)
+})).min(createDealBodyAssumptionsOperatingPlanRentRollMin).max(createDealBodyAssumptionsOperatingPlanRentRollMax),
+  "expenses": zod.array(zod.object({
+  "label": zod.string().min(createDealBodyAssumptionsOperatingPlanExpensesItemLabelMin).max(createDealBodyAssumptionsOperatingPlanExpensesItemLabelMax),
+  "trailing": zod.number().min(createDealBodyAssumptionsOperatingPlanExpensesItemTrailingMin).optional(),
+  "broker": zod.number().min(createDealBodyAssumptionsOperatingPlanExpensesItemBrokerMin).optional(),
+  "reset": zod.number().min(createDealBodyAssumptionsOperatingPlanExpensesItemResetMin).optional(),
+  "annualCost": zod.number().min(createDealBodyAssumptionsOperatingPlanExpensesItemAnnualCostMin).max(createDealBodyAssumptionsOperatingPlanExpensesItemAnnualCostMax),
+  "growthPct": zod.number().min(createDealBodyAssumptionsOperatingPlanExpensesItemGrowthPctMin).max(createDealBodyAssumptionsOperatingPlanExpensesItemGrowthPctMax)
+})).min(createDealBodyAssumptionsOperatingPlanExpensesMin).max(createDealBodyAssumptionsOperatingPlanExpensesMax)
+}).optional(),
   "bidIrrPct": zod.number().min(createDealBodyAssumptionsBidIrrPctMin).max(createDealBodyAssumptionsBidIrrPctMax).optional(),
   "bidMultiple": zod.number().min(createDealBodyAssumptionsBidMultipleMin).max(createDealBodyAssumptionsBidMultipleMax).optional(),
   "bidDscr": zod.number().min(createDealBodyAssumptionsBidDscrMin).max(createDealBodyAssumptionsBidDscrMax).optional(),
@@ -185,6 +251,51 @@ export const CreateDealBody = zod.object({
   "hurdle2LpSplitPct": zod.number()
 })
 })
+
+export const createDealResponseAssumptionsOperatingPlanRentRollItemLabelMin = 1;
+export const createDealResponseAssumptionsOperatingPlanRentRollItemLabelMax = 80;
+
+export const createDealResponseAssumptionsOperatingPlanRentRollItemCountMin = 1;
+export const createDealResponseAssumptionsOperatingPlanRentRollItemCountMax = 100000;
+
+export const createDealResponseAssumptionsOperatingPlanRentRollItemRentMin = 0;
+export const createDealResponseAssumptionsOperatingPlanRentRollItemRentMax = 10000000;
+
+export const createDealResponseAssumptionsOperatingPlanRentRollItemMarketExclusiveMin = 0;
+export const createDealResponseAssumptionsOperatingPlanRentRollItemMarketMax = 10000000;
+
+export const createDealResponseAssumptionsOperatingPlanRentRollItemStartMin = 1;
+export const createDealResponseAssumptionsOperatingPlanRentRollItemStartMax = 120;
+
+export const createDealResponseAssumptionsOperatingPlanRentRollItemPaceMin = 1;
+export const createDealResponseAssumptionsOperatingPlanRentRollItemPaceMax = 100000;
+
+export const createDealResponseAssumptionsOperatingPlanRentRollItemDowntimeMin = 0;
+export const createDealResponseAssumptionsOperatingPlanRentRollItemDowntimeMax = 120;
+
+export const createDealResponseAssumptionsOperatingPlanRentRollItemBudgetMin = 0;
+export const createDealResponseAssumptionsOperatingPlanRentRollItemBudgetMax = 100000000;
+
+export const createDealResponseAssumptionsOperatingPlanRentRollMin = 1;
+export const createDealResponseAssumptionsOperatingPlanRentRollMax = 2000;
+
+export const createDealResponseAssumptionsOperatingPlanExpensesItemLabelMin = 1;
+export const createDealResponseAssumptionsOperatingPlanExpensesItemLabelMax = 80;
+
+export const createDealResponseAssumptionsOperatingPlanExpensesItemTrailingMin = 0;
+
+export const createDealResponseAssumptionsOperatingPlanExpensesItemBrokerMin = 0;
+
+export const createDealResponseAssumptionsOperatingPlanExpensesItemResetMin = 0;
+
+export const createDealResponseAssumptionsOperatingPlanExpensesItemAnnualCostMin = 0;
+export const createDealResponseAssumptionsOperatingPlanExpensesItemAnnualCostMax = 10000000000;
+
+export const createDealResponseAssumptionsOperatingPlanExpensesItemGrowthPctMin = -100;
+export const createDealResponseAssumptionsOperatingPlanExpensesItemGrowthPctMax = 100;
+
+export const createDealResponseAssumptionsOperatingPlanExpensesMin = 1;
+export const createDealResponseAssumptionsOperatingPlanExpensesMax = 100;
 
 export const createDealResponseAssumptionsBidIrrPctMin = 0;
 export const createDealResponseAssumptionsBidIrrPctMax = 200;
@@ -241,6 +352,27 @@ export const CreateDealResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "operatingPlan": zod.object({
+  "enabled": zod.boolean(),
+  "rentRoll": zod.array(zod.object({
+  "label": zod.string().min(createDealResponseAssumptionsOperatingPlanRentRollItemLabelMin).max(createDealResponseAssumptionsOperatingPlanRentRollItemLabelMax),
+  "count": zod.int().min(createDealResponseAssumptionsOperatingPlanRentRollItemCountMin).max(createDealResponseAssumptionsOperatingPlanRentRollItemCountMax),
+  "rent": zod.number().min(createDealResponseAssumptionsOperatingPlanRentRollItemRentMin).max(createDealResponseAssumptionsOperatingPlanRentRollItemRentMax),
+  "market": zod.number().gt(createDealResponseAssumptionsOperatingPlanRentRollItemMarketExclusiveMin).max(createDealResponseAssumptionsOperatingPlanRentRollItemMarketMax),
+  "start": zod.int().min(createDealResponseAssumptionsOperatingPlanRentRollItemStartMin).max(createDealResponseAssumptionsOperatingPlanRentRollItemStartMax),
+  "pace": zod.int().min(createDealResponseAssumptionsOperatingPlanRentRollItemPaceMin).max(createDealResponseAssumptionsOperatingPlanRentRollItemPaceMax),
+  "downtime": zod.int().min(createDealResponseAssumptionsOperatingPlanRentRollItemDowntimeMin).max(createDealResponseAssumptionsOperatingPlanRentRollItemDowntimeMax),
+  "budget": zod.number().min(createDealResponseAssumptionsOperatingPlanRentRollItemBudgetMin).max(createDealResponseAssumptionsOperatingPlanRentRollItemBudgetMax)
+})).min(createDealResponseAssumptionsOperatingPlanRentRollMin).max(createDealResponseAssumptionsOperatingPlanRentRollMax),
+  "expenses": zod.array(zod.object({
+  "label": zod.string().min(createDealResponseAssumptionsOperatingPlanExpensesItemLabelMin).max(createDealResponseAssumptionsOperatingPlanExpensesItemLabelMax),
+  "trailing": zod.number().min(createDealResponseAssumptionsOperatingPlanExpensesItemTrailingMin).optional(),
+  "broker": zod.number().min(createDealResponseAssumptionsOperatingPlanExpensesItemBrokerMin).optional(),
+  "reset": zod.number().min(createDealResponseAssumptionsOperatingPlanExpensesItemResetMin).optional(),
+  "annualCost": zod.number().min(createDealResponseAssumptionsOperatingPlanExpensesItemAnnualCostMin).max(createDealResponseAssumptionsOperatingPlanExpensesItemAnnualCostMax),
+  "growthPct": zod.number().min(createDealResponseAssumptionsOperatingPlanExpensesItemGrowthPctMin).max(createDealResponseAssumptionsOperatingPlanExpensesItemGrowthPctMax)
+})).min(createDealResponseAssumptionsOperatingPlanExpensesMin).max(createDealResponseAssumptionsOperatingPlanExpensesMax)
+}).optional(),
   "bidIrrPct": zod.number().min(createDealResponseAssumptionsBidIrrPctMin).max(createDealResponseAssumptionsBidIrrPctMax).optional(),
   "bidMultiple": zod.number().min(createDealResponseAssumptionsBidMultipleMin).max(createDealResponseAssumptionsBidMultipleMax).optional(),
   "bidDscr": zod.number().min(createDealResponseAssumptionsBidDscrMin).max(createDealResponseAssumptionsBidDscrMax).optional(),
@@ -259,6 +391,32 @@ export const CreateDealResponse = zod.object({
   "buyBoxName": zod.string(),
   "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
   "verdictLine": zod.string(),
+  "monthlyFlows": zod.array(zod.object({
+  "month": zod.number(),
+  "vacant": zod.number(),
+  "concessions": zod.number(),
+  "vacancy": zod.number(),
+  "offline": zod.number(),
+  "completed": zod.number(),
+  "renovation": zod.number(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "interest": zod.number(),
+  "principal": zod.number(),
+  "balance": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number()
+})).optional(),
   "bidAnalysis": zod.object({
   "binding": zod.string(),
   "reason": zod.string(),
@@ -520,6 +678,51 @@ export const CompareDealsBody = zod.object({
   "dealIds": zod.array(zod.string()).min(compareDealsBodyDealIdsMin).max(compareDealsBodyDealIdsMax)
 })
 
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemLabelMin = 1;
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemLabelMax = 80;
+
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemCountMin = 1;
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemCountMax = 100000;
+
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemRentMin = 0;
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemRentMax = 10000000;
+
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemMarketExclusiveMin = 0;
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemMarketMax = 10000000;
+
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemStartMin = 1;
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemStartMax = 120;
+
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemPaceMin = 1;
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemPaceMax = 100000;
+
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemDowntimeMin = 0;
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemDowntimeMax = 120;
+
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemBudgetMin = 0;
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemBudgetMax = 100000000;
+
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollMin = 1;
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollMax = 2000;
+
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemLabelMin = 1;
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemLabelMax = 80;
+
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemTrailingMin = 0;
+
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemBrokerMin = 0;
+
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemResetMin = 0;
+
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemAnnualCostMin = 0;
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemAnnualCostMax = 10000000000;
+
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemGrowthPctMin = -100;
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemGrowthPctMax = 100;
+
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesMin = 1;
+export const compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesMax = 100;
+
 export const compareDealsResponseDealsItemAssumptionsBidIrrPctMin = 0;
 export const compareDealsResponseDealsItemAssumptionsBidIrrPctMax = 200;
 
@@ -576,6 +779,27 @@ export const CompareDealsResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "operatingPlan": zod.object({
+  "enabled": zod.boolean(),
+  "rentRoll": zod.array(zod.object({
+  "label": zod.string().min(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemLabelMin).max(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemLabelMax),
+  "count": zod.int().min(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemCountMin).max(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemCountMax),
+  "rent": zod.number().min(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemRentMin).max(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemRentMax),
+  "market": zod.number().gt(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemMarketExclusiveMin).max(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemMarketMax),
+  "start": zod.int().min(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemStartMin).max(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemStartMax),
+  "pace": zod.int().min(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemPaceMin).max(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemPaceMax),
+  "downtime": zod.int().min(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemDowntimeMin).max(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemDowntimeMax),
+  "budget": zod.number().min(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemBudgetMin).max(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemBudgetMax)
+})).min(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollMin).max(compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollMax),
+  "expenses": zod.array(zod.object({
+  "label": zod.string().min(compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemLabelMin).max(compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemLabelMax),
+  "trailing": zod.number().min(compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemTrailingMin).optional(),
+  "broker": zod.number().min(compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemBrokerMin).optional(),
+  "reset": zod.number().min(compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemResetMin).optional(),
+  "annualCost": zod.number().min(compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemAnnualCostMin).max(compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemAnnualCostMax),
+  "growthPct": zod.number().min(compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemGrowthPctMin).max(compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesItemGrowthPctMax)
+})).min(compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesMin).max(compareDealsResponseDealsItemAssumptionsOperatingPlanExpensesMax)
+}).optional(),
   "bidIrrPct": zod.number().min(compareDealsResponseDealsItemAssumptionsBidIrrPctMin).max(compareDealsResponseDealsItemAssumptionsBidIrrPctMax).optional(),
   "bidMultiple": zod.number().min(compareDealsResponseDealsItemAssumptionsBidMultipleMin).max(compareDealsResponseDealsItemAssumptionsBidMultipleMax).optional(),
   "bidDscr": zod.number().min(compareDealsResponseDealsItemAssumptionsBidDscrMin).max(compareDealsResponseDealsItemAssumptionsBidDscrMax).optional(),
@@ -594,6 +818,32 @@ export const CompareDealsResponse = zod.object({
   "buyBoxName": zod.string(),
   "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
   "verdictLine": zod.string(),
+  "monthlyFlows": zod.array(zod.object({
+  "month": zod.number(),
+  "vacant": zod.number(),
+  "concessions": zod.number(),
+  "vacancy": zod.number(),
+  "offline": zod.number(),
+  "completed": zod.number(),
+  "renovation": zod.number(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "interest": zod.number(),
+  "principal": zod.number(),
+  "balance": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number()
+})).optional(),
   "bidAnalysis": zod.object({
   "binding": zod.string(),
   "reason": zod.string(),
@@ -853,6 +1103,51 @@ export const GetDealParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const getDealResponseAssumptionsOperatingPlanRentRollItemLabelMin = 1;
+export const getDealResponseAssumptionsOperatingPlanRentRollItemLabelMax = 80;
+
+export const getDealResponseAssumptionsOperatingPlanRentRollItemCountMin = 1;
+export const getDealResponseAssumptionsOperatingPlanRentRollItemCountMax = 100000;
+
+export const getDealResponseAssumptionsOperatingPlanRentRollItemRentMin = 0;
+export const getDealResponseAssumptionsOperatingPlanRentRollItemRentMax = 10000000;
+
+export const getDealResponseAssumptionsOperatingPlanRentRollItemMarketExclusiveMin = 0;
+export const getDealResponseAssumptionsOperatingPlanRentRollItemMarketMax = 10000000;
+
+export const getDealResponseAssumptionsOperatingPlanRentRollItemStartMin = 1;
+export const getDealResponseAssumptionsOperatingPlanRentRollItemStartMax = 120;
+
+export const getDealResponseAssumptionsOperatingPlanRentRollItemPaceMin = 1;
+export const getDealResponseAssumptionsOperatingPlanRentRollItemPaceMax = 100000;
+
+export const getDealResponseAssumptionsOperatingPlanRentRollItemDowntimeMin = 0;
+export const getDealResponseAssumptionsOperatingPlanRentRollItemDowntimeMax = 120;
+
+export const getDealResponseAssumptionsOperatingPlanRentRollItemBudgetMin = 0;
+export const getDealResponseAssumptionsOperatingPlanRentRollItemBudgetMax = 100000000;
+
+export const getDealResponseAssumptionsOperatingPlanRentRollMin = 1;
+export const getDealResponseAssumptionsOperatingPlanRentRollMax = 2000;
+
+export const getDealResponseAssumptionsOperatingPlanExpensesItemLabelMin = 1;
+export const getDealResponseAssumptionsOperatingPlanExpensesItemLabelMax = 80;
+
+export const getDealResponseAssumptionsOperatingPlanExpensesItemTrailingMin = 0;
+
+export const getDealResponseAssumptionsOperatingPlanExpensesItemBrokerMin = 0;
+
+export const getDealResponseAssumptionsOperatingPlanExpensesItemResetMin = 0;
+
+export const getDealResponseAssumptionsOperatingPlanExpensesItemAnnualCostMin = 0;
+export const getDealResponseAssumptionsOperatingPlanExpensesItemAnnualCostMax = 10000000000;
+
+export const getDealResponseAssumptionsOperatingPlanExpensesItemGrowthPctMin = -100;
+export const getDealResponseAssumptionsOperatingPlanExpensesItemGrowthPctMax = 100;
+
+export const getDealResponseAssumptionsOperatingPlanExpensesMin = 1;
+export const getDealResponseAssumptionsOperatingPlanExpensesMax = 100;
+
 export const getDealResponseAssumptionsBidIrrPctMin = 0;
 export const getDealResponseAssumptionsBidIrrPctMax = 200;
 
@@ -908,6 +1203,27 @@ export const GetDealResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "operatingPlan": zod.object({
+  "enabled": zod.boolean(),
+  "rentRoll": zod.array(zod.object({
+  "label": zod.string().min(getDealResponseAssumptionsOperatingPlanRentRollItemLabelMin).max(getDealResponseAssumptionsOperatingPlanRentRollItemLabelMax),
+  "count": zod.int().min(getDealResponseAssumptionsOperatingPlanRentRollItemCountMin).max(getDealResponseAssumptionsOperatingPlanRentRollItemCountMax),
+  "rent": zod.number().min(getDealResponseAssumptionsOperatingPlanRentRollItemRentMin).max(getDealResponseAssumptionsOperatingPlanRentRollItemRentMax),
+  "market": zod.number().gt(getDealResponseAssumptionsOperatingPlanRentRollItemMarketExclusiveMin).max(getDealResponseAssumptionsOperatingPlanRentRollItemMarketMax),
+  "start": zod.int().min(getDealResponseAssumptionsOperatingPlanRentRollItemStartMin).max(getDealResponseAssumptionsOperatingPlanRentRollItemStartMax),
+  "pace": zod.int().min(getDealResponseAssumptionsOperatingPlanRentRollItemPaceMin).max(getDealResponseAssumptionsOperatingPlanRentRollItemPaceMax),
+  "downtime": zod.int().min(getDealResponseAssumptionsOperatingPlanRentRollItemDowntimeMin).max(getDealResponseAssumptionsOperatingPlanRentRollItemDowntimeMax),
+  "budget": zod.number().min(getDealResponseAssumptionsOperatingPlanRentRollItemBudgetMin).max(getDealResponseAssumptionsOperatingPlanRentRollItemBudgetMax)
+})).min(getDealResponseAssumptionsOperatingPlanRentRollMin).max(getDealResponseAssumptionsOperatingPlanRentRollMax),
+  "expenses": zod.array(zod.object({
+  "label": zod.string().min(getDealResponseAssumptionsOperatingPlanExpensesItemLabelMin).max(getDealResponseAssumptionsOperatingPlanExpensesItemLabelMax),
+  "trailing": zod.number().min(getDealResponseAssumptionsOperatingPlanExpensesItemTrailingMin).optional(),
+  "broker": zod.number().min(getDealResponseAssumptionsOperatingPlanExpensesItemBrokerMin).optional(),
+  "reset": zod.number().min(getDealResponseAssumptionsOperatingPlanExpensesItemResetMin).optional(),
+  "annualCost": zod.number().min(getDealResponseAssumptionsOperatingPlanExpensesItemAnnualCostMin).max(getDealResponseAssumptionsOperatingPlanExpensesItemAnnualCostMax),
+  "growthPct": zod.number().min(getDealResponseAssumptionsOperatingPlanExpensesItemGrowthPctMin).max(getDealResponseAssumptionsOperatingPlanExpensesItemGrowthPctMax)
+})).min(getDealResponseAssumptionsOperatingPlanExpensesMin).max(getDealResponseAssumptionsOperatingPlanExpensesMax)
+}).optional(),
   "bidIrrPct": zod.number().min(getDealResponseAssumptionsBidIrrPctMin).max(getDealResponseAssumptionsBidIrrPctMax).optional(),
   "bidMultiple": zod.number().min(getDealResponseAssumptionsBidMultipleMin).max(getDealResponseAssumptionsBidMultipleMax).optional(),
   "bidDscr": zod.number().min(getDealResponseAssumptionsBidDscrMin).max(getDealResponseAssumptionsBidDscrMax).optional(),
@@ -926,6 +1242,32 @@ export const GetDealResponse = zod.object({
   "buyBoxName": zod.string(),
   "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
   "verdictLine": zod.string(),
+  "monthlyFlows": zod.array(zod.object({
+  "month": zod.number(),
+  "vacant": zod.number(),
+  "concessions": zod.number(),
+  "vacancy": zod.number(),
+  "offline": zod.number(),
+  "completed": zod.number(),
+  "renovation": zod.number(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "interest": zod.number(),
+  "principal": zod.number(),
+  "balance": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number()
+})).optional(),
   "bidAnalysis": zod.object({
   "binding": zod.string(),
   "reason": zod.string(),
@@ -1182,6 +1524,51 @@ export const UpdateDealParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemLabelMin = 1;
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemLabelMax = 80;
+
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemCountMin = 1;
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemCountMax = 100000;
+
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemRentMin = 0;
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemRentMax = 10000000;
+
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemMarketExclusiveMin = 0;
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemMarketMax = 10000000;
+
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemStartMin = 1;
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemStartMax = 120;
+
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemPaceMin = 1;
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemPaceMax = 100000;
+
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemDowntimeMin = 0;
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemDowntimeMax = 120;
+
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemBudgetMin = 0;
+export const updateDealBodyAssumptionsOperatingPlanRentRollItemBudgetMax = 100000000;
+
+export const updateDealBodyAssumptionsOperatingPlanRentRollMin = 1;
+export const updateDealBodyAssumptionsOperatingPlanRentRollMax = 2000;
+
+export const updateDealBodyAssumptionsOperatingPlanExpensesItemLabelMin = 1;
+export const updateDealBodyAssumptionsOperatingPlanExpensesItemLabelMax = 80;
+
+export const updateDealBodyAssumptionsOperatingPlanExpensesItemTrailingMin = 0;
+
+export const updateDealBodyAssumptionsOperatingPlanExpensesItemBrokerMin = 0;
+
+export const updateDealBodyAssumptionsOperatingPlanExpensesItemResetMin = 0;
+
+export const updateDealBodyAssumptionsOperatingPlanExpensesItemAnnualCostMin = 0;
+export const updateDealBodyAssumptionsOperatingPlanExpensesItemAnnualCostMax = 10000000000;
+
+export const updateDealBodyAssumptionsOperatingPlanExpensesItemGrowthPctMin = -100;
+export const updateDealBodyAssumptionsOperatingPlanExpensesItemGrowthPctMax = 100;
+
+export const updateDealBodyAssumptionsOperatingPlanExpensesMin = 1;
+export const updateDealBodyAssumptionsOperatingPlanExpensesMax = 100;
+
 export const updateDealBodyAssumptionsBidIrrPctMin = 0;
 export const updateDealBodyAssumptionsBidIrrPctMax = 200;
 
@@ -1236,6 +1623,27 @@ export const UpdateDealBody = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "operatingPlan": zod.object({
+  "enabled": zod.boolean(),
+  "rentRoll": zod.array(zod.object({
+  "label": zod.string().min(updateDealBodyAssumptionsOperatingPlanRentRollItemLabelMin).max(updateDealBodyAssumptionsOperatingPlanRentRollItemLabelMax),
+  "count": zod.int().min(updateDealBodyAssumptionsOperatingPlanRentRollItemCountMin).max(updateDealBodyAssumptionsOperatingPlanRentRollItemCountMax),
+  "rent": zod.number().min(updateDealBodyAssumptionsOperatingPlanRentRollItemRentMin).max(updateDealBodyAssumptionsOperatingPlanRentRollItemRentMax),
+  "market": zod.number().gt(updateDealBodyAssumptionsOperatingPlanRentRollItemMarketExclusiveMin).max(updateDealBodyAssumptionsOperatingPlanRentRollItemMarketMax),
+  "start": zod.int().min(updateDealBodyAssumptionsOperatingPlanRentRollItemStartMin).max(updateDealBodyAssumptionsOperatingPlanRentRollItemStartMax),
+  "pace": zod.int().min(updateDealBodyAssumptionsOperatingPlanRentRollItemPaceMin).max(updateDealBodyAssumptionsOperatingPlanRentRollItemPaceMax),
+  "downtime": zod.int().min(updateDealBodyAssumptionsOperatingPlanRentRollItemDowntimeMin).max(updateDealBodyAssumptionsOperatingPlanRentRollItemDowntimeMax),
+  "budget": zod.number().min(updateDealBodyAssumptionsOperatingPlanRentRollItemBudgetMin).max(updateDealBodyAssumptionsOperatingPlanRentRollItemBudgetMax)
+})).min(updateDealBodyAssumptionsOperatingPlanRentRollMin).max(updateDealBodyAssumptionsOperatingPlanRentRollMax),
+  "expenses": zod.array(zod.object({
+  "label": zod.string().min(updateDealBodyAssumptionsOperatingPlanExpensesItemLabelMin).max(updateDealBodyAssumptionsOperatingPlanExpensesItemLabelMax),
+  "trailing": zod.number().min(updateDealBodyAssumptionsOperatingPlanExpensesItemTrailingMin).optional(),
+  "broker": zod.number().min(updateDealBodyAssumptionsOperatingPlanExpensesItemBrokerMin).optional(),
+  "reset": zod.number().min(updateDealBodyAssumptionsOperatingPlanExpensesItemResetMin).optional(),
+  "annualCost": zod.number().min(updateDealBodyAssumptionsOperatingPlanExpensesItemAnnualCostMin).max(updateDealBodyAssumptionsOperatingPlanExpensesItemAnnualCostMax),
+  "growthPct": zod.number().min(updateDealBodyAssumptionsOperatingPlanExpensesItemGrowthPctMin).max(updateDealBodyAssumptionsOperatingPlanExpensesItemGrowthPctMax)
+})).min(updateDealBodyAssumptionsOperatingPlanExpensesMin).max(updateDealBodyAssumptionsOperatingPlanExpensesMax)
+}).optional(),
   "bidIrrPct": zod.number().min(updateDealBodyAssumptionsBidIrrPctMin).max(updateDealBodyAssumptionsBidIrrPctMax).optional(),
   "bidMultiple": zod.number().min(updateDealBodyAssumptionsBidMultipleMin).max(updateDealBodyAssumptionsBidMultipleMax).optional(),
   "bidDscr": zod.number().min(updateDealBodyAssumptionsBidDscrMin).max(updateDealBodyAssumptionsBidDscrMax).optional(),
@@ -1248,6 +1656,51 @@ export const UpdateDealBody = zod.object({
   "hurdle2LpSplitPct": zod.number()
 }).optional()
 })
+
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemLabelMin = 1;
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemLabelMax = 80;
+
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemCountMin = 1;
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemCountMax = 100000;
+
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemRentMin = 0;
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemRentMax = 10000000;
+
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemMarketExclusiveMin = 0;
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemMarketMax = 10000000;
+
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemStartMin = 1;
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemStartMax = 120;
+
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemPaceMin = 1;
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemPaceMax = 100000;
+
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemDowntimeMin = 0;
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemDowntimeMax = 120;
+
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemBudgetMin = 0;
+export const updateDealResponseAssumptionsOperatingPlanRentRollItemBudgetMax = 100000000;
+
+export const updateDealResponseAssumptionsOperatingPlanRentRollMin = 1;
+export const updateDealResponseAssumptionsOperatingPlanRentRollMax = 2000;
+
+export const updateDealResponseAssumptionsOperatingPlanExpensesItemLabelMin = 1;
+export const updateDealResponseAssumptionsOperatingPlanExpensesItemLabelMax = 80;
+
+export const updateDealResponseAssumptionsOperatingPlanExpensesItemTrailingMin = 0;
+
+export const updateDealResponseAssumptionsOperatingPlanExpensesItemBrokerMin = 0;
+
+export const updateDealResponseAssumptionsOperatingPlanExpensesItemResetMin = 0;
+
+export const updateDealResponseAssumptionsOperatingPlanExpensesItemAnnualCostMin = 0;
+export const updateDealResponseAssumptionsOperatingPlanExpensesItemAnnualCostMax = 10000000000;
+
+export const updateDealResponseAssumptionsOperatingPlanExpensesItemGrowthPctMin = -100;
+export const updateDealResponseAssumptionsOperatingPlanExpensesItemGrowthPctMax = 100;
+
+export const updateDealResponseAssumptionsOperatingPlanExpensesMin = 1;
+export const updateDealResponseAssumptionsOperatingPlanExpensesMax = 100;
 
 export const updateDealResponseAssumptionsBidIrrPctMin = 0;
 export const updateDealResponseAssumptionsBidIrrPctMax = 200;
@@ -1304,6 +1757,27 @@ export const UpdateDealResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "operatingPlan": zod.object({
+  "enabled": zod.boolean(),
+  "rentRoll": zod.array(zod.object({
+  "label": zod.string().min(updateDealResponseAssumptionsOperatingPlanRentRollItemLabelMin).max(updateDealResponseAssumptionsOperatingPlanRentRollItemLabelMax),
+  "count": zod.int().min(updateDealResponseAssumptionsOperatingPlanRentRollItemCountMin).max(updateDealResponseAssumptionsOperatingPlanRentRollItemCountMax),
+  "rent": zod.number().min(updateDealResponseAssumptionsOperatingPlanRentRollItemRentMin).max(updateDealResponseAssumptionsOperatingPlanRentRollItemRentMax),
+  "market": zod.number().gt(updateDealResponseAssumptionsOperatingPlanRentRollItemMarketExclusiveMin).max(updateDealResponseAssumptionsOperatingPlanRentRollItemMarketMax),
+  "start": zod.int().min(updateDealResponseAssumptionsOperatingPlanRentRollItemStartMin).max(updateDealResponseAssumptionsOperatingPlanRentRollItemStartMax),
+  "pace": zod.int().min(updateDealResponseAssumptionsOperatingPlanRentRollItemPaceMin).max(updateDealResponseAssumptionsOperatingPlanRentRollItemPaceMax),
+  "downtime": zod.int().min(updateDealResponseAssumptionsOperatingPlanRentRollItemDowntimeMin).max(updateDealResponseAssumptionsOperatingPlanRentRollItemDowntimeMax),
+  "budget": zod.number().min(updateDealResponseAssumptionsOperatingPlanRentRollItemBudgetMin).max(updateDealResponseAssumptionsOperatingPlanRentRollItemBudgetMax)
+})).min(updateDealResponseAssumptionsOperatingPlanRentRollMin).max(updateDealResponseAssumptionsOperatingPlanRentRollMax),
+  "expenses": zod.array(zod.object({
+  "label": zod.string().min(updateDealResponseAssumptionsOperatingPlanExpensesItemLabelMin).max(updateDealResponseAssumptionsOperatingPlanExpensesItemLabelMax),
+  "trailing": zod.number().min(updateDealResponseAssumptionsOperatingPlanExpensesItemTrailingMin).optional(),
+  "broker": zod.number().min(updateDealResponseAssumptionsOperatingPlanExpensesItemBrokerMin).optional(),
+  "reset": zod.number().min(updateDealResponseAssumptionsOperatingPlanExpensesItemResetMin).optional(),
+  "annualCost": zod.number().min(updateDealResponseAssumptionsOperatingPlanExpensesItemAnnualCostMin).max(updateDealResponseAssumptionsOperatingPlanExpensesItemAnnualCostMax),
+  "growthPct": zod.number().min(updateDealResponseAssumptionsOperatingPlanExpensesItemGrowthPctMin).max(updateDealResponseAssumptionsOperatingPlanExpensesItemGrowthPctMax)
+})).min(updateDealResponseAssumptionsOperatingPlanExpensesMin).max(updateDealResponseAssumptionsOperatingPlanExpensesMax)
+}).optional(),
   "bidIrrPct": zod.number().min(updateDealResponseAssumptionsBidIrrPctMin).max(updateDealResponseAssumptionsBidIrrPctMax).optional(),
   "bidMultiple": zod.number().min(updateDealResponseAssumptionsBidMultipleMin).max(updateDealResponseAssumptionsBidMultipleMax).optional(),
   "bidDscr": zod.number().min(updateDealResponseAssumptionsBidDscrMin).max(updateDealResponseAssumptionsBidDscrMax).optional(),
@@ -1322,6 +1796,32 @@ export const UpdateDealResponse = zod.object({
   "buyBoxName": zod.string(),
   "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
   "verdictLine": zod.string(),
+  "monthlyFlows": zod.array(zod.object({
+  "month": zod.number(),
+  "vacant": zod.number(),
+  "concessions": zod.number(),
+  "vacancy": zod.number(),
+  "offline": zod.number(),
+  "completed": zod.number(),
+  "renovation": zod.number(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "interest": zod.number(),
+  "principal": zod.number(),
+  "balance": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number()
+})).optional(),
   "bidAnalysis": zod.object({
   "binding": zod.string(),
   "reason": zod.string(),
@@ -1639,6 +2139,51 @@ export const RunUnderwritingParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemLabelMin = 1;
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemLabelMax = 80;
+
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemCountMin = 1;
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemCountMax = 100000;
+
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemRentMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemRentMax = 10000000;
+
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemMarketExclusiveMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemMarketMax = 10000000;
+
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemStartMin = 1;
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemStartMax = 120;
+
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemPaceMin = 1;
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemPaceMax = 100000;
+
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemDowntimeMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemDowntimeMax = 120;
+
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemBudgetMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemBudgetMax = 100000000;
+
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollMin = 1;
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollMax = 2000;
+
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemLabelMin = 1;
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemLabelMax = 80;
+
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemTrailingMin = 0;
+
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemBrokerMin = 0;
+
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemResetMin = 0;
+
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemAnnualCostMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemAnnualCostMax = 10000000000;
+
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemGrowthPctMin = -100;
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemGrowthPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesMin = 1;
+export const runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesMax = 100;
+
 export const runUnderwritingBodyAssumptionsOverrideBidIrrPctMin = 0;
 export const runUnderwritingBodyAssumptionsOverrideBidIrrPctMax = 200;
 
@@ -1683,6 +2228,27 @@ export const RunUnderwritingBody = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "operatingPlan": zod.object({
+  "enabled": zod.boolean(),
+  "rentRoll": zod.array(zod.object({
+  "label": zod.string().min(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemLabelMin).max(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemLabelMax),
+  "count": zod.int().min(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemCountMin).max(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemCountMax),
+  "rent": zod.number().min(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemRentMin).max(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemRentMax),
+  "market": zod.number().gt(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemMarketExclusiveMin).max(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemMarketMax),
+  "start": zod.int().min(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemStartMin).max(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemStartMax),
+  "pace": zod.int().min(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemPaceMin).max(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemPaceMax),
+  "downtime": zod.int().min(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemDowntimeMin).max(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemDowntimeMax),
+  "budget": zod.number().min(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemBudgetMin).max(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemBudgetMax)
+})).min(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollMin).max(runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollMax),
+  "expenses": zod.array(zod.object({
+  "label": zod.string().min(runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemLabelMin).max(runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemLabelMax),
+  "trailing": zod.number().min(runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemTrailingMin).optional(),
+  "broker": zod.number().min(runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemBrokerMin).optional(),
+  "reset": zod.number().min(runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemResetMin).optional(),
+  "annualCost": zod.number().min(runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemAnnualCostMin).max(runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemAnnualCostMax),
+  "growthPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemGrowthPctMin).max(runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesItemGrowthPctMax)
+})).min(runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesMin).max(runUnderwritingBodyAssumptionsOverrideOperatingPlanExpensesMax)
+}).optional(),
   "bidIrrPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideBidIrrPctMin).max(runUnderwritingBodyAssumptionsOverrideBidIrrPctMax).optional(),
   "bidMultiple": zod.number().min(runUnderwritingBodyAssumptionsOverrideBidMultipleMin).max(runUnderwritingBodyAssumptionsOverrideBidMultipleMax).optional(),
   "bidDscr": zod.number().min(runUnderwritingBodyAssumptionsOverrideBidDscrMin).max(runUnderwritingBodyAssumptionsOverrideBidDscrMax).optional(),
@@ -1703,6 +2269,32 @@ export const RunUnderwritingResponse = zod.object({
   "buyBoxName": zod.string(),
   "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
   "verdictLine": zod.string(),
+  "monthlyFlows": zod.array(zod.object({
+  "month": zod.number(),
+  "vacant": zod.number(),
+  "concessions": zod.number(),
+  "vacancy": zod.number(),
+  "offline": zod.number(),
+  "completed": zod.number(),
+  "renovation": zod.number(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "interest": zod.number(),
+  "principal": zod.number(),
+  "balance": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number()
+})).optional(),
   "bidAnalysis": zod.object({
   "binding": zod.string(),
   "reason": zod.string(),
@@ -1929,6 +2521,51 @@ export const ParseDealDocumentBody = zod.object({
   "applyToAssumptions": zod.boolean().optional()
 })
 
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemLabelMin = 1;
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemLabelMax = 80;
+
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemCountMin = 1;
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemCountMax = 100000;
+
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemRentMin = 0;
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemRentMax = 10000000;
+
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemMarketExclusiveMin = 0;
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemMarketMax = 10000000;
+
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemStartMin = 1;
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemStartMax = 120;
+
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemPaceMin = 1;
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemPaceMax = 100000;
+
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemDowntimeMin = 0;
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemDowntimeMax = 120;
+
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemBudgetMin = 0;
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemBudgetMax = 100000000;
+
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollMin = 1;
+export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollMax = 2000;
+
+export const parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemLabelMin = 1;
+export const parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemLabelMax = 80;
+
+export const parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemTrailingMin = 0;
+
+export const parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemBrokerMin = 0;
+
+export const parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemResetMin = 0;
+
+export const parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemAnnualCostMin = 0;
+export const parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemAnnualCostMax = 10000000000;
+
+export const parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemGrowthPctMin = -100;
+export const parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemGrowthPctMax = 100;
+
+export const parseDealDocumentResponseAssumptionsOperatingPlanExpensesMin = 1;
+export const parseDealDocumentResponseAssumptionsOperatingPlanExpensesMax = 100;
+
 export const parseDealDocumentResponseAssumptionsBidIrrPctMin = 0;
 export const parseDealDocumentResponseAssumptionsBidIrrPctMax = 200;
 
@@ -1984,6 +2621,27 @@ export const ParseDealDocumentResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "operatingPlan": zod.object({
+  "enabled": zod.boolean(),
+  "rentRoll": zod.array(zod.object({
+  "label": zod.string().min(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemLabelMin).max(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemLabelMax),
+  "count": zod.int().min(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemCountMin).max(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemCountMax),
+  "rent": zod.number().min(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemRentMin).max(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemRentMax),
+  "market": zod.number().gt(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemMarketExclusiveMin).max(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemMarketMax),
+  "start": zod.int().min(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemStartMin).max(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemStartMax),
+  "pace": zod.int().min(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemPaceMin).max(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemPaceMax),
+  "downtime": zod.int().min(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemDowntimeMin).max(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemDowntimeMax),
+  "budget": zod.number().min(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemBudgetMin).max(parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemBudgetMax)
+})).min(parseDealDocumentResponseAssumptionsOperatingPlanRentRollMin).max(parseDealDocumentResponseAssumptionsOperatingPlanRentRollMax),
+  "expenses": zod.array(zod.object({
+  "label": zod.string().min(parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemLabelMin).max(parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemLabelMax),
+  "trailing": zod.number().min(parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemTrailingMin).optional(),
+  "broker": zod.number().min(parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemBrokerMin).optional(),
+  "reset": zod.number().min(parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemResetMin).optional(),
+  "annualCost": zod.number().min(parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemAnnualCostMin).max(parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemAnnualCostMax),
+  "growthPct": zod.number().min(parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemGrowthPctMin).max(parseDealDocumentResponseAssumptionsOperatingPlanExpensesItemGrowthPctMax)
+})).min(parseDealDocumentResponseAssumptionsOperatingPlanExpensesMin).max(parseDealDocumentResponseAssumptionsOperatingPlanExpensesMax)
+}).optional(),
   "bidIrrPct": zod.number().min(parseDealDocumentResponseAssumptionsBidIrrPctMin).max(parseDealDocumentResponseAssumptionsBidIrrPctMax).optional(),
   "bidMultiple": zod.number().min(parseDealDocumentResponseAssumptionsBidMultipleMin).max(parseDealDocumentResponseAssumptionsBidMultipleMax).optional(),
   "bidDscr": zod.number().min(parseDealDocumentResponseAssumptionsBidDscrMin).max(parseDealDocumentResponseAssumptionsBidDscrMax).optional(),
@@ -2002,6 +2660,32 @@ export const ParseDealDocumentResponse = zod.object({
   "buyBoxName": zod.string(),
   "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
   "verdictLine": zod.string(),
+  "monthlyFlows": zod.array(zod.object({
+  "month": zod.number(),
+  "vacant": zod.number(),
+  "concessions": zod.number(),
+  "vacancy": zod.number(),
+  "offline": zod.number(),
+  "completed": zod.number(),
+  "renovation": zod.number(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "interest": zod.number(),
+  "principal": zod.number(),
+  "balance": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number()
+})).optional(),
   "bidAnalysis": zod.object({
   "binding": zod.string(),
   "reason": zod.string(),
@@ -2259,6 +2943,51 @@ export const DeleteDealDocumentParams = zod.object({
   "docId": zod.coerce.string()
 })
 
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemLabelMin = 1;
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemLabelMax = 80;
+
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemCountMin = 1;
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemCountMax = 100000;
+
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemRentMin = 0;
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemRentMax = 10000000;
+
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemMarketExclusiveMin = 0;
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemMarketMax = 10000000;
+
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemStartMin = 1;
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemStartMax = 120;
+
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemPaceMin = 1;
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemPaceMax = 100000;
+
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemDowntimeMin = 0;
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemDowntimeMax = 120;
+
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemBudgetMin = 0;
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemBudgetMax = 100000000;
+
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollMin = 1;
+export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollMax = 2000;
+
+export const deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemLabelMin = 1;
+export const deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemLabelMax = 80;
+
+export const deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemTrailingMin = 0;
+
+export const deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemBrokerMin = 0;
+
+export const deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemResetMin = 0;
+
+export const deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemAnnualCostMin = 0;
+export const deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemAnnualCostMax = 10000000000;
+
+export const deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemGrowthPctMin = -100;
+export const deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemGrowthPctMax = 100;
+
+export const deleteDealDocumentResponseAssumptionsOperatingPlanExpensesMin = 1;
+export const deleteDealDocumentResponseAssumptionsOperatingPlanExpensesMax = 100;
+
 export const deleteDealDocumentResponseAssumptionsBidIrrPctMin = 0;
 export const deleteDealDocumentResponseAssumptionsBidIrrPctMax = 200;
 
@@ -2314,6 +3043,27 @@ export const DeleteDealDocumentResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "operatingPlan": zod.object({
+  "enabled": zod.boolean(),
+  "rentRoll": zod.array(zod.object({
+  "label": zod.string().min(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemLabelMin).max(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemLabelMax),
+  "count": zod.int().min(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemCountMin).max(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemCountMax),
+  "rent": zod.number().min(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemRentMin).max(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemRentMax),
+  "market": zod.number().gt(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemMarketExclusiveMin).max(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemMarketMax),
+  "start": zod.int().min(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemStartMin).max(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemStartMax),
+  "pace": zod.int().min(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemPaceMin).max(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemPaceMax),
+  "downtime": zod.int().min(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemDowntimeMin).max(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemDowntimeMax),
+  "budget": zod.number().min(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemBudgetMin).max(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemBudgetMax)
+})).min(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollMin).max(deleteDealDocumentResponseAssumptionsOperatingPlanRentRollMax),
+  "expenses": zod.array(zod.object({
+  "label": zod.string().min(deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemLabelMin).max(deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemLabelMax),
+  "trailing": zod.number().min(deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemTrailingMin).optional(),
+  "broker": zod.number().min(deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemBrokerMin).optional(),
+  "reset": zod.number().min(deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemResetMin).optional(),
+  "annualCost": zod.number().min(deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemAnnualCostMin).max(deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemAnnualCostMax),
+  "growthPct": zod.number().min(deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemGrowthPctMin).max(deleteDealDocumentResponseAssumptionsOperatingPlanExpensesItemGrowthPctMax)
+})).min(deleteDealDocumentResponseAssumptionsOperatingPlanExpensesMin).max(deleteDealDocumentResponseAssumptionsOperatingPlanExpensesMax)
+}).optional(),
   "bidIrrPct": zod.number().min(deleteDealDocumentResponseAssumptionsBidIrrPctMin).max(deleteDealDocumentResponseAssumptionsBidIrrPctMax).optional(),
   "bidMultiple": zod.number().min(deleteDealDocumentResponseAssumptionsBidMultipleMin).max(deleteDealDocumentResponseAssumptionsBidMultipleMax).optional(),
   "bidDscr": zod.number().min(deleteDealDocumentResponseAssumptionsBidDscrMin).max(deleteDealDocumentResponseAssumptionsBidDscrMax).optional(),
@@ -2332,6 +3082,32 @@ export const DeleteDealDocumentResponse = zod.object({
   "buyBoxName": zod.string(),
   "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
   "verdictLine": zod.string(),
+  "monthlyFlows": zod.array(zod.object({
+  "month": zod.number(),
+  "vacant": zod.number(),
+  "concessions": zod.number(),
+  "vacancy": zod.number(),
+  "offline": zod.number(),
+  "completed": zod.number(),
+  "renovation": zod.number(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "interest": zod.number(),
+  "principal": zod.number(),
+  "balance": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number()
+})).optional(),
   "bidAnalysis": zod.object({
   "binding": zod.string(),
   "reason": zod.string(),

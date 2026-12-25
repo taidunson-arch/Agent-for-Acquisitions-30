@@ -57,7 +57,7 @@ export function reverseUnderwrite(
     const cf = p.leveredSeries;
     // Discount at the hurdle rather than testing a rounded displayed IRR.
     const npv = cf.reduce(
-      (sum, flow, t) => sum + flow / (1 + rates[0] / 100) ** t,
+      (sum, flow, t) => sum + flow / (1 + rates[0] / 100) ** (a.operatingPlan?.enabled ? t/12 : t),
       0,
     );
     const paid = cf.reduce((s, f) => s + Math.max(f, 0), 0);

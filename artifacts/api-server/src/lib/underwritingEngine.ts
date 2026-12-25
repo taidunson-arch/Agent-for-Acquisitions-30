@@ -1,3 +1,4 @@
+import { effectiveRents, financeMonths, monthlyIrr, operatingMonths, renoBudget } from "./monthly";
 import { reverseUnderwrite } from "./reverseUnderwriting";
 import type {
   BuyBoxRow,
@@ -101,6 +102,7 @@ export function runWaterfall(
   proRataLp: number,
   hurdles: Array<{ hurdlePct: number; lpSplit: number }>,
   residualLpSplit: number,
+  periodsPerYear = 1,
 ) {
   const balances = hurdles.map(() => 0);
   const tiers = [...hurdles, null].map(() => ({ lp: 0, gp: 0 }));
@@ -109,7 +111,7 @@ export function runWaterfall(
 
   cashFlows.forEach((cf, year) => {
     if (year > 0) {
-      hurdles.forEach((h, i) => (balances[i] *= 1 + h.hurdlePct / 100));
+      hurdles.forEach((h, i) => (balances[i] *= (1 + h.hurdlePct / 100) ** (1 / periodsPerYear)));
     }
     if (cf < 0) {
       balances.forEach((_, i) => (balances[i] += -cf * proRataLp));
@@ -143,6 +145,7 @@ export function runWaterfall(
 }
 
 export interface CoreDcfOutput {
+  monthlyFlows?: ReturnType<typeof financeMonths>;
   totalDevelopmentCost: number;
   closingCosts: number;
   hardCosts: number;
@@ -234,11 +237,13 @@ export function projectDcf(
     exitCapDeltaPct?: number;
     hardCostDeltaPct?: number;
   },
+  cached?: ReturnType<typeof operatingMonths>,
 ) {
   const holdYears = clamp(Math.round(a.holdYears || 5), 3, 10);
   const units = Math.max(1, Math.round(a.units || 1));
   const closingCosts = (a.askingPrice * a.closingCostPct) / 100;
-  const hardCosts = a.hardCosts * (1 + (overrides?.hardCostDeltaPct ?? 0) / 100);
+  const costFactor = 1 + (overrides?.hardCostDeltaPct ?? 0) / 100;
+  const hardCosts = (a.hardCosts + renoBudget(a)) * costFactor;
   const softCosts = (hardCosts * a.softCostsPct) / 100;
   const contingency = ((hardCosts + softCosts) * a.contingencyPct) / 100;
   const totalDevelopmentCost =
@@ -250,6 +255,8 @@ export function projectDcf(
     a.exitCapPct + (overrides?.exitCapDeltaPct ?? 0),
   );
 
+  const detailed = cached ?? (a.operatingPlan?.enabled ? operatingMonths(a,rentGrowthPct,costFactor) : undefined);
+  const first = detailed?.years[0];
   // Stabilized Year 2/3 NOI proxy for sizing and YoC
   const stabilizedPgi = units * a.marketRent * 12;
   const stabilizedVac =
@@ -259,18 +266,18 @@ export function projectDcf(
   const stabilizedEgi = stabilizedPgi - stabilizedVac + stabilizedAnc;
   const stabilizedOpex = (stabilizedEgi * a.opexRatioPct) / 100;
   const stabilizedCapex = units * a.capexReservePerUnit;
-  const stabilizedNoi = stabilizedEgi - stabilizedOpex - stabilizedCapex;
+  const stabilizedNoi = detailed?.stabilizedNoi ?? stabilizedEgi - stabilizedOpex - stabilizedCapex;
 
   // Year 1 NOI
   const y1Rent =
     strategy === "ground_up_dev" ? a.marketRent * 0.72 : a.currentRent;
-  const y1Pgi = units * y1Rent * 12;
+  const y1Pgi = first?.pgi ?? units * y1Rent * 12;
   const y1Vac = (y1Pgi * (a.vacancyPct + a.concessionsPct)) / 100;
   const y1Anc = ((y1Pgi - y1Vac) * a.ancillaryPct) / 100;
   const y1Egi = y1Pgi - y1Vac + y1Anc;
-  const y1Opex = (y1Egi * a.opexRatioPct) / 100;
+  const y1Opex = first?.opex ?? (y1Egi * a.opexRatioPct) / 100;
   const y1Capex = units * a.capexReservePerUnit;
-  const year1Noi = y1Egi - y1Opex - y1Capex;
+  const year1Noi = first?.noi ?? y1Egi - y1Opex - y1Capex;
 
   // Constraining Debt Sizing (min of LTC, LTV, DSCR, Debt Yield)
   const sizingNoi =
@@ -323,7 +330,26 @@ export function projectDcf(
   let totalOperatingCf = 0;
   let exitValuation = 0;
 
-  for (let yr = 1; yr <= holdYears; yr++) {
+  const monthlyFlows = detailed ? financeMonths(detailed.rows,a,seniorLoan,amortAnnualDebtService/12,detailed.forward/(exitCapPct/100)) : undefined;
+  if (detailed && monthlyFlows) {
+    exitValuation = detailed.forward/(exitCapPct/100);
+    for (const row of monthlyFlows) {
+      unleveredSeries.push(row.totalUnleveredCf);
+      leveredSeries.push(row.totalLeveredCf);
+    }
+    for(let year=1;year<=holdYears;year++){
+      const ops=detailed.years[year-1];
+      const rows=monthlyFlows.slice(12*(year-1),12*year);
+      const debtService=rows.reduce((s,r)=>s+r.debtService,0);
+      const cashFlowBeforeTax=ops.noi-debtService;
+      totalOperatingCf+=cashFlowBeforeTax;
+      annual.push({noi:ops.noi,debtService});
+      const {loanPayoff,exitProceedsNet}=rows[11];
+      cashFlows.push({year,...ops,debtService,cashFlowBeforeTax,exitProceedsNet,loanPayoff,
+        totalUnleveredCf:ops.noi+exitProceedsNet,totalLeveredCf:cashFlowBeforeTax+exitProceedsNet-loanPayoff,
+        dscr:round2(debtService>0?ops.noi/debtService:0),debtYieldPct:round2(seniorLoan>0?ops.noi*100/seniorLoan:0)});
+    }
+  } else for (let yr = 1; yr <= holdYears; yr++) {
     // Rent convergence from currentRent toward marketRent over Years 1-2, then market growth
     let effectiveMonthlyRent: number;
     if (strategy === "ground_up_dev") {
@@ -415,7 +441,7 @@ export function projectDcf(
     });
   }
 
-  return { annual, holdYears, closingCosts, hardCosts, softCosts, contingency, totalDevelopmentCost,
+  return { monthlyFlows, annual, holdYears, closingCosts, hardCosts, softCosts, contingency, totalDevelopmentCost,
     exitCapPct, stabilizedNoi, y1Pgi, y1Opex, y1Capex, year1Noi, ltcConstrainedLoan,
     valuationBasis, ltvConstrainedLoan, dscrConstrainedLoan, debtYieldConstrainedLoan,
     binding, seniorLoan, totalEquity, ioAnnualDebtService, amortAnnualDebtService,
@@ -431,13 +457,14 @@ export function runCoreDcf(
     hardCostDeltaPct?: number;
   },
 ): CoreDcfOutput {
-  const { holdYears, closingCosts, hardCosts, softCosts, contingency, totalDevelopmentCost,
+  const { monthlyFlows, holdYears, closingCosts, hardCosts, softCosts, contingency, totalDevelopmentCost,
     exitCapPct, stabilizedNoi, y1Pgi, y1Opex, y1Capex, year1Noi, ltcConstrainedLoan,
     valuationBasis, ltvConstrainedLoan, dscrConstrainedLoan, debtYieldConstrainedLoan,
     binding, seniorLoan, totalEquity, ioAnnualDebtService, amortAnnualDebtService,
     cashFlows, unleveredSeries, leveredSeries, totalOperatingCf, exitValuation } = projectDcf(a,strategy,overrides);
-  const unleveredIrrPct = calculateIrrPct(unleveredSeries);
-  const leveredIrrPct = calculateIrrPct(leveredSeries);
+  const irr = monthlyFlows ? monthlyIrr : calculateIrrPct;
+  const unleveredIrrPct = irr(unleveredSeries);
+  const leveredIrrPct = irr(leveredSeries);
   const totalDistributions = leveredSeries
     .slice(1)
     .reduce((acc, v) => acc + Math.max(0, v), 0);
@@ -494,7 +521,7 @@ export function runCoreDcf(
     { hurdlePct: a.prefReturnPct, lpSplit },
     { hurdlePct: a.hurdle1IrrPct, lpSplit: h1LpSplit },
     { hurdlePct: a.hurdle2IrrPct, lpSplit: h2LpSplit },
-  ], resLpSplit);
+  ], resLpSplit, monthlyFlows ? 12 : 1);
   const [t1, t2, t3, t4] = waterfallRun.tiers;
   const sum = (xs: number[]) => xs.reduce((acc, v) => acc + v, 0);
   const contributed = (xs: number[]) => -sum(xs.filter((v) => v < 0));
@@ -508,6 +535,8 @@ export function runCoreDcf(
     Math.round(gpDistributions - totalDistributions * gpSplit),
   );
 
+  monthlyFlows?.forEach((row,i)=>{ row.lp=waterfallRun.lpSeries[i+1]; row.gp=waterfallRun.gpSeries[i+1]; });
+  const annualPartner = (series:number[],year:number)=> monthlyFlows && year ? sum(series.slice(1+(year-1)*12,1+year*12)) : series[year];
   const waterfall = {
     // Includes any later-year shortfall funded pro rata by both partners.
     totalEquity: lpEquity + gpEquity,
@@ -517,14 +546,14 @@ export function runCoreDcf(
     lpDistributions,
     gpDistributions,
     gpPromoteDollars,
-    lpIrrPct: calculateIrrPct(waterfallRun.lpSeries),
-    gpIrrPct: calculateIrrPct(waterfallRun.gpSeries),
+    lpIrrPct: irr(waterfallRun.lpSeries),
+    gpIrrPct: irr(waterfallRun.gpSeries),
     lpEquityMultiple: round2(lpEquity > 0 ? lpDistributions / lpEquity : 0),
     gpEquityMultiple: round2(gpEquity > 0 ? gpDistributions / gpEquity : 0),
-    partnerCashFlows: waterfallRun.lpSeries.map((lp, year) => ({
+    partnerCashFlows: Array.from({length:holdYears+1},(_,year) => ({
       year,
-      lp: Math.round(lp),
-      gp: Math.round(waterfallRun.gpSeries[year]),
+      lp: Math.round(annualPartner(waterfallRun.lpSeries,year)),
+      gp: Math.round(annualPartner(waterfallRun.gpSeries,year)),
     })),
     tiers: [
       {
@@ -604,6 +633,7 @@ export function runCoreDcf(
       ioAnnualDebtService: Math.round(ioAnnualDebtService),
       amortAnnualDebtService: Math.round(amortAnnualDebtService),
     },
+    monthlyFlows,
     cashFlows,
     waterfall,
   };
@@ -619,14 +649,15 @@ export function buildUnderwritingReport(params: {
 }) {
   const { deal, buyBox, documents, allDeals, compsCount } = params;
   const requested = params.assumptionsOverride ?? deal.assumptions;
-  const a = {...requested, ltcPct: Math.min(requested.ltcPct,buyBox.maxLtcPct)};
+  const a = effectiveRents({...requested, ltcPct: Math.min(requested.ltcPct,buyBox.maxLtcPct)});
   const units = Math.max(1, a.units);
   const sqft = Math.max(1, a.totalSqft || units * 900);
 
   const core = runCoreDcf(a, deal.strategy);
 
+  const bidOps = a.operatingPlan?.enabled ? operatingMonths(a,a.rentGrowthPct,1) : undefined;
   const { ceiling: ceilingOffer, bidAnalysis } = reverseUnderwrite(a, buyBox,
-    price => projectDcf({...a, askingPrice: price}, deal.strategy), calculateIrrPct);
+    price => projectDcf({...a, askingPrice: price}, deal.strategy, undefined, bidOps), bidOps ? monthlyIrr : calculateIrrPct);
   const supportedOffer = ceilingOffer;
   // Negotiating policy, not valuation: never target more than the seller asks.
   const targetOffer = Math.max(0, Math.floor(Math.min(a.askingPrice,ceilingOffer * 0.95)));
@@ -921,7 +952,7 @@ export function buildUnderwritingReport(params: {
   );
   const lastCf = core.cashFlows[core.cashFlows.length - 1];
   const recomputedExitVal = Math.round(
-    ((lastCf?.noi ?? 0) * (1 + a.rentGrowthPct / 100)) / (a.exitCapPct / 100),
+    (bidOps?.forward ?? ((lastCf?.noi ?? 0) * (1 + a.rentGrowthPct / 100))) / (a.exitCapPct / 100),
   );
 
   const auditRow = (metric: string, reported: number, recomputed: number) => {
@@ -953,21 +984,21 @@ export function buildUnderwritingReport(params: {
     (sum, d) =>
       sum +
       d.assumptions.askingPrice +
-      d.assumptions.hardCosts,
+      d.assumptions.hardCosts + renoBudget(d.assumptions),
     0,
   );
   const marketDeals = activePipeline.filter(
     (d) => d.market.toLowerCase() === deal.market.toLowerCase(),
   );
   const marketBasis = marketDeals.reduce(
-    (s, d) => s + d.assumptions.askingPrice + d.assumptions.hardCosts,
+    (s, d) => s + d.assumptions.askingPrice + d.assumptions.hardCosts + renoBudget(d.assumptions),
     0,
   );
   const assetDeals = activePipeline.filter(
     (d) => d.assetType === deal.assetType,
   );
   const assetBasis = assetDeals.reduce(
-    (s, d) => s + d.assumptions.askingPrice + d.assumptions.hardCosts,
+    (s, d) => s + d.assumptions.askingPrice + d.assumptions.hardCosts + renoBudget(d.assumptions),
     0,
   );
 
@@ -1109,7 +1140,7 @@ export function buildUnderwritingReport(params: {
     levers.push({
       kind: "upside",
       title: "Mark-to-Market Loss-to-Lease Capture",
-      detail: `In-place rents ($${a.currentRent.toLocaleString()}/mo) sit ${core.rentGapPct.toFixed(1)}% below market ($${a.marketRent.toLocaleString()}/mo), driving organic NOI growth over Years 1–2.`,
+      detail: `In-place rents ($${a.currentRent.toLocaleString()}/mo) sit ${core.rentGapPct.toFixed(1)}% below market ($${a.marketRent.toLocaleString()}/mo), ${bidOps ? "with rent changes driven by the turn schedule." : "driving organic NOI growth over Years 1–2."}`,
       impact: `+$${Math.round(units * (a.marketRent - a.currentRent) * 12).toLocaleString()}/yr`,
     });
   }
@@ -1155,6 +1186,7 @@ export function buildUnderwritingReport(params: {
   }
 
   const narrative = [
+    ...(bidOps ? [`Monthly model: ${a.operatingPlan!.rentRoll.length} rent roll lines, ${a.operatingPlan!.expenses.length} expense lines. $${renoBudget(a).toLocaleString("en-US")} in unit improvements funded at close. IRRs are annualized from monthly flows. Exit uses forward twelve-month NOI of $${Math.round(bidOps.forward).toLocaleString("en-US")}.`] : []),
     `${deal.dealName} (${deal.address}, ${deal.market}) is modeled as a ${units}-unit ${deal.strategy.replace(/_/g, " ")} ${deal.assetType} execution with a total development cost of $${(core.totalDevelopmentCost / 1e6).toFixed(2)}M ($${Math.round(costPerUnit).toLocaleString()}/unit, $${costPerSqft.toFixed(0)}/SF). Under the ${buyBox.name} (${buyBox.versionTag}) buy box, the deal scores ${total}/100 with a verdict of ${verdict}.`,
     `Over a ${a.holdYears}-year hold at ${a.rentGrowthPct.toFixed(1)}% annual rent growth and a ${a.exitCapPct.toFixed(2)}% exit cap, the asset projects ${core.stabilizedYocPct.toFixed(2)}% Stabilized Yield-on-Cost (+${core.devSpreadBps} bps spread to exit), ${core.unleveredIrrPct.toFixed(1)}% Unlevered IRR, ${core.leveredIrrPct.toFixed(1)}% Levered IRR, and ${core.equityMultiple.toFixed(2)}x Equity Multiple. Senior debt is constrained by ${core.debtSizing.bindingConstraint} at $${(core.seniorLoan / 1e6).toFixed(2)}M (${core.debtSizing.actualLtcPct}% LTC, ${core.debtSizing.stabilizedDscr.toFixed(2)}x stabilized DSCR, ${core.debtSizing.stabilizedDebtYieldPct.toFixed(1)}% Debt Yield).`,
     `Equity capitalization requires $${(core.totalEquity / 1e6).toFixed(2)}M (${a.lpEquitySplitPct}% LP / ${100 - a.lpEquitySplitPct}% GP), generating ${core.waterfall.lpIrrPct.toFixed(1)}% net LP IRR (${core.waterfall.lpEquityMultiple.toFixed(2)}x EMx) and ${core.waterfall.gpIrrPct.toFixed(1)}% GP IRR with $${(core.waterfall.gpPromoteDollars / 1e6).toFixed(2)}M in sponsor promote. ${targetOffer ? `Opening $${openingOffer.toLocaleString("en-US")}, target $${targetOffer.toLocaleString("en-US")}, maximum allowable offer $${ceilingOffer.toLocaleString("en-US")} (${bidAnalysis.binding}).` : `No bid. ${bidAnalysis.reason || 'Check the asking price.'}`}`,
@@ -1213,6 +1245,7 @@ export function buildUnderwritingReport(params: {
       spreadPct,
     },
     debtSizing: core.debtSizing,
+    monthlyFlows: core.monthlyFlows,
     cashFlows: core.cashFlows,
     waterfall: core.waterfall,
     scenarios,

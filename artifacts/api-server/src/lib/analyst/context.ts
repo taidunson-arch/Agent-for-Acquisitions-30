@@ -13,6 +13,11 @@ export function resolveEvidence(d: SavedDeal, mode: AnalystInput["mode"]) {
       r.bidAnalysis?.reason ? `No bid · ${r.bidAnalysis.reason}` : `Offer model · Binding: ${r.bidAnalysis?.binding} · Ask ${dollars(d.assumptions.askingPrice)} · Target ${dollars(m.targetOffer)} · Ceiling ${dollars(m.ceilingOffer)}`,
       `Base debt · ${debt.bindingConstraint} · Loan ${dollars(debt.bindingLoanAmount)} · Year one DSCR ${m.year1Dscr}x · Stabilized DSCR ${m.stabilizedDscr}x`,
     );
+    if(r.monthlyFlows){
+      const rows=r.monthlyFlows;
+      const trough=rows.reduce((low,y)=>low.noi-low.debtService<y.noi-y.debtService?low:y);
+      records.push(`Monthly underwriting · Prefunded unit turns ${dollars(rows.reduce((n,m)=>n+m.renovation,0))} · Peak offline ${Math.max(...rows.map(m=>m.offline))} units · Lowest operating cash flow after debt service ${dollars(Math.round(trough.noi-trough.debtService))} in month ${trough.month} · Returns annualized from monthly amounts`);
+    }
     for (const s of r.scenarios)
       records.push(
         `${s.name} · Rent growth ${s.rentGrowthPct}% · Exit cap ${s.exitCapPct}% · Hard cost change ${s.hardCostDeltaPct}% · Levered IRR ${s.leveredIrrPct}% · Equity multiple ${s.equityMultiple}x`,

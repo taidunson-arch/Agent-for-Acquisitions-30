@@ -5,6 +5,7 @@
  * Agent for Acquisitions 3.0 — Institutional Real Estate Acquisitions & Development Underwriting API
  * OpenAPI spec version: 0.3.0
  */
+import type { OperatingPlan } from './operatingPlan';
 
 export interface DealAssumptions {
   askingPrice: number;
@@ -34,6 +35,7 @@ export interface DealAssumptions {
   ioMonths: number;
   minDscr: number;
   minDebtYieldPct: number;
+  operatingPlan?: OperatingPlan;
   /**
      * @minimum 0
      * @maximum 200

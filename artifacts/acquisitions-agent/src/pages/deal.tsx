@@ -1,3 +1,4 @@
+import {MonthlyPlan,monthlyIssue} from "@/components/monthly-plan";
 import { BidCalculator } from "@/components/bid-calculator";
 import { DealAnalyst } from "@/components/deal-analyst";
 import { useEffect, useRef, useState } from "react";
@@ -12,7 +13,7 @@ import { VerdictPanel, DcfPanel, WaterfallPanel, ScenarioPanel, DocsPanel, Comps
 import { usd, pct, bps, mult, STAGES, STAGE_LABEL, STRATEGY_LABEL, ASSET_LABEL } from "@/lib/fmt";
 import { cn } from "@/lib/utils";
 
-const GROUPS: [string, [keyof DealAssumptions, string][]][] = [
+const GROUPS: [string, [Exclude<keyof DealAssumptions,"operatingPlan">, string][]][] = [
   ["Basis", [["askingPrice", "Asking price"], ["landOrArvValue", "Land / ARV"], ["hardCosts", "Hard costs"], ["softCostsPct", "Soft costs %"], ["contingencyPct", "Contingency %"], ["closingCostPct", "Closing %"]]],
   ["Physical", [["units", "Units"], ["totalSqft", "Total SF"]]],
   ["Revenue", [["currentRent", "In-place rent"], ["marketRent", "Market rent"], ["vacancyPct", "Vacancy %"], ["concessionsPct", "Concessions %"], ["ancillaryPct", "Ancillary %"], ["rentGrowthPct", "Rent growth %"]]],
@@ -52,8 +53,10 @@ export default function DealPage() {
   const busy = run.isPending || update.isPending;
   const reset = () => { setA(deal.assumptions); setPreview(null); };
   const change = (next:DealAssumptions) => { setPreview(null); setA(next); };
-  const save = () => patch({ assumptions: a }, "Saved · re-underwritten");
-  const runPreview = () => run.mutate({ id, data: { assumptionsOverride: a, buyBoxId: deal.buyBoxId ?? undefined } }, { onError: () => toast({title:"Could not calculate bid. Check the assumptions.",variant:"destructive"}), onSuccess: (rep) => { setPreview(rep); setPulse((p) => p + 1); toast({ title: "Scenario run", description: `${rep.verdict} · IRR ${pct(rep.metrics.leveredIrrPct)} (unsaved)` }); } });
+  const issue = monthlyIssue(a);
+  const warn = () => toast({title:"Check monthly plan",description:issue,variant:"destructive"});
+  const save = () => issue ? warn() : patch({ assumptions: a }, "Saved · re-underwritten");
+  const runPreview = () => issue ? warn() : run.mutate({ id, data: { assumptionsOverride: a, buyBoxId: deal.buyBoxId ?? undefined } }, { onError: () => toast({title:"Could not calculate bid. Check the assumptions.",variant:"destructive"}), onSuccess: (rep) => { setPreview(rep); setPulse((p) => p + 1); toast({ title: "Scenario run", description: `${rep.verdict} · IRR ${pct(rep.metrics.leveredIrrPct)} (unsaved)` }); } });
   const excel = async () => {
     try {
       const res = await fetch(`${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/deals/${id}/export/excel`, { credentials: "include" });
@@ -128,6 +131,7 @@ export default function DealPage() {
 
       <p className="font-editorial text-[19px] italic mb-5 border-l-[3px] border-gold pl-4 text-foreground/90">“{r.verdictLine}”</p>
 
+      <MonthlyPlan key={id} a={a} change={change} dirty={dirty} preview={!!preview} run={runPreview} save={save} reset={reset} busy={busy} flows={r.monthlyFlows}/>
       <BidCalculator report={r} values={a} box={boxes?.find(b=>b.versionTag===r.buyBoxVersion)} change={change} solve={runPreview} save={save} reset={reset} dirty={dirty} preview={!!preview} busy={busy} />
       <DealAnalyst key={JSON.stringify([id,deal.updatedAt,deal.documents,deal.checklist,deal.report.buyBoxVersion,deal.report.metrics])} id={id} unsaved={dirty || update.isPending} />
 
@@ -140,8 +144,8 @@ export default function DealPage() {
           <div className="overflow-y-auto flex-1 px-4 py-2">
             {GROUPS.map(([g, fs]) => (
               <div key={g} className="py-2 border-b border-border last:border-0"><div className="eyebrow mb-1.5">{g}</div>
-                <div className="grid grid-cols-2 gap-x-2 gap-y-1.5">{fs.map(([k, l]) => (
-                  <label key={k} className="block"><span className="text-[10px] text-muted-foreground">{l}</span>
+                <div className="grid grid-cols-2 gap-x-2 gap-y-1.5">{fs.filter(([k])=>!a.operatingPlan?.enabled||!["currentRent","marketRent","opexRatioPct","hardCosts"].includes(k)).map(([k, l]) => (
+                  <label key={k} className="block"><span className="text-[10px] text-muted-foreground">{a.operatingPlan?.enabled && k==="opexGrowthPct" ? "Reserve growth %" : l}</span>
                     <input data-testid={`input-assumption-${k}`} type="number" step="any" disabled={busy} value={a[k]} onChange={(e) => change({ ...a, [k]: Number(e.target.value) })}
                       className={cn("field num !py-1 !text-[12px]", a[k] !== deal.assumptions[k] && "!border-gold bg-gold/10")} /></label>))}</div></div>))}
           </div>
@@ -164,7 +168,7 @@ export default function DealPage() {
             {tab === "dcf" && <DcfPanel r={r} />}
             {tab === "waterfall" && <WaterfallPanel r={r} />}
             {tab === "scenarios" && <ScenarioPanel r={r} />}
-            {tab === "docs" && <DocsPanel deal={deal} />}
+            {tab === "docs" && <DocsPanel key={String(!!deal.assumptions.operatingPlan?.enabled)} deal={deal} locked={dirty}/>}
             {tab === "comps" && <CompsPanel deal={deal} />}
             {tab === "checklist" && <ChecklistPanel deal={deal} />}
           </div>

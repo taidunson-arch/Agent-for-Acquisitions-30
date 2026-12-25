@@ -16,7 +16,7 @@ export const DEFAULT_ASSUMPTIONS: DealAssumptions = {
   minDebtYieldPct: 8.5, lpEquitySplitPct: 90, prefReturnPct: 8, hurdle1IrrPct: 14, hurdle1LpSplitPct: 80, hurdle2IrrPct: 18, hurdle2LpSplitPct: 65,
 };
 
-const KEY_FIELDS: [keyof DealAssumptions, string][] = [
+const KEY_FIELDS: [Exclude<keyof DealAssumptions,"operatingPlan">, string][] = [
   ["askingPrice", "Asking price ($)"], ["hardCosts", "Hard costs ($)"], ["units", "Units"], ["totalSqft", "Total SF"],
   ["currentRent", "In-place rent ($/mo)"], ["marketRent", "Market rent ($/mo)"], ["exitCapPct", "Exit cap (%)"], ["holdYears", "Hold (yrs)"],
 ];

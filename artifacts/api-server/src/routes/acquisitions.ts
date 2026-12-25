@@ -1,3 +1,4 @@
+import { planError } from "../lib/monthly";
 import { review } from "../lib/analyst";
 import { Router, type IRouter } from "express";
 import crypto from "node:crypto";
@@ -410,6 +411,8 @@ router.post("/deals", async (req, res, next) => {
     }
     const id = `deal-${crypto.randomUUID().slice(0, 8)}`;
     const d = parsed.data;
+    const issue = d.assumptions && planError(d.assumptions);
+    if(issue){res.status(400).json({error:issue});return;}
     await db.insert(dealsTable).values({
       id,
       dealName: d.dealName,
@@ -553,6 +556,8 @@ router.patch("/deals/:id", async (req, res, next) => {
       return;
     }
     const u = parsed.data;
+    const issue = u.assumptions && planError(u.assumptions);
+    if(issue){res.status(400).json({error:issue});return;}
     await db
       .update(dealsTable)
       .set({
@@ -624,6 +629,8 @@ router.post("/deals/:id/underwrite", async (req, res, next) => {
         .where(eq(dealCompsTable.dealId, deal.id)),
     ]);
 
+    const issue = parsed.data.assumptionsOverride && planError(parsed.data.assumptionsOverride);
+    if(issue){res.status(400).json({error:issue});return;}
     const buyBox = await resolveBuyBox(
       parsed.data.buyBoxId ?? deal.buyBoxId,
       deal.strategy,
@@ -661,6 +668,7 @@ router.post("/deals/:id/documents/parse", async (req, res, next) => {
     }
 
     const { docType, fileName, rawContent, applyToAssumptions } = parsed.data;
+    if(applyToAssumptions && deal.assumptions.operatingPlan?.enabled){res.status(400).json({error:"Review inputs manually when using the monthly plan."}); return;}
     const extracted = await parseRealEstateDocument(docType, fileName, rawContent);
 
     const docId = `doc-${crypto.randomUUID().slice(0, 8)}`;

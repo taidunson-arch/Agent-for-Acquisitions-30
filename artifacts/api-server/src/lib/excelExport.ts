@@ -1,3 +1,4 @@
+import {annualExpense} from "./monthly";
 import ExcelJS from "exceljs";
 import type { DealRow } from "@workspace/db";
 import type { buildUnderwritingReport } from "./underwritingEngine";
@@ -139,6 +140,29 @@ export async function buildExcelUnderwritingModel(
   // ── TAB 2: Multi-Year DCF Pro Forma (with Live Formulas) ─────────────
   const s2 = wb.addWorksheet("Multi-Year DCF");
   const years = report.cashFlows;
+  const months = report.monthlyFlows;
+  const plan = a.operatingPlan;
+  if (months && plan?.enabled) {
+    const tab = (title:string,labels:string[]) => {
+      const t=wb.addWorksheet(title,{views:[{state:'frozen',xSplit:1,ySplit:1}]});
+      t.columns=labels.map((label,i)=>({width:Math.max(label.length+3,i===0?22:16)}));
+      t.addRow(labels).eachCell(c=>{c.fill=headerFill;c.font=headerFont;});
+      return t;
+    };
+    const rr=tab('Rent Roll',['Unit or type','Count','In-place / mo','Market / mo','First turn month','Starts / mo','Offline months','Cost / unit','Total cost']);
+    for(const r of plan.rentRoll) rr.addRow([r.label,r.count,r.rent,r.market,r.start,r.pace,r.downtime,r.budget,r.count*r.budget]);
+    rr.addRow(['Turn costs funded at closing in addition to other hard costs. Monthly draws do not reduce cash flow again.']);
+    const ex=tab('Operating Expenses',['Expense','Annual growth','T-12','Broker','Year 2 reset',...years.map(y=>`Year ${y.year}`)]);
+    for(const e of plan.expenses)ex.addRow([e.label,e.growthPct/100,e.trailing,e.broker,e.reset,...years.map(y=>annualExpense(e,y.year-1))]);
+    ex.getColumn(2).numFmt=pctFmt;
+    ex.addRow(['Total','','','','',...years.map(y=>y.opex)]).font={bold:true};
+    const t=tab('Monthly DCF',['Month','Offline','At market','Funded draws','Gross rent','Vacancy + concessions','Ancillary','EGI','OpEx','Reserves','NOI','Interest','Principal','Debt service','End balance','Net sale','Loan payoff','Unlevered CF','Levered CF','LP','GP','Vacant units','Vacancy loss','Concessions']);
+    const initial = report.waterfall.partnerCashFlows[0];
+    t.addRow([0,...Array(16).fill(null),-m.totalDevelopmentCost,-m.totalEquity,initial.lp,initial.gp]);
+    for(const r of months)t.addRow([r.month,r.offline,r.completed,r.renovation,r.pgi,r.vacancyAndConcessions,r.ancillaryIncome,r.egi,r.opex,r.capexReserves,r.noi,r.interest,r.principal,r.debtService,r.balance,r.exitProceedsNet,r.loanPayoff,r.totalUnleveredCf,r.totalLeveredCf,r.lp,r.gp,r.vacant,r.vacancy,r.concessions]);
+    for(let c=4;c<=21;c++)t.getColumn(c).numFmt=currencyFmt;
+  }
+  const irrFormula=(col:string,annual:string)=>months?`(1+IRR('Monthly DCF'!${col}2:${col}${months.length+2}))^12-1`:annual;
   s2.columns = [
     { width: 30 },
     { width: 16 },
@@ -220,16 +244,16 @@ export async function buildExcelUnderwritingModel(
   const lastCol = colLetter(years.length + 1);
   s2.addRow([]);
   const irrRow = s2.addRow([
-    "Live Excel Levered IRR (=IRR)",
-    { formula: `IRR(B13:${lastCol}13)` },
+    months?"Annualized monthly levered IRR":"Live Excel Levered IRR (=IRR)",
+    { formula: irrFormula("S", `IRR(B13:${lastCol}13)`) },
   ]);
   irrRow.getCell(1).font = { bold: true };
   irrRow.getCell(2).numFmt = pctFmt;
   irrRow.getCell(2).font = { bold: true };
 
   const unlevIrrRow = s2.addRow([
-    "Live Excel Unlevered IRR (=IRR)",
-    { formula: `IRR(B14:${lastCol}14)` },
+    months?"Annualized monthly unlevered IRR":"Live Excel Unlevered IRR (=IRR)",
+    { formula: irrFormula("R", `IRR(B14:${lastCol}14)`) },
   ]);
   unlevIrrRow.getCell(1).font = { bold: true };
   unlevIrrRow.getCell(2).numFmt = pctFmt;
@@ -332,11 +356,11 @@ export async function buildExcelUnderwritingModel(
     for (const c of [4, 5, 6]) r.getCell(c).numFmt = currencyFmt;
   }
   const irr = s4.addRow([
-    "IRR (=IRR)",
+    months?"Annualized monthly IRR":"IRR (=IRR)",
     "",
     "",
-    { formula: `IRR(D${firstRow}:D${lastRow})` },
-    { formula: `IRR(E${firstRow}:E${lastRow})` },
+    { formula: irrFormula("T", `IRR(D${firstRow}:D${lastRow})`) },
+    { formula: irrFormula("U", `IRR(E${firstRow}:E${lastRow})`) },
   ]);
   irr.font = { bold: true };
   irr.getCell(4).numFmt = pctFmt;

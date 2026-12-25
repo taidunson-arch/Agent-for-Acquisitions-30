@@ -110,6 +110,114 @@ export const Verdict = {
   PASS: 'PASS',
 } as const;
 
+export type OperatingPlanRentRollItem = {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  label: string;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
+  count: number;
+  /**
+     * @minimum 0
+     * @maximum 10000000
+     */
+  rent: number;
+  /**
+     * @maximum 10000000
+     * @exclusiveMinimum 0
+     */
+  market: number;
+  /**
+     * @minimum 1
+     * @maximum 120
+     */
+  start: number;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
+  pace: number;
+  /**
+     * @minimum 0
+     * @maximum 120
+     */
+  downtime: number;
+  /**
+     * @minimum 0
+     * @maximum 100000000
+     */
+  budget: number;
+};
+
+export type OperatingPlanExpensesItem = {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  label: string;
+  /** @minimum 0 */
+  trailing?: number;
+  /** @minimum 0 */
+  broker?: number;
+  /** @minimum 0 */
+  reset?: number;
+  /**
+     * @minimum 0
+     * @maximum 10000000000
+     */
+  annualCost: number;
+  /**
+     * @minimum -100
+     * @maximum 100
+     */
+  growthPct: number;
+};
+
+export interface OperatingPlan {
+  enabled: boolean;
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  rentRoll: OperatingPlanRentRollItem[];
+  /**
+     * @minItems 1
+     * @maxItems 100
+     */
+  expenses: OperatingPlanExpensesItem[];
+}
+
+export interface MonthlyFlow {
+  month: number;
+  vacant: number;
+  concessions: number;
+  vacancy: number;
+  offline: number;
+  completed: number;
+  renovation: number;
+  pgi: number;
+  vacancyAndConcessions: number;
+  ancillaryIncome: number;
+  egi: number;
+  opex: number;
+  capexReserves: number;
+  noi: number;
+  debtService: number;
+  interest: number;
+  principal: number;
+  balance: number;
+  exitProceedsNet: number;
+  loanPayoff: number;
+  totalLeveredCf: number;
+  totalUnleveredCf: number;
+  lp: number;
+  gp: number;
+}
+
 export interface DealAssumptions {
   askingPrice: number;
   landOrArvValue: number;
@@ -138,6 +246,7 @@ export interface DealAssumptions {
   ioMonths: number;
   minDscr: number;
   minDebtYieldPct: number;
+  operatingPlan?: OperatingPlan;
   /**
      * @minimum 0
      * @maximum 200
@@ -455,6 +564,7 @@ export interface UnderwritingReport {
   buyBoxName: string;
   verdict: Verdict;
   verdictLine: string;
+  monthlyFlows?: MonthlyFlow[];
   bidAnalysis: BidAnalysis;
   scores: ScoreBreakdown;
   modelConfidencePct: number;

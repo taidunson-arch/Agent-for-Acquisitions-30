@@ -140,3 +140,87 @@ test("buy box minimums and max leverage cannot be overridden by looser inputs", 
     [15.5, 1.85, 1.25],
   );
 });
+
+test("monthly turns, annual totals, forward exit and bid reconcile", () => {
+  const operatingPlan = {
+    enabled: true,
+    rentRoll: [
+      {
+        label: "A",
+        count: 168,
+        rent: 1465,
+        market: 1745,
+        start: 2,
+        pace: 14,
+        downtime: 1,
+        budget: 5000,
+      },
+    ],
+    expenses: [
+      {
+        label: "Property taxes",
+        annualCost: 900000,
+        reset: 1000000,
+        growthPct: 3,
+        broker: 1,
+        trailing: 2,
+      },
+    ],
+  };
+  const data = { operatingPlan, ioMonths: 17, bidIrrPct: 27 };
+  const r = report(data),
+    months = r.monthlyFlows!;
+  const near = (a: number, b: number, tolerance = 1e-5) =>
+    assert.ok(Math.abs(a - b) < tolerance, `${a} vs ${b}`);
+  assert.equal(months.length, 60);
+  assert.equal(months[1].offline, 14);
+  assert.equal(months[1].pgi, 154 * 1465);
+  assert.equal(months[2].completed, 14);
+  assert.equal(months[16].principal, 0);
+  assert.ok(months[17].principal > 0);
+  assert.equal(months[59].balance, 0);
+  assert.equal(
+    months.reduce((s, m) => s + m.renovation, 0),
+    840000,
+  );
+  assert.equal(r.metrics.hardCosts, base.hardCosts + 840000);
+  near(r.cashFlows[1].opex, 1000000);
+  near(r.cashFlows[2].opex, 1030000);
+  for (const m of months) near(m.lp + m.gp, m.totalLeveredCf);
+  for (const y of r.cashFlows)
+    for (const k of [
+      "noi",
+      "debtService",
+      "totalLeveredCf",
+      "totalUnleveredCf",
+    ] as const)
+      near(
+        y[k],
+        months
+          .slice(12 * (y.year - 1), 12 * y.year)
+          .reduce((s, m) => s + m[k], 0),
+      );
+  const forward =
+    168 * 1745 * 12 * 1.0325 ** 5 * 0.935 * 1.055 -
+    1000000 * 1.03 ** 4 -
+    168 * 300 * 1.0275 ** 5;
+  near(r.metrics.exitValuation, forward / 0.0535, 0.51);
+  assert.equal(r.bidAnalysis.binding, "Levered IRR");
+  const pv = (price: number) =>
+    projectDcf(
+      { ...base, ...data, askingPrice: price },
+      deal.strategy,
+    ).leveredSeries.reduce((s, v, t) => s + v / 1.27 ** (t / 12), 0);
+  assert.ok(
+    pv(r.metrics.ceilingOffer) >= 0 && pv(r.metrics.ceilingOffer + 1) < 0,
+  );
+  operatingPlan.expenses[0].broker = 2000000;
+  assert.deepEqual(
+    r.bidAnalysis,
+    report({ ...data, askingPrice: 1e8 }).bidAnalysis,
+  );
+  assert.deepEqual(
+    report({ operatingPlan: { ...operatingPlan, enabled: false } }).metrics,
+    report().metrics,
+  );
+});

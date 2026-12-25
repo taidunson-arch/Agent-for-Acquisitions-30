@@ -36,6 +36,11 @@ export interface DealAssumptionsRecord {
   ioMonths: number;
   minDscr: number;
   minDebtYieldPct: number;
+  operatingPlan?: {
+    enabled: boolean;
+    rentRoll: {label:string;count:number;rent:number;market:number;start:number;pace:number;downtime:number;budget:number}[];
+    expenses: {label:string;annualCost:number;growthPct:number;trailing?:number;broker?:number;reset?:number}[];
+  };
   bidIrrPct?: number;
   bidMultiple?: number;
   bidDscr?: number;

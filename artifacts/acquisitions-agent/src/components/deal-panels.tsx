@@ -1,3 +1,4 @@
+import {MonthlyLedger} from "./monthly-plan";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -81,6 +82,7 @@ export function DcfPanel({ r }: { r: UnderwritingReport }) {
   const su = { sources: [["Senior loan", m.seniorLoan], ["Total equity", m.totalEquity]], uses: [["Acquisition / land", m.totalDevelopmentCost - m.hardCosts - m.softCosts - m.contingency - m.closingCosts], ["Hard costs", m.hardCosts], ["Soft costs", m.softCosts], ["Contingency", m.contingency], ["Closing costs", m.closingCosts]] } as const;
   return (
     <div className="grid xl:grid-cols-12 gap-5">
+      {r.monthlyFlows && <div className="xl:col-span-12 panel min-w-0 p-4"><MonthlyLedger rows={r.monthlyFlows}/></div>}
       <Section title="Multi-year cash flow" kicker="Discounted cash flow · annual" className="xl:col-span-12">
         <div className="overflow-x-auto"><table className="dt w-full">
           <thead><tr><th className="!pl-4">Line item</th>{cf.map((y) => <th key={y.year}>Yr {y.year}</th>)}</tr></thead>
@@ -156,7 +158,7 @@ export function WaterfallPanel({ r }: { r: UnderwritingReport }) {
           <div className="flex gap-4 text-[10px] font-mono uppercase text-muted-foreground pt-1"><span className="flex items-center gap-1"><span className="h-2 w-2 bg-ink" />LP</span><span className="flex items-center gap-1"><span className="h-2 w-2 bg-signal" />GP</span></div>
         </div>
       </Section>
-      <Section title="Partner cash flows" kicker="By year · basis for partner IRRs" className="xl:col-span-12">
+      <Section title="Partner cash flows" kicker={r.monthlyFlows?"Annual totals · IRRs from monthly flows":"By year · basis for partner IRRs"} className="xl:col-span-12">
         <div className="overflow-x-auto"><table className="dt w-full"><thead><tr><th className="!pl-4">Year</th><th>LP</th><th>GP</th><th>Total</th></tr></thead>
           <tbody>
             {w.partnerCashFlows.map((f) => <tr key={f.year}><td className="!pl-4">{f.year}</td><td>{money(f.lp)}</td><td>{money(f.gp)}</td><td className="font-semibold">{money(f.lp + f.gp)}</td></tr>)}
@@ -210,7 +212,7 @@ export function ScenarioPanel({ r }: { r: UnderwritingReport }) {
 
 /* ---------------- Documents & verification ---------------- */
 const SEV: Record<string, string> = { pass: "text-gain", warning: "text-warn", critical: "text-signal", missing: "text-muted-foreground" };
-export function DocsPanel({ deal }: { deal: DealDetail }) {
+export function DocsPanel({ deal,locked }: { deal: DealDetail;locked:boolean }) {
   const r = deal.report;
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -220,9 +222,10 @@ export function DocsPanel({ deal }: { deal: DealDetail }) {
   const [fileName, setFileName] = useState("");
   const [raw, setRaw] = useState("");
   const [apply, setApply] = useState(false);
+  const manual = locked || !!deal.assumptions.operatingPlan?.enabled;
   const inv = () => { qc.invalidateQueries({ queryKey: getGetDealQueryKey(deal.id) }); qc.invalidateQueries({ queryKey: getListDealsQueryKey() }); };
   const onFile = async (f?: File) => { if (!f) return; setFileName(f.name); setRaw(await f.text()); };
-  const submit = () => parse.mutate({ id: deal.id, data: { docType, fileName: fileName || `${docType}-paste.txt`, rawContent: raw, applyToAssumptions: apply } }, {
+  const submit = () => parse.mutate({ id: deal.id, data: { docType, fileName: fileName || `${docType}-paste.txt`, rawContent: raw, applyToAssumptions: apply && !manual } }, {
     onSuccess: (d) => { inv(); setRaw(""); setFileName(""); toast({ title: "Document ingested", description: `${d.documents.length} documents on file · ${d.report.verdict}` }); },
     onError: () => toast({ title: "Parse failed", description: "Content must be at least 10 characters.", variant: "destructive" }),
   });
@@ -238,7 +241,7 @@ export function DocsPanel({ deal }: { deal: DealDetail }) {
           </label>
           <input data-testid="input-filename" className="field" placeholder="File name" value={fileName} onChange={(e) => setFileName(e.target.value)} />
           <textarea data-testid="input-raw" className="field num !text-[11px] h-40 resize-y" placeholder="Or paste raw text / CSV here…" value={raw} onChange={(e) => setRaw(e.target.value)} />
-          <label className="flex items-center gap-2 text-[12px]"><input type="checkbox" data-testid="checkbox-apply" checked={apply} onChange={(e) => setApply(e.target.checked)} className="accent-[hsl(var(--signal))]" />Apply extracted values to assumptions and re-underwrite</label>
+          <label className="flex items-center gap-2 text-[12px]"><input type="checkbox" data-testid="checkbox-apply" checked={apply && !manual} disabled={manual} onChange={(e) => setApply(e.target.checked)} className="accent-[hsl(var(--signal))]" />{manual?"Review manually · monthly plan or unsaved changes":"Apply extracted values to assumptions and re-underwrite"}</label>
           <Btn variant="signal" className="w-full" disabled={raw.length < 10 || parse.isPending} onClick={submit} data-testid="button-parse">{parse.isPending ? "Extracting…" : "Ingest document"}</Btn>
         </div>
       </Section>

@@ -523,6 +523,69 @@ components:
       type: string
       enum: [STRONG ADVANTAGE, NEGOTIATE, PASS]
 
+    OperatingPlan:
+      type: object
+      required: [enabled, rentRoll, expenses]
+      properties:
+        enabled: { type: boolean }
+        rentRoll:
+          type: array
+          minItems: 1
+          maxItems: 2000
+          items:
+            type: object
+            required: [label, count, rent, market, start, pace, downtime, budget]
+            properties:
+              label: { type: string, minLength: 1, maxLength: 80 }
+              count: { type: integer, minimum: 1, maximum: 100000 }
+              rent: { type: number, minimum: 0, maximum: 10000000 }
+              market: { type: number, exclusiveMinimum: 0, maximum: 10000000 }
+              start: { type: integer, minimum: 1, maximum: 120 }
+              pace: { type: integer, minimum: 1, maximum: 100000 }
+              downtime: { type: integer, minimum: 0, maximum: 120 }
+              budget: { type: number, minimum: 0, maximum: 100000000 }
+        expenses:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            required: [label, annualCost, growthPct]
+            properties:
+              label: { type: string, minLength: 1, maxLength: 80 }
+              trailing: { type: number, minimum: 0 }
+              broker: { type: number, minimum: 0 }
+              reset: { type: number, minimum: 0 }
+              annualCost: { type: number, minimum: 0, maximum: 10000000000 }
+              growthPct: { type: number, minimum: -100, maximum: 100 }
+    MonthlyFlow:
+      type: object
+      required: [month, vacant, concessions, vacancy, offline, completed, renovation, pgi, vacancyAndConcessions, ancillaryIncome, egi, opex, capexReserves, noi, debtService, interest, principal, balance, exitProceedsNet, loanPayoff, totalLeveredCf, totalUnleveredCf, lp, gp]
+      properties:
+        month: { type: number }
+        vacant: { type: number }
+        concessions: { type: number }
+        vacancy: { type: number }
+        offline: { type: number }
+        completed: { type: number }
+        renovation: { type: number }
+        pgi: { type: number }
+        vacancyAndConcessions: { type: number }
+        ancillaryIncome: { type: number }
+        egi: { type: number }
+        opex: { type: number }
+        capexReserves: { type: number }
+        noi: { type: number }
+        debtService: { type: number }
+        interest: { type: number }
+        principal: { type: number }
+        balance: { type: number }
+        exitProceedsNet: { type: number }
+        loanPayoff: { type: number }
+        totalLeveredCf: { type: number }
+        totalUnleveredCf: { type: number }
+        lp: { type: number }
+        gp: { type: number }
     DealAssumptions:
       type: object
       required:
@@ -587,6 +650,7 @@ components:
         ioMonths: { type: integer }
         minDscr: { type: number }
         minDebtYieldPct: { type: number }
+        operatingPlan: { $ref: "#/components/schemas/OperatingPlan" }
         bidIrrPct: { type: number, minimum: 0, maximum: 200 }
         bidMultiple: { type: number, minimum: 1, maximum: 100 }
         bidDscr: { type: number, minimum: 0, maximum: 100 }
@@ -1003,6 +1067,9 @@ components:
         buyBoxName: { type: string }
         verdict: { $ref: "#/components/schemas/Verdict" }
         verdictLine: { type: string }
+        monthlyFlows:
+          type: array
+          items: { $ref: "#/components/schemas/MonthlyFlow" }
         bidAnalysis: { $ref: "#/components/schemas/BidAnalysis" }
         scores: { $ref: "#/components/schemas/ScoreBreakdown" }
         modelConfidencePct: { type: integer }

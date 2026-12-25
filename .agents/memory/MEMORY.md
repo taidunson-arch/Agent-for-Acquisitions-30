@@ -1,1 +1,2 @@
 - [Deal analyst principles](analyst.md) — preserve the distinction between judgment and financial authority.
+- [Funding convention](monthly-model.md) — do not infer overlap between aggregate hard costs and unit budgets.
