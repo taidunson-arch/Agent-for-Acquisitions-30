@@ -1,3 +1,4 @@
+import Strategy from "./pages/strategy";
 import Markets from "./pages/markets";
 import Intake from "@/pages/intake";
 import { type ReactNode } from 'react';
@@ -22,6 +23,7 @@ function Router() {
       <RoutedErrorBoundary>
         <Switch>
           <Route path="/" component={Dashboard} />
+          <Route path="/strategy" component={Strategy} />
           <Route path="/markets/:city?" component={Markets} />
           <Route path="/intake/:id?" component={Intake} />
           <Route path="/pipeline" component={Pipeline} />

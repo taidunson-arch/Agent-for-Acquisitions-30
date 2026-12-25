@@ -8,6 +8,72 @@
 import * as zod from 'zod';
 
 
+export const stressPortfolioBodyRateMin = 0;
+export const stressPortfolioBodyRateMax = 500;
+
+export const stressPortfolioBodyRentMin = 0;
+export const stressPortfolioBodyRentMax = 40;
+
+export const stressPortfolioBodyDelayMin = 0;
+export const stressPortfolioBodyDelayMax = 12;
+
+export const stressPortfolioBodyExitMin = 0;
+export const stressPortfolioBodyExitMax = 400;
+
+export const stressPortfolioBodyDiscountMin = 0;
+export const stressPortfolioBodyDiscountMax = 60;
+
+
+
+export const StressPortfolioBody = zod.object({
+  "rate": zod.int().min(stressPortfolioBodyRateMin).max(stressPortfolioBodyRateMax),
+  "rent": zod.int().min(stressPortfolioBodyRentMin).max(stressPortfolioBodyRentMax),
+  "delay": zod.int().min(stressPortfolioBodyDelayMin).max(stressPortfolioBodyDelayMax),
+  "exit": zod.int().min(stressPortfolioBodyExitMin).max(stressPortfolioBodyExitMax),
+  "discount": zod.int().min(stressPortfolioBodyDiscountMin).max(stressPortfolioBodyDiscountMax)
+})
+
+export const StressPortfolioResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "market": zod.string(),
+  "stage": zod.string(),
+  "asset": zod.string(),
+  "box": zod.string(),
+  "binding": zod.string(),
+  "ask": zod.number(),
+  "price": zod.number(),
+  "ceiling": zod.number(),
+  "marketLimit": zod.number(),
+  "assetLimit": zod.number(),
+  "hurdle": zod.number(),
+  "coverage": zod.number(),
+  "flags": zod.number(),
+  "monthly": zod.boolean(),
+  "base": zod.object({
+  "irr": zod.number(),
+  "equity": zod.number(),
+  "reserve": zod.number(),
+  "debt": zod.number(),
+  "basis": zod.number(),
+  "npv": zod.number(),
+  "dscr": zod.number(),
+  "multiple": zod.number()
+}),
+  "stress": zod.object({
+  "irr": zod.number(),
+  "equity": zod.number(),
+  "reserve": zod.number(),
+  "debt": zod.number(),
+  "basis": zod.number(),
+  "npv": zod.number(),
+  "dscr": zod.number(),
+  "multiple": zod.number()
+})
+})
+export const StressPortfolioResponse = zod.array(StressPortfolioResponseItem)
+
+
 export const GetMarketIntelParams = zod.object({
   "city": zod.coerce.string()
 })

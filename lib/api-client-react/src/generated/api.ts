@@ -51,7 +51,9 @@ import type {
   IcMemoExport,
   ListDealsParams,
   MarketIntel,
+  PortfolioScenario,
   PortfolioSummary,
+  StrategyCandidate,
   UnderwriteScenarioInput,
   UnderwritingReport
 } from './api.schemas';
@@ -102,6 +104,74 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getStressPortfolioUrl = () => {
+
+
+
+
+  return `/api/portfolio/stress`
+}
+
+export const stressPortfolio = async (portfolioScenario: PortfolioScenario, options?: Parameters<typeof customFetch>[1]): Promise<StrategyCandidate[]> => {
+
+  return customFetch<StrategyCandidate[]>(getStressPortfolioUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(portfolioScenario)
+  }
+);}
+
+
+
+
+
+export const getStressPortfolioMutationKey = () => ['stressPortfolio'] as const;
+
+export const getStressPortfolioMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof stressPortfolio>>, TError,StressPortfolioMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof stressPortfolio>>, TError,StressPortfolioMutationVariables, TContext> => {
+
+const mutationKey = getStressPortfolioMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof stressPortfolio>>, StressPortfolioMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  stressPortfolio(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StressPortfolioMutationResult = NonNullable<Awaited<ReturnType<typeof stressPortfolio>>>
+    export type StressPortfolioMutationBody = BodyType<PortfolioScenario>
+    export type StressPortfolioMutationError = ErrorType<void>
+    export type StressPortfolioMutationVariables = {data: BodyType<PortfolioScenario>}
+
+    export const useStressPortfolio = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof stressPortfolio>>, TError,StressPortfolioMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof stressPortfolio>>,
+        TError,
+        StressPortfolioMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStressPortfolioMutationOptions(options), queryClient);
+    }
 
 export const getGetMarketIntelUrl = (city: string,) => {
 

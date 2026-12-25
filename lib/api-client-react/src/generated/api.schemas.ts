@@ -5,6 +5,66 @@
  * Agent for Acquisitions 3.0 — Institutional Real Estate Acquisitions & Development Underwriting API
  * OpenAPI spec version: 0.3.0
  */
+export interface PortfolioScenario {
+  /**
+     * @minimum 0
+     * @maximum 500
+     */
+  rate: number;
+  /**
+     * @minimum 0
+     * @maximum 40
+     */
+  rent: number;
+  /**
+     * @minimum 0
+     * @maximum 12
+     */
+  delay: number;
+  /**
+     * @minimum 0
+     * @maximum 400
+     */
+  exit: number;
+  /**
+     * @minimum 0
+     * @maximum 60
+     */
+  discount: number;
+}
+
+export interface StrategyProjection {
+  irr: number;
+  equity: number;
+  reserve: number;
+  debt: number;
+  basis: number;
+  npv: number;
+  dscr: number;
+  multiple: number;
+}
+
+export interface StrategyCandidate {
+  id: string;
+  name: string;
+  market: string;
+  stage: string;
+  asset: string;
+  box: string;
+  binding: string;
+  ask: number;
+  price: number;
+  ceiling: number;
+  marketLimit: number;
+  assetLimit: number;
+  hurdle: number;
+  coverage: number;
+  flags: number;
+  monthly: boolean;
+  base: StrategyProjection;
+  stress: StrategyProjection;
+}
+
 export interface MarketSignal {
   key: string;
   label: string;

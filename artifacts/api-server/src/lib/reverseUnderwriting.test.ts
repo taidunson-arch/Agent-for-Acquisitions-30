@@ -296,3 +296,14 @@ for (const monthly of [false, true])
       w.gpDistributions - w.gpEquity,
     );
   });
+
+import { scenarioProjection } from './strategy';
+test('combined stress extends unit downtime without overwriting leases or charging the renovation twice',()=>{
+ const a={...base,operatingPlan:{enabled:true,rentRoll:[{label:'Units',count:168,rent:1465,market:1745,start:2,pace:14,downtime:1,budget:5000}],expenses:[]}};
+ const original=structuredClone(a);
+ const normal=scenarioProjection(a,'value_add',15);
+ const delayed=scenarioProjection(a,'value_add',15,{rate:100,exit:50,delay:2,rent:5,discount:0});
+ assert.deepEqual(a,original);assert.equal(delayed.basis,normal.basis);assert.ok(delayed.npv<normal.npv);
+ const extended={...a,operatingPlan:{...a.operatingPlan,rentRoll:a.operatingPlan.rentRoll.map(r=>({...r,downtime:3}))}};
+ assert.deepEqual(scenarioProjection(a,'value_add',15,{rate:0,exit:0,delay:2,rent:0,discount:0}),scenarioProjection(extended,'value_add',15));
+});

@@ -18,6 +18,25 @@ tags:
   - name: buyboxes
     description: Versioned Buy Box investment criteria
 paths:
+  /portfolio/stress:
+    post:
+      operationId: stressPortfolio
+      tags: [portfolio]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PortfolioScenario' }
+      responses:
+        '200':
+          description: Repriced acquisitions and combined downside
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/StrategyCandidate' }
+        '400':
+          description: Invalid scenario
   /markets/{city}:
     get:
       operationId: getMarketIntel
@@ -509,6 +528,49 @@ paths:
 
 components:
   schemas:
+    PortfolioScenario:
+      type: object
+      required: [rate, rent, delay, exit, discount]
+      properties:
+        rate: { type: integer, minimum: 0, maximum: 500 }
+        rent: { type: integer, minimum: 0, maximum: 40 }
+        delay: { type: integer, minimum: 0, maximum: 12 }
+        exit: { type: integer, minimum: 0, maximum: 400 }
+        discount: { type: integer, minimum: 0, maximum: 60 }
+    StrategyCandidate:
+      type: object
+      required: [id, name, market, stage, asset, box, binding, ask, price, ceiling, marketLimit, assetLimit, hurdle, coverage, flags, monthly, base, stress]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        market: { type: string }
+        stage: { type: string }
+        asset: { type: string }
+        box: { type: string }
+        binding: { type: string }
+        ask: { type: number }
+        price: { type: number }
+        ceiling: { type: number }
+        marketLimit: { type: number }
+        assetLimit: { type: number }
+        hurdle: { type: number }
+        coverage: { type: number }
+        flags: { type: number }
+        monthly: { type: boolean }
+        base: { $ref: "#/components/schemas/StrategyProjection" }
+        stress: { $ref: "#/components/schemas/StrategyProjection" }
+    StrategyProjection:
+      type: object
+      required: [irr, equity, reserve, debt, basis, npv, dscr, multiple]
+      properties:
+        irr: { type: number }
+        equity: { type: number }
+        reserve: { type: number }
+        debt: { type: number }
+        basis: { type: number }
+        npv: { type: number }
+        dscr: { type: number }
+        multiple: { type: number }
     MarketIntel:
       type: object
       required: [city, market, fetchedAt, hudDate, indicators, sales, leads, warnings]

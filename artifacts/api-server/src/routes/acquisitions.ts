@@ -1,3 +1,5 @@
+import {candidate} from "../lib/strategy";
+import {StressPortfolioBody, StressPortfolioResponse} from "@workspace/api-zod";
 import {extractBrokerFile} from "../lib/brokerIntake";
 import {ExtractBrokerFileBody,CommitBrokerPackageBody} from "@workspace/api-zod";
 import { planError } from "../lib/monthly";
@@ -254,6 +256,22 @@ async function buildDealSummaries(deals: DealRow[]) {
 }
 
 // ── Portfolio Summary ──────────────────────────────────────────────────
+router.post("/portfolio/stress", async (req, res): Promise<void> => {
+  const input = StressPortfolioBody.safeParse(req.body);
+  if (!input.success) {
+    res.status(400).json({ error: "Check scenario limits." });
+    return;
+  }
+  const [deals, boxes, flags] = await Promise.all([
+    db.select().from(dealsTable), db.select().from(buyBoxesTable),
+    db.select({dealId: ddChecklistItemsTable.dealId}).from(ddChecklistItemsTable).where(eq(ddChecklistItemsTable.status, "flagged")),
+  ]);
+  const rows = await Promise.all(deals.filter(d => d.stage !== "passed").map(async d =>
+    candidate(d, await resolveBuyBox(d.buyBoxId, d.strategy, boxes), input.data, flags.filter(f=>f.dealId===d.id).length)
+  ));
+  res.json(StressPortfolioResponse.parse(rows));
+});
+
 router.get("/portfolio/summary", async (_req, res, next) => {
   try {
     const allDeals = await db
