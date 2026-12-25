@@ -107,7 +107,7 @@ export default function Pipeline() {
       <AlertDialog open={!!del} onOpenChange={(o) => !o && setDel(null)}>
         <AlertDialogContent className="rounded-sm">
           <AlertDialogTitle className="font-display text-2xl font-normal">Remove {del?.name}?</AlertDialogTitle>
-          <AlertDialogDescription>The deal file, documents, comps, and checklist will be permanently deleted.</AlertDialogDescription>
+          <AlertDialogDescription>The deal file, documents, comps, checklist, execution records, and deal learning history will be permanently deleted.</AlertDialogDescription>
           <AlertDialogFooter>
             <AlertDialogCancel data-testid="button-cancel-delete">Keep</AlertDialogCancel>
             <AlertDialogAction data-testid="button-confirm-delete" onClick={(e) => { e.preventDefault(); doDelete(); }} className="bg-signal hover:bg-signal/90">{delMut.isPending ? "Removing…" : "Delete deal"}</AlertDialogAction>

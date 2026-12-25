@@ -49,7 +49,9 @@ function Workspace({
   const qc = useQueryClient();
   const [saved, commit] = useState(initial),
     [file, set] = useState(initial),
-    [tab, select] = useState(0),
+    [tab, select] = useState(
+      new URLSearchParams(location.search).has("actuals") ? 3 : 0,
+    ),
     [busy, start] = useState(false),
     [notice, show] = useState("");
   const dirty = file !== saved;

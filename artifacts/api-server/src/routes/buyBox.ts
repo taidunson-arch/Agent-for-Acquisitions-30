@@ -8,6 +8,8 @@ export async function resolveBuyBox(
     const found = allBuyBoxes.find((b) => b.id === buyBoxId);
     if (found) return found;
   }
+  // Learning versions require explicit selection; never use them implicitly.
+  allBuyBoxes = allBuyBoxes.filter((b) => !b.id.startsWith("policy-"));
   const byStrategy = allBuyBoxes.find((b) => b.strategy === strategy);
   if (byStrategy) return byStrategy;
   const def = allBuyBoxes.find((b) => b.isDefault);

@@ -18,6 +18,106 @@ tags:
   - name: buyboxes
     description: Versioned Buy Box investment criteria
 paths:
+  /learning:
+    get:
+      operationId: getLearning
+      tags: [portfolio]
+      responses:
+        '200':
+          description: Learning evidence
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LearningReport' }
+        '400':
+          description: Invalid entry
+        '404':
+          description: Record missing
+        '409':
+          description: Stale evidence
+  /learning/calibration/{city}:
+    get:
+      operationId: getCalibration
+      tags: [portfolio]
+      parameters:
+        - in: path
+          name: city
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Learning evidence
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Calibration' }
+        '400':
+          description: Invalid entry
+        '404':
+          description: Record missing
+        '409':
+          description: Stale evidence
+  /learning/decisions:
+    post:
+      operationId: recordDecision
+      tags: [portfolio]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionEntry' }
+      responses:
+        '200':
+          description: Learning evidence
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DecisionRecord' }
+        '400':
+          description: Invalid entry
+        '404':
+          description: Record missing
+        '409':
+          description: Stale evidence
+  /learning/evidence:
+    post:
+      operationId: recordEvidence
+      tags: [portfolio]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EvidenceEntry' }
+      responses:
+        '200':
+          description: Learning evidence
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EvidenceRecord' }
+        '400':
+          description: Invalid entry
+        '404':
+          description: Record missing
+        '409':
+          description: Stale evidence
+  /learning/policies:
+    post:
+      operationId: publishPolicyVersion
+      tags: [portfolio]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PolicyEntry' }
+      responses:
+        '200':
+          description: Learning evidence
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BuyBox' }
+        '400':
+          description: Invalid entry
+        '404':
+          description: Record missing
+        '409':
+          description: Stale evidence
   /portfolio/risk:
     post:
       operationId: simulateRisk
@@ -712,6 +812,148 @@ components:
         basis: { type: number }
         prefShortfall: { type: number }
         warnings: { type: array, maxItems: 500, items: { type: string } }
+    CalibrationPoint:
+      type: object
+      required: [metric, label, source, url, start, end, unit, count, sigma, usable]
+      properties:
+        metric: { type: string }
+        label: { type: string }
+        source: { type: string }
+        url: { type: string }
+        start: { type: string }
+        end: { type: string }
+        unit: { type: string }
+        count: { type: integer }
+        sigma: { type: number }
+        usable: { type: boolean }
+    Calibration:
+      type: object
+      required: [city, series, warnings]
+      properties:
+        city: { type: string }
+        series: { type: array, items: { $ref: "#/components/schemas/CalibrationPoint" } }
+        warnings: { type: array, items: { type: string } }
+    DecisionEntry:
+      type: object
+      required: [dealId, revision, action, reason, price]
+      properties:
+        dealId: { type: string }
+        revision: { type: string }
+        action: { type: string, enum: [Pursue, Reprice, Reject] }
+        reason: { type: string, minLength: 1, maxLength: 1500 }
+        price: { type: number, minimum: 0, maximum: 1000000000000 }
+    DecisionRecord:
+      type: object
+      required: [dealId, revision, action, reason, price, id, name, at, market, verdict, ask, ceiling, irr, coverage, noi, multiple, policy, knownActuals]
+      properties:
+        dealId: { type: string }
+        revision: { type: string }
+        action: { type: string, enum: [Pursue, Reprice, Reject] }
+        reason: { type: string, minLength: 1, maxLength: 1500 }
+        price: { type: number, minimum: 0, maximum: 1000000000000 }
+        id: { type: string }
+        name: { type: string }
+        at: { type: string }
+        market: { type: string }
+        verdict: { type: string }
+        ask: { type: number }
+        ceiling: { type: number }
+        irr: { type: number }
+        coverage: { type: number }
+        noi: { type: number }
+        multiple: { type: number }
+        policy: { $ref: "#/components/schemas/BuyBox" }
+        knownActuals: { type: boolean }
+    EvidenceEntry:
+      type: object
+      required: [dealId, docId, revision, metric, verified, source]
+      properties:
+        dealId: { type: string }
+        docId: { type: string }
+        revision: { type: string }
+        metric: { type: string, enum: [NOI, Rent, Units] }
+        verified: { type: number, minimum: 0.01, maximum: 1000000000000 }
+        source: { type: string, minLength: 1, maxLength: 1500 }
+    EvidenceRecord:
+      type: object
+      required: [dealId, docId, revision, metric, verified, source, id, name, broker, at, fileName, claim]
+      properties:
+        dealId: { type: string }
+        docId: { type: string }
+        revision: { type: string }
+        metric: { type: string, enum: [NOI, Rent, Units] }
+        verified: { type: number, minimum: 0.01, maximum: 1000000000000 }
+        source: { type: string, minLength: 1, maxLength: 1500 }
+        id: { type: string }
+        name: { type: string }
+        broker: { type: string }
+        at: { type: string }
+        fileName: { type: string }
+        claim: { type: number }
+    BrokerClaim:
+      type: object
+      required: [docId, fileName, metric, kind, claim]
+      properties:
+        docId: { type: string }
+        fileName: { type: string }
+        metric: { type: string }
+        kind: { type: string }
+        claim: { type: number }
+    LearningDeal:
+      type: object
+      required: [id, name, market, broker, revision, lockedAt, boxId, claims, actuals, baseline]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        market: { type: string }
+        broker: { type: string }
+        revision: { type: string }
+        lockedAt: { type: string }
+        boxId: { type: string }
+        claims: { type: array, items: { $ref: "#/components/schemas/BrokerClaim" } }
+        actuals: { type: array, items: { $ref: "#/components/schemas/ActualYear" } }
+        baseline: { type: array, items: { $ref: "#/components/schemas/CashFlowYear" } }
+    OutcomeRecord:
+      type: object
+      required: [dealId, at, actuals]
+      properties:
+        dealId: { type: string }
+        at: { type: string }
+        actuals: { type: array, items: { $ref: "#/components/schemas/ActualYear" } }
+    PolicyEntry:
+      type: object
+      required: [parentId, updatedAt, reason, tag, irr, dscr, ltc]
+      properties:
+        parentId: { type: string }
+        updatedAt: { type: string }
+        reason: { type: string, minLength: 1, maxLength: 1500 }
+        tag: { type: string, minLength: 1, maxLength: 50 }
+        irr: { type: number, minimum: 0, maximum: 60 }
+        dscr: { type: number, minimum: 1, maximum: 5 }
+        ltc: { type: number, minimum: 0, maximum: 99 }
+    PolicyRecord:
+      type: object
+      required: [parentId, updatedAt, reason, tag, irr, dscr, ltc, id, at, parent]
+      properties:
+        parentId: { type: string }
+        updatedAt: { type: string }
+        reason: { type: string, minLength: 1, maxLength: 1500 }
+        tag: { type: string, minLength: 1, maxLength: 50 }
+        irr: { type: number, minimum: 0, maximum: 60 }
+        dscr: { type: number, minimum: 1, maximum: 5 }
+        ltc: { type: number, minimum: 0, maximum: 99 }
+        id: { type: string }
+        at: { type: string }
+        parent: { $ref: "#/components/schemas/BuyBox" }
+    LearningReport:
+      type: object
+      required: [deals, decisions, evidence, policies, outcomes]
+      properties:
+        deals: { type: array, items: { $ref: "#/components/schemas/LearningDeal" } }
+        decisions: { type: array, items: { $ref: "#/components/schemas/DecisionRecord" } }
+        evidence: { type: array, items: { $ref: "#/components/schemas/EvidenceRecord" } }
+        policies: { type: array, items: { $ref: "#/components/schemas/PolicyRecord" } }
+        outcomes: { type: array, items: { $ref: "#/components/schemas/OutcomeRecord" } }
     RiskScenario:
       type: object
       required: [ids, target, rent, vacancy, expenses, rate, exit, confidence, seed]

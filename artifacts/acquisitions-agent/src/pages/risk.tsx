@@ -1,3 +1,5 @@
+import { Calibration } from "../learning/calibration";
+import { marketKey } from "../lib/market";
 import { useState } from "react";
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -6,6 +8,7 @@ import {
   useListDeals,
   type RiskReport,
   type RiskScenario,
+  type CalibrationPoint,
   type DealSummary,
 } from "@workspace/api-client-react";
 import { Download, RefreshCw } from "lucide-react";
@@ -67,11 +70,34 @@ function Lab({ deals, id }: { deals: DealSummary[]; id?: string }) {
     gcTime: 60000,
   });
   const report = result.data;
+  const market =
+    form.ids.length === 1
+      ? marketKey(deals.find((d) => d.id === form.ids[0])?.market ?? "")
+      : undefined;
+  const [source, recordSource] = useState<{
+    id: string;
+    points: CalibrationPoint[];
+  }>();
+  const copied =
+    source?.points.filter(
+      (x) => form[x.metric as keyof typeof defaults] === x.sigma,
+    ) ?? [];
+  const crossMarket =
+    copied.length > 0 && (!market || source?.id !== form.ids[0]);
+  const note = copied
+    .map(
+      (x) =>
+        `${x.label}: ${x.sigma} ${x.unit} · ${x.count} annual changes ${x.start} – ${x.end} · ${x.source} ${x.url}`,
+    )
+    .join("\n");
   function download() {
     if (!report) return;
     const el = document.createElement("a");
     el.href = URL.createObjectURL(
-      new Blob([brief(report, run)], { type: "text/plain" }),
+      new Blob(
+        [brief(report, run), note ? "\n\nHISTORICAL PROXIES\n" + note : ""],
+        { type: "text/plain" },
+      ),
     );
     el.download = `ACQ-Risk-${run.seed}.txt`;
     el.click();
@@ -110,10 +136,38 @@ function Lab({ deals, id }: { deals: DealSummary[]; id?: string }) {
           Risk brief
         </Btn>
       </PageHead>
+      {market && (
+        <details
+          className="mb-4"
+          open={
+            new URLSearchParams(location.search).has("history") || undefined
+          }
+        >
+          <summary className="cursor-pointer underline text-sm mb-2">
+            Review historical calibration
+          </summary>
+          <Calibration
+            city={market}
+            form={form}
+            apply={(v, points) => {
+              edit(v);
+              recordSource({ id: v.ids[0], points });
+            }}
+          />
+        </details>
+      )}
+      {copied.length > 0 && (
+        <p role="status" className="text-sm mb-3">
+          {crossMarket
+            ? "Selection changed. Reset inputs before using a different market."
+            : `Historical proxies: ${copied.map((x) => x.label).join(", ")}. ${dirty ? "Review the inputs and run the simulation." : "Applied to this simulation."}`}
+        </p>
+      )}
       <form
         className="panel mb-5"
         onSubmit={(e) => {
           e.preventDefault();
+          if (crossMarket) return;
           if (!dirty) result.refetch();
           else apply(form);
         }}
@@ -196,7 +250,10 @@ function Lab({ deals, id }: { deals: DealSummary[]; id?: string }) {
           </div>
         </div>
         <div className="border-t border-border px-4 py-3 flex items-center gap-3 flex-wrap">
-          <Btn type="submit" disabled={!form.ids.length || result.isFetching}>
+          <Btn
+            type="submit"
+            disabled={crossMarket || !form.ids.length || result.isFetching}
+          >
             <RefreshCw
               size={13}
               className={result.isFetching ? "animate-spin" : ""}
@@ -206,7 +263,10 @@ function Lab({ deals, id }: { deals: DealSummary[]; id?: string }) {
           <button
             type="button"
             className="underline text-xs"
-            onClick={() => edit({ ...defaults, ids: form.ids })}
+            onClick={() => {
+              recordSource(undefined);
+              edit({ ...defaults, ids: form.ids });
+            }}
           >
             Reset inputs
           </button>

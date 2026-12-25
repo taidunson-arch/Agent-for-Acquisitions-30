@@ -1,3 +1,4 @@
+import learning from "./learning";
 import risk from "./risk";
 import {resolveBuyBox} from "./buyBox";
 import execution from "./execution";
@@ -55,6 +56,7 @@ router.use(async (_req, _res, next) => {
 
 router.use(execution);
 router.use(risk);
+router.use(learning);
 
 function serializeBuyBox(b: BuyBoxRow) {
   return {
@@ -1107,6 +1109,7 @@ router.post("/buy-boxes", async (req, res, next) => {
 
 router.patch("/buy-boxes/:id", async (req, res, next) => {
   try {
+    if (req.params.id.startsWith("policy-")) { res.status(409).json({error:"Create a new policy version in Learning."}); return; }
     const parsed = UpdateBuyBoxBody.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: parsed.error.message });

@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { learningTable } from "@workspace/db";
 import { Router } from "express";
 import { createHash } from "node:crypto";
 import { eq, and } from "drizzle-orm";
@@ -179,6 +181,18 @@ async function file(id: string, edit?: ExecutionEdit) {
       .insert(executionTable)
       .values({ dealId: id, ...record })
       .onConflictDoUpdate({ target: executionTable.dealId, set: record });
+    if (JSON.stringify(plan.actuals) !== JSON.stringify(current.plan.actuals)) {
+      const at = new Date();
+      await tx
+        .insert(learningTable)
+        .values({
+          id: randomUUID(),
+          dealId: id,
+          at,
+          kind: "outcome",
+          record: { dealId: id, at: at.toISOString(), actuals: plan.actuals },
+        });
+    }
     for (const x of edit.checklist) {
       const { status, owner, dueDate, notes } = x;
       await tx

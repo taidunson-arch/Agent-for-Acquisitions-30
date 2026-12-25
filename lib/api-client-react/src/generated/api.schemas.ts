@@ -235,6 +235,272 @@ export interface TermsReport {
   cases: FinancingCase[];
 }
 
+export interface CalibrationPoint {
+  metric: string;
+  label: string;
+  source: string;
+  url: string;
+  start: string;
+  end: string;
+  unit: string;
+  count: number;
+  sigma: number;
+  usable: boolean;
+}
+
+export interface Calibration {
+  city: string;
+  series: CalibrationPoint[];
+  warnings: string[];
+}
+
+export type DecisionEntryAction = typeof DecisionEntryAction[keyof typeof DecisionEntryAction];
+
+
+export const DecisionEntryAction = {
+  Pursue: 'Pursue',
+  Reprice: 'Reprice',
+  Reject: 'Reject',
+} as const;
+
+export interface DecisionEntry {
+  dealId: string;
+  revision: string;
+  action: DecisionEntryAction;
+  /**
+     * @minLength 1
+     * @maxLength 1500
+     */
+  reason: string;
+  /**
+     * @minimum 0
+     * @maximum 1000000000000
+     */
+  price: number;
+}
+
+export type DecisionRecordAction = typeof DecisionRecordAction[keyof typeof DecisionRecordAction];
+
+
+export const DecisionRecordAction = {
+  Pursue: 'Pursue',
+  Reprice: 'Reprice',
+  Reject: 'Reject',
+} as const;
+
+export type DealStrategy = typeof DealStrategy[keyof typeof DealStrategy];
+
+
+export const DealStrategy = {
+  value_add: 'value_add',
+  ground_up_dev: 'ground_up_dev',
+  core_plus: 'core_plus',
+  opportunistic: 'opportunistic',
+} as const;
+
+export interface BuyBox {
+  id: string;
+  name: string;
+  versionTag: string;
+  strategy: DealStrategy;
+  minLeveredIrrPct: number;
+  minEquityMultiple: number;
+  minDevSpreadBps: number;
+  minDscr: number;
+  maxLtcPct: number;
+  maxMarketConcentrationCount: number;
+  maxAssetTypeConcentrationCount: number;
+  strongAdvantageScore: number;
+  negotiateScore: number;
+  isDefault: boolean;
+  updatedAt: string;
+}
+
+export interface DecisionRecord {
+  dealId: string;
+  revision: string;
+  action: DecisionRecordAction;
+  /**
+     * @minLength 1
+     * @maxLength 1500
+     */
+  reason: string;
+  /**
+     * @minimum 0
+     * @maximum 1000000000000
+     */
+  price: number;
+  id: string;
+  name: string;
+  at: string;
+  market: string;
+  verdict: string;
+  ask: number;
+  ceiling: number;
+  irr: number;
+  coverage: number;
+  noi: number;
+  multiple: number;
+  policy: BuyBox;
+  knownActuals: boolean;
+}
+
+export type EvidenceEntryMetric = typeof EvidenceEntryMetric[keyof typeof EvidenceEntryMetric];
+
+
+export const EvidenceEntryMetric = {
+  NOI: 'NOI',
+  Rent: 'Rent',
+  Units: 'Units',
+} as const;
+
+export interface EvidenceEntry {
+  dealId: string;
+  docId: string;
+  revision: string;
+  metric: EvidenceEntryMetric;
+  /**
+     * @minimum 0.01
+     * @maximum 1000000000000
+     */
+  verified: number;
+  /**
+     * @minLength 1
+     * @maxLength 1500
+     */
+  source: string;
+}
+
+export type EvidenceRecordMetric = typeof EvidenceRecordMetric[keyof typeof EvidenceRecordMetric];
+
+
+export const EvidenceRecordMetric = {
+  NOI: 'NOI',
+  Rent: 'Rent',
+  Units: 'Units',
+} as const;
+
+export interface EvidenceRecord {
+  dealId: string;
+  docId: string;
+  revision: string;
+  metric: EvidenceRecordMetric;
+  /**
+     * @minimum 0.01
+     * @maximum 1000000000000
+     */
+  verified: number;
+  /**
+     * @minLength 1
+     * @maxLength 1500
+     */
+  source: string;
+  id: string;
+  name: string;
+  broker: string;
+  at: string;
+  fileName: string;
+  claim: number;
+}
+
+export interface BrokerClaim {
+  docId: string;
+  fileName: string;
+  metric: string;
+  kind: string;
+  claim: number;
+}
+
+export interface LearningDeal {
+  id: string;
+  name: string;
+  market: string;
+  broker: string;
+  revision: string;
+  lockedAt: string;
+  boxId: string;
+  claims: BrokerClaim[];
+  actuals: ActualYear[];
+  baseline: CashFlowYear[];
+}
+
+export interface OutcomeRecord {
+  dealId: string;
+  at: string;
+  actuals: ActualYear[];
+}
+
+export interface PolicyEntry {
+  parentId: string;
+  updatedAt: string;
+  /**
+     * @minLength 1
+     * @maxLength 1500
+     */
+  reason: string;
+  /**
+     * @minLength 1
+     * @maxLength 50
+     */
+  tag: string;
+  /**
+     * @minimum 0
+     * @maximum 60
+     */
+  irr: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  dscr: number;
+  /**
+     * @minimum 0
+     * @maximum 99
+     */
+  ltc: number;
+}
+
+export interface PolicyRecord {
+  parentId: string;
+  updatedAt: string;
+  /**
+     * @minLength 1
+     * @maxLength 1500
+     */
+  reason: string;
+  /**
+     * @minLength 1
+     * @maxLength 50
+     */
+  tag: string;
+  /**
+     * @minimum 0
+     * @maximum 60
+     */
+  irr: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  dscr: number;
+  /**
+     * @minimum 0
+     * @maximum 99
+     */
+  ltc: number;
+  id: string;
+  at: string;
+  parent: BuyBox;
+}
+
+export interface LearningReport {
+  deals: LearningDeal[];
+  decisions: DecisionRecord[];
+  evidence: EvidenceRecord[];
+  policies: PolicyRecord[];
+  outcomes: OutcomeRecord[];
+}
+
 export interface RiskScenario {
   /**
      * @minItems 1
@@ -555,16 +821,6 @@ export const AssetType = {
   retail: 'retail',
   btr_sfr: 'btr_sfr',
   land_dev: 'land_dev',
-} as const;
-
-export type DealStrategy = typeof DealStrategy[keyof typeof DealStrategy];
-
-
-export const DealStrategy = {
-  value_add: 'value_add',
-  ground_up_dev: 'ground_up_dev',
-  core_plus: 'core_plus',
-  opportunistic: 'opportunistic',
 } as const;
 
 export type DealStage = typeof DealStage[keyof typeof DealStage];
@@ -1402,24 +1658,6 @@ export interface DealComparison {
   deals: DealDetail[];
   winnerId: string;
   summaryNote: string;
-}
-
-export interface BuyBox {
-  id: string;
-  name: string;
-  versionTag: string;
-  strategy: DealStrategy;
-  minLeveredIrrPct: number;
-  minEquityMultiple: number;
-  minDevSpreadBps: number;
-  minDscr: number;
-  maxLtcPct: number;
-  maxMarketConcentrationCount: number;
-  maxAssetTypeConcentrationCount: number;
-  strongAdvantageScore: number;
-  negotiateScore: number;
-  isDefault: boolean;
-  updatedAt: string;
 }
 
 export interface BuyBoxInput {

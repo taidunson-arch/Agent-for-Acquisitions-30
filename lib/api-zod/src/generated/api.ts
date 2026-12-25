@@ -8,6 +8,370 @@
 import * as zod from 'zod';
 
 
+export const getLearningResponseDealsItemActualsItemYearMin = 1;
+export const getLearningResponseDealsItemActualsItemYearMax = 10;
+
+export const getLearningResponseDealsItemActualsItemIncomeMin = 0;
+export const getLearningResponseDealsItemActualsItemIncomeMax = 1000000000000;
+
+export const getLearningResponseDealsItemActualsItemExpensesMin = 0;
+export const getLearningResponseDealsItemActualsItemExpensesMax = 1000000000000;
+
+export const getLearningResponseDealsItemActualsItemReservesMin = 0;
+export const getLearningResponseDealsItemActualsItemReservesMax = 1000000000000;
+
+export const getLearningResponseDealsItemActualsItemServiceMin = 0;
+export const getLearningResponseDealsItemActualsItemServiceMax = 1000000000000;
+
+export const getLearningResponseDecisionsItemReasonMin = 1;
+export const getLearningResponseDecisionsItemReasonMax = 1500;
+
+export const getLearningResponseDecisionsItemPriceMin = 0;
+export const getLearningResponseDecisionsItemPriceMax = 1000000000000;
+
+export const getLearningResponseEvidenceItemVerifiedMin = 0.01;
+export const getLearningResponseEvidenceItemVerifiedMax = 1000000000000;
+
+export const getLearningResponseEvidenceItemSourceMin = 1;
+export const getLearningResponseEvidenceItemSourceMax = 1500;
+
+export const getLearningResponsePoliciesItemReasonMin = 1;
+export const getLearningResponsePoliciesItemReasonMax = 1500;
+
+export const getLearningResponsePoliciesItemTagMin = 1;
+export const getLearningResponsePoliciesItemTagMax = 50;
+
+export const getLearningResponsePoliciesItemIrrMin = 0;
+export const getLearningResponsePoliciesItemIrrMax = 60;
+
+export const getLearningResponsePoliciesItemDscrMin = 1;
+export const getLearningResponsePoliciesItemDscrMax = 5;
+
+export const getLearningResponsePoliciesItemLtcMin = 0;
+export const getLearningResponsePoliciesItemLtcMax = 99;
+
+export const getLearningResponseOutcomesItemActualsItemYearMin = 1;
+export const getLearningResponseOutcomesItemActualsItemYearMax = 10;
+
+export const getLearningResponseOutcomesItemActualsItemIncomeMin = 0;
+export const getLearningResponseOutcomesItemActualsItemIncomeMax = 1000000000000;
+
+export const getLearningResponseOutcomesItemActualsItemExpensesMin = 0;
+export const getLearningResponseOutcomesItemActualsItemExpensesMax = 1000000000000;
+
+export const getLearningResponseOutcomesItemActualsItemReservesMin = 0;
+export const getLearningResponseOutcomesItemActualsItemReservesMax = 1000000000000;
+
+export const getLearningResponseOutcomesItemActualsItemServiceMin = 0;
+export const getLearningResponseOutcomesItemActualsItemServiceMax = 1000000000000;
+
+
+
+export const GetLearningResponse = zod.object({
+  "deals": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "market": zod.string(),
+  "broker": zod.string(),
+  "revision": zod.string(),
+  "lockedAt": zod.string(),
+  "boxId": zod.string(),
+  "claims": zod.array(zod.object({
+  "docId": zod.string(),
+  "fileName": zod.string(),
+  "metric": zod.string(),
+  "kind": zod.string(),
+  "claim": zod.number()
+})),
+  "actuals": zod.array(zod.object({
+  "year": zod.int().min(getLearningResponseDealsItemActualsItemYearMin).max(getLearningResponseDealsItemActualsItemYearMax),
+  "income": zod.number().min(getLearningResponseDealsItemActualsItemIncomeMin).max(getLearningResponseDealsItemActualsItemIncomeMax),
+  "expenses": zod.number().min(getLearningResponseDealsItemActualsItemExpensesMin).max(getLearningResponseDealsItemActualsItemExpensesMax),
+  "reserves": zod.number().min(getLearningResponseDealsItemActualsItemReservesMin).max(getLearningResponseDealsItemActualsItemReservesMax),
+  "service": zod.number().min(getLearningResponseDealsItemActualsItemServiceMin).max(getLearningResponseDealsItemActualsItemServiceMax)
+})),
+  "baseline": zod.array(zod.object({
+  "year": zod.int(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "cashFlowBeforeTax": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "dscr": zod.number(),
+  "debtYieldPct": zod.number()
+}))
+})),
+  "decisions": zod.array(zod.object({
+  "dealId": zod.string(),
+  "revision": zod.string(),
+  "action": zod.enum(['Pursue', 'Reprice', 'Reject']),
+  "reason": zod.string().min(getLearningResponseDecisionsItemReasonMin).max(getLearningResponseDecisionsItemReasonMax),
+  "price": zod.number().min(getLearningResponseDecisionsItemPriceMin).max(getLearningResponseDecisionsItemPriceMax),
+  "id": zod.string(),
+  "name": zod.string(),
+  "at": zod.string(),
+  "market": zod.string(),
+  "verdict": zod.string(),
+  "ask": zod.number(),
+  "ceiling": zod.number(),
+  "irr": zod.number(),
+  "coverage": zod.number(),
+  "noi": zod.number(),
+  "multiple": zod.number(),
+  "policy": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "versionTag": zod.string(),
+  "strategy": zod.enum(['value_add', 'ground_up_dev', 'core_plus', 'opportunistic']),
+  "minLeveredIrrPct": zod.number(),
+  "minEquityMultiple": zod.number(),
+  "minDevSpreadBps": zod.int(),
+  "minDscr": zod.number(),
+  "maxLtcPct": zod.number(),
+  "maxMarketConcentrationCount": zod.int(),
+  "maxAssetTypeConcentrationCount": zod.int(),
+  "strongAdvantageScore": zod.int(),
+  "negotiateScore": zod.int(),
+  "isDefault": zod.boolean(),
+  "updatedAt": zod.string()
+}),
+  "knownActuals": zod.boolean()
+})),
+  "evidence": zod.array(zod.object({
+  "dealId": zod.string(),
+  "docId": zod.string(),
+  "revision": zod.string(),
+  "metric": zod.enum(['NOI', 'Rent', 'Units']),
+  "verified": zod.number().min(getLearningResponseEvidenceItemVerifiedMin).max(getLearningResponseEvidenceItemVerifiedMax),
+  "source": zod.string().min(getLearningResponseEvidenceItemSourceMin).max(getLearningResponseEvidenceItemSourceMax),
+  "id": zod.string(),
+  "name": zod.string(),
+  "broker": zod.string(),
+  "at": zod.string(),
+  "fileName": zod.string(),
+  "claim": zod.number()
+})),
+  "policies": zod.array(zod.object({
+  "parentId": zod.string(),
+  "updatedAt": zod.string(),
+  "reason": zod.string().min(getLearningResponsePoliciesItemReasonMin).max(getLearningResponsePoliciesItemReasonMax),
+  "tag": zod.string().min(getLearningResponsePoliciesItemTagMin).max(getLearningResponsePoliciesItemTagMax),
+  "irr": zod.number().min(getLearningResponsePoliciesItemIrrMin).max(getLearningResponsePoliciesItemIrrMax),
+  "dscr": zod.number().min(getLearningResponsePoliciesItemDscrMin).max(getLearningResponsePoliciesItemDscrMax),
+  "ltc": zod.number().min(getLearningResponsePoliciesItemLtcMin).max(getLearningResponsePoliciesItemLtcMax),
+  "id": zod.string(),
+  "at": zod.string(),
+  "parent": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "versionTag": zod.string(),
+  "strategy": zod.enum(['value_add', 'ground_up_dev', 'core_plus', 'opportunistic']),
+  "minLeveredIrrPct": zod.number(),
+  "minEquityMultiple": zod.number(),
+  "minDevSpreadBps": zod.int(),
+  "minDscr": zod.number(),
+  "maxLtcPct": zod.number(),
+  "maxMarketConcentrationCount": zod.int(),
+  "maxAssetTypeConcentrationCount": zod.int(),
+  "strongAdvantageScore": zod.int(),
+  "negotiateScore": zod.int(),
+  "isDefault": zod.boolean(),
+  "updatedAt": zod.string()
+})
+})),
+  "outcomes": zod.array(zod.object({
+  "dealId": zod.string(),
+  "at": zod.string(),
+  "actuals": zod.array(zod.object({
+  "year": zod.int().min(getLearningResponseOutcomesItemActualsItemYearMin).max(getLearningResponseOutcomesItemActualsItemYearMax),
+  "income": zod.number().min(getLearningResponseOutcomesItemActualsItemIncomeMin).max(getLearningResponseOutcomesItemActualsItemIncomeMax),
+  "expenses": zod.number().min(getLearningResponseOutcomesItemActualsItemExpensesMin).max(getLearningResponseOutcomesItemActualsItemExpensesMax),
+  "reserves": zod.number().min(getLearningResponseOutcomesItemActualsItemReservesMin).max(getLearningResponseOutcomesItemActualsItemReservesMax),
+  "service": zod.number().min(getLearningResponseOutcomesItemActualsItemServiceMin).max(getLearningResponseOutcomesItemActualsItemServiceMax)
+}))
+}))
+})
+
+
+export const GetCalibrationParams = zod.object({
+  "city": zod.coerce.string()
+})
+
+export const GetCalibrationResponse = zod.object({
+  "city": zod.string(),
+  "series": zod.array(zod.object({
+  "metric": zod.string(),
+  "label": zod.string(),
+  "source": zod.string(),
+  "url": zod.string(),
+  "start": zod.string(),
+  "end": zod.string(),
+  "unit": zod.string(),
+  "count": zod.int(),
+  "sigma": zod.number(),
+  "usable": zod.boolean()
+})),
+  "warnings": zod.array(zod.string())
+})
+
+
+export const recordDecisionBodyReasonMin = 1;
+export const recordDecisionBodyReasonMax = 1500;
+
+export const recordDecisionBodyPriceMin = 0;
+export const recordDecisionBodyPriceMax = 1000000000000;
+
+
+
+export const RecordDecisionBody = zod.object({
+  "dealId": zod.string(),
+  "revision": zod.string(),
+  "action": zod.enum(['Pursue', 'Reprice', 'Reject']),
+  "reason": zod.string().min(recordDecisionBodyReasonMin).max(recordDecisionBodyReasonMax),
+  "price": zod.number().min(recordDecisionBodyPriceMin).max(recordDecisionBodyPriceMax)
+})
+
+export const recordDecisionResponseReasonMin = 1;
+export const recordDecisionResponseReasonMax = 1500;
+
+export const recordDecisionResponsePriceMin = 0;
+export const recordDecisionResponsePriceMax = 1000000000000;
+
+
+
+export const RecordDecisionResponse = zod.object({
+  "dealId": zod.string(),
+  "revision": zod.string(),
+  "action": zod.enum(['Pursue', 'Reprice', 'Reject']),
+  "reason": zod.string().min(recordDecisionResponseReasonMin).max(recordDecisionResponseReasonMax),
+  "price": zod.number().min(recordDecisionResponsePriceMin).max(recordDecisionResponsePriceMax),
+  "id": zod.string(),
+  "name": zod.string(),
+  "at": zod.string(),
+  "market": zod.string(),
+  "verdict": zod.string(),
+  "ask": zod.number(),
+  "ceiling": zod.number(),
+  "irr": zod.number(),
+  "coverage": zod.number(),
+  "noi": zod.number(),
+  "multiple": zod.number(),
+  "policy": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "versionTag": zod.string(),
+  "strategy": zod.enum(['value_add', 'ground_up_dev', 'core_plus', 'opportunistic']),
+  "minLeveredIrrPct": zod.number(),
+  "minEquityMultiple": zod.number(),
+  "minDevSpreadBps": zod.int(),
+  "minDscr": zod.number(),
+  "maxLtcPct": zod.number(),
+  "maxMarketConcentrationCount": zod.int(),
+  "maxAssetTypeConcentrationCount": zod.int(),
+  "strongAdvantageScore": zod.int(),
+  "negotiateScore": zod.int(),
+  "isDefault": zod.boolean(),
+  "updatedAt": zod.string()
+}),
+  "knownActuals": zod.boolean()
+})
+
+
+export const recordEvidenceBodyVerifiedMin = 0.01;
+export const recordEvidenceBodyVerifiedMax = 1000000000000;
+
+export const recordEvidenceBodySourceMin = 1;
+export const recordEvidenceBodySourceMax = 1500;
+
+
+
+export const RecordEvidenceBody = zod.object({
+  "dealId": zod.string(),
+  "docId": zod.string(),
+  "revision": zod.string(),
+  "metric": zod.enum(['NOI', 'Rent', 'Units']),
+  "verified": zod.number().min(recordEvidenceBodyVerifiedMin).max(recordEvidenceBodyVerifiedMax),
+  "source": zod.string().min(recordEvidenceBodySourceMin).max(recordEvidenceBodySourceMax)
+})
+
+export const recordEvidenceResponseVerifiedMin = 0.01;
+export const recordEvidenceResponseVerifiedMax = 1000000000000;
+
+export const recordEvidenceResponseSourceMin = 1;
+export const recordEvidenceResponseSourceMax = 1500;
+
+
+
+export const RecordEvidenceResponse = zod.object({
+  "dealId": zod.string(),
+  "docId": zod.string(),
+  "revision": zod.string(),
+  "metric": zod.enum(['NOI', 'Rent', 'Units']),
+  "verified": zod.number().min(recordEvidenceResponseVerifiedMin).max(recordEvidenceResponseVerifiedMax),
+  "source": zod.string().min(recordEvidenceResponseSourceMin).max(recordEvidenceResponseSourceMax),
+  "id": zod.string(),
+  "name": zod.string(),
+  "broker": zod.string(),
+  "at": zod.string(),
+  "fileName": zod.string(),
+  "claim": zod.number()
+})
+
+
+export const publishPolicyVersionBodyReasonMin = 1;
+export const publishPolicyVersionBodyReasonMax = 1500;
+
+export const publishPolicyVersionBodyTagMin = 1;
+export const publishPolicyVersionBodyTagMax = 50;
+
+export const publishPolicyVersionBodyIrrMin = 0;
+export const publishPolicyVersionBodyIrrMax = 60;
+
+export const publishPolicyVersionBodyDscrMin = 1;
+export const publishPolicyVersionBodyDscrMax = 5;
+
+export const publishPolicyVersionBodyLtcMin = 0;
+export const publishPolicyVersionBodyLtcMax = 99;
+
+
+
+export const PublishPolicyVersionBody = zod.object({
+  "parentId": zod.string(),
+  "updatedAt": zod.string(),
+  "reason": zod.string().min(publishPolicyVersionBodyReasonMin).max(publishPolicyVersionBodyReasonMax),
+  "tag": zod.string().min(publishPolicyVersionBodyTagMin).max(publishPolicyVersionBodyTagMax),
+  "irr": zod.number().min(publishPolicyVersionBodyIrrMin).max(publishPolicyVersionBodyIrrMax),
+  "dscr": zod.number().min(publishPolicyVersionBodyDscrMin).max(publishPolicyVersionBodyDscrMax),
+  "ltc": zod.number().min(publishPolicyVersionBodyLtcMin).max(publishPolicyVersionBodyLtcMax)
+})
+
+export const PublishPolicyVersionResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "versionTag": zod.string(),
+  "strategy": zod.enum(['value_add', 'ground_up_dev', 'core_plus', 'opportunistic']),
+  "minLeveredIrrPct": zod.number(),
+  "minEquityMultiple": zod.number(),
+  "minDevSpreadBps": zod.int(),
+  "minDscr": zod.number(),
+  "maxLtcPct": zod.number(),
+  "maxMarketConcentrationCount": zod.int(),
+  "maxAssetTypeConcentrationCount": zod.int(),
+  "strongAdvantageScore": zod.int(),
+  "negotiateScore": zod.int(),
+  "isDefault": zod.boolean(),
+  "updatedAt": zod.string()
+})
+
+
 export const simulateRiskBodyIdsItemMin = 1;
 export const simulateRiskBodyIdsItemMax = 120;
 

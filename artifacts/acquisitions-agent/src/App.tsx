@@ -1,3 +1,4 @@
+import Learning from "./pages/learning";
 import Risk from "./pages/risk";
 import Execution from "./pages/execution";
 import Strategy from "./pages/strategy";
@@ -26,6 +27,7 @@ function Router() {
         <Switch>
           <Route path="/" component={Dashboard} />
           <Route path="/execution/:id" component={Execution} />
+          <Route path="/learning/:id?" component={Learning} />
           <Route path="/risk/:id?" component={Risk} />
           <Route path="/strategy" component={Strategy} />
           <Route path="/markets/:city?" component={Markets} />

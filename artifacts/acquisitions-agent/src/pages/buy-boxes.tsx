@@ -50,7 +50,7 @@ export default function BuyBoxes() {
                   <div><div className="eyebrow">{STRATEGY_LABEL[b.strategy]} · {b.versionTag}</div><h3 className="font-display text-2xl leading-tight">{b.name}</h3></div>
                   <div className="flex items-center gap-1">
                     {b.isDefault && <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase text-signal"><Star className="h-3 w-3 fill-current" />Default</span>}
-                    <button data-testid={`button-edit-buybox-${b.id}`} onClick={() => start(b)} className="p-1.5 hover:bg-muted rounded-sm"><Pencil className="h-3.5 w-3.5" /></button>
+                    {b.id.startsWith("policy-")?<span className="eyebrow">Locked</span>:<button data-testid={`button-edit-buybox-${b.id}`} onClick={() => start(b)} className="p-1.5 hover:bg-muted rounded-sm"><Pencil className="h-3.5 w-3.5" /></button>}
                   </div>
                 </div>
                 <dl className="grid grid-cols-2 border-t border-border">
