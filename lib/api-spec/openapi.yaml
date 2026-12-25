@@ -18,6 +18,23 @@ tags:
   - name: buyboxes
     description: Versioned Buy Box investment criteria
 paths:
+  /markets/{city}:
+    get:
+      operationId: getMarketIntel
+      tags: [deals]
+      parameters:
+        - in: path
+          name: city
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Public evidence and sourcing leads
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MarketIntel' }
+        '404':
+          description: Unsupported market
   /intake/extract:
     post:
       operationId: extractBrokerFile
@@ -492,6 +509,60 @@ paths:
 
 components:
   schemas:
+    MarketIntel:
+      type: object
+      required: [city, market, fetchedAt, hudDate, indicators, sales, leads, warnings]
+      properties:
+        city: { type: string }
+        market: { type: string }
+        fetchedAt: { type: string }
+        hudDate: { type: string }
+        indicators:
+          type: array
+          items: { $ref: "#/components/schemas/MarketSignal" }
+        sales:
+          type: array
+          items: { $ref: "#/components/schemas/MarketSale" }
+        leads:
+          type: array
+          items: { $ref: "#/components/schemas/MarketProspect" }
+        warnings:
+          type: array
+          items: { type: string }
+    MarketSignal:
+      type: object
+      required: [key, label, date, source, url, scope, unit, value, prior, stale]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        date: { type: string }
+        source: { type: string }
+        url: { type: string }
+        scope: { type: string }
+        unit: { type: string }
+        value: { type: number }
+        prior: { type: ["number", "null"] }
+        stale: { type: boolean }
+    MarketSale:
+      type: object
+      required: [property, date, source, url, recorded, price, units]
+      properties:
+        property: { type: string }
+        date: { type: string }
+        source: { type: string }
+        url: { type: string }
+        recorded: { type: boolean }
+        price: { type: number }
+        units: { type: number }
+    MarketProspect:
+      type: object
+      required: [id, name, address, program, url]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        address: { type: string }
+        program: { type: string }
+        url: { type: string }
     BrokerFile:
       type: object
       required: [docType, fileName, text]

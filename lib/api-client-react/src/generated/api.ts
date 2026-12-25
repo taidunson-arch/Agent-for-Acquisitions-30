@@ -50,6 +50,7 @@ import type {
   HealthStatus,
   IcMemoExport,
   ListDealsParams,
+  MarketIntel,
   PortfolioSummary,
   UnderwriteScenarioInput,
   UnderwritingReport
@@ -101,6 +102,100 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetMarketIntelUrl = (city: string,) => {
+
+
+
+
+  return `/api/markets/${city}`
+}
+
+export const getMarketIntel = async (city: string, options?: Parameters<typeof customFetch>[1]): Promise<MarketIntel> => {
+
+  return customFetch<MarketIntel>(getGetMarketIntelUrl(city),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMarketIntelQueryKey = (city: string,) => {
+    return [
+    `/api/markets/${city}`
+    ] as const;
+    }
+
+
+export const getGetMarketIntelQueryOptions = <TData = Awaited<ReturnType<typeof getMarketIntel>>, TError = ErrorType<void>>(city: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMarketIntel>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMarketIntelQueryKey(city);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMarketIntel>>> = ({ signal }) => getMarketIntel(city, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: city !== null && city !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMarketIntel>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMarketIntelQueryResult = NonNullable<Awaited<ReturnType<typeof getMarketIntel>>>
+export type GetMarketIntelQueryError = ErrorType<void>
+
+
+export function useGetMarketIntel<TData = Awaited<ReturnType<typeof getMarketIntel>>, TError = ErrorType<void>>(
+ city: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMarketIntel>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMarketIntel>>,
+          TError,
+          Awaited<ReturnType<typeof getMarketIntel>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMarketIntel<TData = Awaited<ReturnType<typeof getMarketIntel>>, TError = ErrorType<void>>(
+ city: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMarketIntel>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMarketIntel>>,
+          TError,
+          Awaited<ReturnType<typeof getMarketIntel>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMarketIntel<TData = Awaited<ReturnType<typeof getMarketIntel>>, TError = ErrorType<void>>(
+ city: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMarketIntel>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMarketIntel<TData = Awaited<ReturnType<typeof getMarketIntel>>, TError = ErrorType<void>>(
+ city: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMarketIntel>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMarketIntelQueryOptions(city,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getExtractBrokerFileUrl = () => {
 

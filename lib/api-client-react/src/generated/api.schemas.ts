@@ -5,6 +5,49 @@
  * Agent for Acquisitions 3.0 — Institutional Real Estate Acquisitions & Development Underwriting API
  * OpenAPI spec version: 0.3.0
  */
+export interface MarketSignal {
+  key: string;
+  label: string;
+  date: string;
+  source: string;
+  url: string;
+  scope: string;
+  unit: string;
+  value: number;
+  /** @nullable */
+  prior: number | null;
+  stale: boolean;
+}
+
+export interface MarketSale {
+  property: string;
+  date: string;
+  source: string;
+  url: string;
+  recorded: boolean;
+  price: number;
+  units: number;
+}
+
+export interface MarketProspect {
+  id: string;
+  name: string;
+  address: string;
+  program: string;
+  url: string;
+}
+
+export interface MarketIntel {
+  city: string;
+  market: string;
+  fetchedAt: string;
+  hudDate: string;
+  indicators: MarketSignal[];
+  sales: MarketSale[];
+  leads: MarketProspect[];
+  warnings: string[];
+}
+
 export type BrokerFileDocType = typeof BrokerFileDocType[keyof typeof BrokerFileDocType];
 
 

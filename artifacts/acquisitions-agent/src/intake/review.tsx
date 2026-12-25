@@ -1,3 +1,4 @@
+import { prospectFromUrl } from "@/lib/market";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
@@ -32,9 +33,20 @@ export function Review({
   existing?: DealDetail;
   back: () => void;
 }) {
-  const [draft, set] = useState(() =>
-    prepare(docs, DEFAULT_ASSUMPTIONS, existing),
-  );
+  const [draft, set] = useState(() => {
+    const draft = prepare(docs, DEFAULT_ASSUMPTIONS, existing);
+    const lead = !existing ? prospectFromUrl() : undefined;
+    if (lead) {
+      draft.deal.dealName ||= lead.name;
+      draft.deal.address ||= lead.address;
+      draft.deal.market ||= lead.market;
+      draft.requests.unshift(
+        `P1 · Confirm the broker package matches ${lead.name}, ${lead.address} (HUD ${lead.id}) and verify ownership and availability.`,
+      );
+      draft.deal.notes = `Prospect reference: HUD ${lead.id}. Verify property identity and availability.`;
+    }
+    return draft;
+  });
   const [omit, exclude] = useState<string[]>([]),
     [confirmed, confirm] = useState(false);
   const save = useCommitBrokerPackage(),
@@ -290,8 +302,8 @@ export function Review({
             </label>
             <p className="text-xs">
               Missing turns are staggered over months 1–12. Blank market rents
-              follow the proposed headline rent. Imported turns have no
-              downtime or renovation cost until you add them in the workbench.
+              follow the proposed headline rent. Imported turns have no downtime
+              or renovation cost until you add them in the workbench.
             </p>
             <div className="overflow-auto max-h-72">
               <table className="min-w-[620px] w-full text-left">

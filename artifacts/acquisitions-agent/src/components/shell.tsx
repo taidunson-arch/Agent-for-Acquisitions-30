@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutGrid, ListFilter, Columns3, ShieldCheck, Menu, FolderInput } from "lucide-react";
+import { LayoutGrid, ListFilter, Columns3, ShieldCheck, Menu, FolderInput, Radar } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,7 @@ const NAV = [
   { href: "/compare", label: "Compare", icon: Columns3, code: "03" },
   { href: "/buy-boxes", label: "Buy Boxes", icon: ShieldCheck, code: "04" },
   { href: "/intake", label: "Broker package", icon: FolderInput, code: "05" },
+  {href:"/markets",label:"Markets",icon:Radar,code:"06"},
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -74,7 +75,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
           <div className="flex items-center gap-1.5 mt-2 font-mono text-[10px] uppercase tracking-wider text-gold">
             <span className="h-1.5 w-1.5 bg-gold animate-pulse" />
-            Agency Tape Synced
+            Market research
           </div>
         </div>
       </aside>

@@ -8,6 +8,47 @@
 import * as zod from 'zod';
 
 
+export const GetMarketIntelParams = zod.object({
+  "city": zod.coerce.string()
+})
+
+export const GetMarketIntelResponse = zod.object({
+  "city": zod.string(),
+  "market": zod.string(),
+  "fetchedAt": zod.string(),
+  "hudDate": zod.string(),
+  "indicators": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "date": zod.string(),
+  "source": zod.string(),
+  "url": zod.string(),
+  "scope": zod.string(),
+  "unit": zod.string(),
+  "value": zod.number(),
+  "prior": zod.number().nullable(),
+  "stale": zod.boolean()
+})),
+  "sales": zod.array(zod.object({
+  "property": zod.string(),
+  "date": zod.string(),
+  "source": zod.string(),
+  "url": zod.string(),
+  "recorded": zod.boolean(),
+  "price": zod.number(),
+  "units": zod.number()
+})),
+  "leads": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "address": zod.string(),
+  "program": zod.string(),
+  "url": zod.string()
+})),
+  "warnings": zod.array(zod.string())
+})
+
+
 export const extractBrokerFileBodyFileNameMin = 1;
 export const extractBrokerFileBodyFileNameMax = 255;
 

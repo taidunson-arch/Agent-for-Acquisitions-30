@@ -27,7 +27,7 @@ const modes = {
   market: [
     "Market research",
     "Do the comps support our rent assumptions?",
-    "Saved comparables only · no live market feed",
+    "Saved comps and dated public evidence where available",
   ],
   downside: [
     "Downside risk",
@@ -232,9 +232,26 @@ export function DealAnalyst({
                       {f.evidence.map((text, j) => (
                         <p
                           key={j}
-                          className="border-t border-border py-2 text-xs leading-relaxed"
+                          className="border-t border-border py-2 text-xs leading-relaxed [overflow-wrap:anywhere]"
                         >
-                          {text}
+                          {text.split(/(https:\/\/[^\s]+)/).map((part, n) =>
+                            part.startsWith("https://") &&
+                            /^https:\/\/(fred\.stlouisfed\.org|www\.zillow\.com|maps\.wakegov\.com|traded\.co|tbbwmag\.com|www\.realistcapital\.com)\//.test(
+                              part,
+                            ) ? (
+                              <a
+                                key={n}
+                                href={part}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="underline"
+                              >
+                                Open source
+                              </a>
+                            ) : (
+                              part
+                            ),
+                          )}
                         </p>
                       ))}
                     </details>

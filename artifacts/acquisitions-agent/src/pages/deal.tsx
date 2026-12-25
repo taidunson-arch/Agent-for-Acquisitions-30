@@ -1,3 +1,4 @@
+import {marketKey} from "@/lib/market";
 import {Partnership,partnershipIssue} from "@/components/partnership";
 import {MonthlyPlan,monthlyIssue} from "@/components/monthly-plan";
 import { BidCalculator } from "@/components/bid-calculator";
@@ -84,6 +85,7 @@ export default function DealPage() {
           <select data-testid="select-buybox" className="field !w-auto max-w-full font-mono text-xs" value={deal.buyBoxId ?? ""} disabled={busy || dirty} onChange={(e) => patch({ buyBoxId: e.target.value || null }, "Buy box applied · re-underwritten")}>
             <option value="">Default buy box</option>{boxes?.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.versionTag})</option>)}
           </select>
+          {marketKey(deal.market)&&<Btn variant="line" disabled={busy||dirty} onClick={()=>navigate(`/markets/${marketKey(deal.market)}?deal=${id}`)}>Market check</Btn>}
           <Btn variant="line" disabled={busy||dirty} onClick={()=>navigate(`/intake/${id}`)}>Broker package</Btn>
           <Btn variant="line" onClick={() => setExportOpen(true)} disabled={dirty || busy} data-testid="button-export-memo"><FileText className="h-3.5 w-3.5" />IC Memo / LOI</Btn>
           <Btn variant="ink" onClick={excel} disabled={dirty || busy} data-testid="button-export-excel"><FileSpreadsheet className="h-3.5 w-3.5" />Excel Model</Btn>

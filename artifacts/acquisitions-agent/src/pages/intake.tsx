@@ -1,3 +1,4 @@
+import {prospectFromUrl} from "@/lib/market";
 import { useRef, useState } from "react";
 import { Link, useParams } from "wouter";
 import {
@@ -35,6 +36,7 @@ export default function Intake() {
   return <Workspace key={id} existing={deal.data} />;
 }
 function Workspace({ existing }: { existing?: DealDetail }) {
+  const lead=!existing?prospectFromUrl():undefined;
   const input = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<Source[]>([]),
     [busy, status] = useState(""),
@@ -113,7 +115,7 @@ function Workspace({ existing }: { existing?: DealDetail }) {
         subtitle={
           existing
             ? `Update ${existing.dealName}`
-            : "Prepare a new deal from the broker’s documents."
+            : lead?`Prospect: ${lead.name} · ${lead.address} · HUD ${lead.id}`:"Prepare a new deal from the broker’s documents."
         }
       >
         <Link
