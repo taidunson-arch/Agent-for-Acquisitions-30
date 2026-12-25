@@ -5,6 +5,7 @@
  * Agent for Acquisitions 3.0 — Institutional Real Estate Acquisitions & Development Underwriting API
  * OpenAPI spec version: 0.3.0
  */
+import type { PartnerCashFlow } from './partnerCashFlow';
 import type { WaterfallTier } from './waterfallTier';
 
 export interface WaterfallResult {
@@ -20,4 +21,5 @@ export interface WaterfallResult {
   lpEquityMultiple: number;
   gpEquityMultiple: number;
   tiers: WaterfallTier[];
+  partnerCashFlows: PartnerCashFlow[];
 }

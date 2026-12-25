@@ -669,6 +669,7 @@ components:
         - lpEquityMultiple
         - gpEquityMultiple
         - tiers
+        - partnerCashFlows
       properties:
         totalEquity: { type: number }
         lpEquity: { type: number }
@@ -685,6 +686,18 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/WaterfallTier"
+        partnerCashFlows:
+          type: array
+          items:
+            $ref: "#/components/schemas/PartnerCashFlow"
+
+    PartnerCashFlow:
+      type: object
+      required: [year, lp, gp]
+      properties:
+        year: { type: integer }
+        lp: { type: number }
+        gp: { type: number }
 
     WaterfallTier:
       type: object

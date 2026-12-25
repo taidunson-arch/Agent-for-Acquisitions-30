@@ -44,6 +44,7 @@ export * from './icMemoExport';
 export * from './listDealsParams';
 export * from './marketBenchmark';
 export * from './marketExposure';
+export * from './partnerCashFlow';
 export * from './portfolioConcentrationCheck';
 export * from './portfolioSummary';
 export * from './reconciliationCheck';

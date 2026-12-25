@@ -323,6 +323,11 @@ export const CreateDealResponse = zod.object({
   "lpDollars": zod.number(),
   "gpDollars": zod.number(),
   "totalDollars": zod.number()
+})),
+  "partnerCashFlows": zod.array(zod.object({
+  "year": zod.int(),
+  "lp": zod.number(),
+  "gp": zod.number()
 }))
 }),
   "scenarios": zod.array(zod.object({
@@ -620,6 +625,11 @@ export const CompareDealsResponse = zod.object({
   "lpDollars": zod.number(),
   "gpDollars": zod.number(),
   "totalDollars": zod.number()
+})),
+  "partnerCashFlows": zod.array(zod.object({
+  "year": zod.int(),
+  "lp": zod.number(),
+  "gp": zod.number()
 }))
 }),
   "scenarios": zod.array(zod.object({
@@ -914,6 +924,11 @@ export const GetDealResponse = zod.object({
   "lpDollars": zod.number(),
   "gpDollars": zod.number(),
   "totalDollars": zod.number()
+})),
+  "partnerCashFlows": zod.array(zod.object({
+  "year": zod.int(),
+  "lp": zod.number(),
+  "gp": zod.number()
 }))
 }),
   "scenarios": zod.array(zod.object({
@@ -1254,6 +1269,11 @@ export const UpdateDealResponse = zod.object({
   "lpDollars": zod.number(),
   "gpDollars": zod.number(),
   "totalDollars": zod.number()
+})),
+  "partnerCashFlows": zod.array(zod.object({
+  "year": zod.int(),
+  "lp": zod.number(),
+  "gp": zod.number()
 }))
 }),
   "scenarios": zod.array(zod.object({
@@ -1549,6 +1569,11 @@ export const RunUnderwritingResponse = zod.object({
   "lpDollars": zod.number(),
   "gpDollars": zod.number(),
   "totalDollars": zod.number()
+})),
+  "partnerCashFlows": zod.array(zod.object({
+  "year": zod.int(),
+  "lp": zod.number(),
+  "gp": zod.number()
 }))
 }),
   "scenarios": zod.array(zod.object({
@@ -1810,6 +1835,11 @@ export const ParseDealDocumentResponse = zod.object({
   "lpDollars": zod.number(),
   "gpDollars": zod.number(),
   "totalDollars": zod.number()
+})),
+  "partnerCashFlows": zod.array(zod.object({
+  "year": zod.int(),
+  "lp": zod.number(),
+  "gp": zod.number()
 }))
 }),
   "scenarios": zod.array(zod.object({
@@ -2102,6 +2132,11 @@ export const DeleteDealDocumentResponse = zod.object({
   "lpDollars": zod.number(),
   "gpDollars": zod.number(),
   "totalDollars": zod.number()
+})),
+  "partnerCashFlows": zod.array(zod.object({
+  "year": zod.int(),
+  "lp": zod.number(),
+  "gp": zod.number()
 }))
 }),
   "scenarios": zod.array(zod.object({

@@ -188,6 +188,12 @@ export interface WaterfallTier {
   totalDollars: number;
 }
 
+export interface PartnerCashFlow {
+  year: number;
+  lp: number;
+  gp: number;
+}
+
 export interface WaterfallResult {
   totalEquity: number;
   lpEquity: number;
@@ -201,6 +207,7 @@ export interface WaterfallResult {
   lpEquityMultiple: number;
   gpEquityMultiple: number;
   tiers: WaterfallTier[];
+  partnerCashFlows: PartnerCashFlow[];
 }
 
 export interface ScenarioSummary {

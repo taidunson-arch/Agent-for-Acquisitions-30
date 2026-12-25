@@ -136,6 +136,7 @@ export function DcfPanel({ r }: { r: UnderwritingReport }) {
 /* ---------------- Waterfall ---------------- */
 export function WaterfallPanel({ r }: { r: UnderwritingReport }) {
   const w = r.waterfall;
+  const money = (v: number) => <span className={v < 0 ? "text-signal" : ""}>{v < 0 ? `(${usd(-v, false)})` : v === 0 ? "-" : usd(v, false)}</span>;
   return (
     <div className="grid xl:grid-cols-12 gap-5">
       <Section title="LP / GP outcomes" kicker="Promote waterfall" className="xl:col-span-5">
@@ -154,6 +155,13 @@ export function WaterfallPanel({ r }: { r: UnderwritingReport }) {
           <div key={t.name} className="flex h-3 overflow-hidden"><div className="bg-ink transition-all" style={{ width: `${t.lpSharePct}%` }} /><div className="bg-signal transition-all" style={{ width: `${t.gpSharePct}%` }} /></div>))}
           <div className="flex gap-4 text-[10px] font-mono uppercase text-muted-foreground pt-1"><span className="flex items-center gap-1"><span className="h-2 w-2 bg-ink" />LP</span><span className="flex items-center gap-1"><span className="h-2 w-2 bg-signal" />GP</span></div>
         </div>
+      </Section>
+      <Section title="Partner cash flows" kicker="By year · basis for partner IRRs" className="xl:col-span-12">
+        <div className="overflow-x-auto"><table className="dt w-full"><thead><tr><th className="!pl-4">Year</th><th>LP</th><th>GP</th><th>Total</th></tr></thead>
+          <tbody>
+            {w.partnerCashFlows.map((f) => <tr key={f.year}><td className="!pl-4">{f.year}</td><td>{money(f.lp)}</td><td>{money(f.gp)}</td><td className="font-semibold">{money(f.lp + f.gp)}</td></tr>)}
+            <tr className="[&>td]:font-semibold"><td className="!pl-4 font-sans text-[12px]">IRR</td><td>{pct(w.lpIrrPct, 2)}</td><td>{pct(w.gpIrrPct, 2)}</td><td /></tr>
+          </tbody></table></div>
       </Section>
     </div>
   );
