@@ -3,7 +3,7 @@ import {MonthlyPlan,monthlyIssue} from "@/components/monthly-plan";
 import { BidCalculator } from "@/components/bid-calculator";
 import { DealAnalyst } from "@/components/deal-analyst";
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "wouter";
+import { Link, useLocation, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGetDeal, getGetDealQueryKey, useUpdateDeal, useRunUnderwriting, useListBuyBoxes, getListDealsQueryKey, getGetPortfolioSummaryQueryKey } from "@workspace/api-client-react";
 import type { DealAssumptions, DealStage, UnderwritingReport } from "@workspace/api-client-react";
@@ -26,6 +26,7 @@ const GROUPS: [string, [Exclude<keyof DealAssumptions,"operatingPlan"|"partnersh
 const TABS = [["verdict", "Verdict"], ["dcf", "DCF & Debt"], ["waterfall", "Waterfall"], ["scenarios", "Scenarios"], ["docs", "Docs & Verification"], ["comps", "Comps"], ["checklist", "Diligence"]] as const;
 
 export default function DealPage() {
+  const [,navigate]=useLocation();
   const { id = "" } = useParams<{ id: string }>();
   const { data: deal, isLoading, isError, refetch } = useGetDeal(id, { query: { enabled: !!id, queryKey: getGetDealQueryKey(id) } });
   const { data: boxes } = useListBuyBoxes();
@@ -83,6 +84,7 @@ export default function DealPage() {
           <select data-testid="select-buybox" className="field !w-auto max-w-full font-mono text-xs" value={deal.buyBoxId ?? ""} disabled={busy || dirty} onChange={(e) => patch({ buyBoxId: e.target.value || null }, "Buy box applied · re-underwritten")}>
             <option value="">Default buy box</option>{boxes?.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.versionTag})</option>)}
           </select>
+          <Btn variant="line" disabled={busy||dirty} onClick={()=>navigate(`/intake/${id}`)}>Broker package</Btn>
           <Btn variant="line" onClick={() => setExportOpen(true)} disabled={dirty || busy} data-testid="button-export-memo"><FileText className="h-3.5 w-3.5" />IC Memo / LOI</Btn>
           <Btn variant="ink" onClick={excel} disabled={dirty || busy} data-testid="button-export-excel"><FileSpreadsheet className="h-3.5 w-3.5" />Excel Model</Btn>
         </div>

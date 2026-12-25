@@ -8,6 +8,865 @@
 import * as zod from 'zod';
 
 
+export const extractBrokerFileBodyFileNameMin = 1;
+export const extractBrokerFileBodyFileNameMax = 255;
+
+export const extractBrokerFileBodyTextMin = 5;
+export const extractBrokerFileBodyTextMax = 1500000;
+
+
+
+export const ExtractBrokerFileBody = zod.object({
+  "docType": zod.enum(['om', 'rent_roll', 't12']),
+  "fileName": zod.string().min(extractBrokerFileBodyFileNameMin).max(extractBrokerFileBodyFileNameMax),
+  "text": zod.string().min(extractBrokerFileBodyTextMin).max(extractBrokerFileBodyTextMax)
+})
+
+export const extractBrokerFileResponseFileNameMin = 1;
+export const extractBrokerFileResponseFileNameMax = 255;
+
+export const extractBrokerFileResponseSummaryMax = 2000;
+
+export const extractBrokerFileResponseRedFlagsItemMax = 400;
+
+export const extractBrokerFileResponseRedFlagsMax = 30;
+
+export const extractBrokerFileResponseTotalSqftMin = 1;
+
+export const extractBrokerFileResponseExtractedUnitsMin = 1;
+export const extractBrokerFileResponseExtractedUnitsMax = 100000;
+
+export const extractBrokerFileResponseExtractedAskingPriceMin = 1;
+
+export const extractBrokerFileResponseExtractedInPlaceRentMin = 0;
+
+export const extractBrokerFileResponseExtractedMarketRentMin = 1;
+
+export const extractBrokerFileResponseExtractedOpexRatioPctMin = 0;
+export const extractBrokerFileResponseExtractedOpexRatioPctMax = 100;
+
+export const extractBrokerFileResponseExtractedVacancyPctMin = 0;
+export const extractBrokerFileResponseExtractedVacancyPctMax = 100;
+
+export const extractBrokerFileResponseLeasesItemLabelMin = 1;
+export const extractBrokerFileResponseLeasesItemLabelMax = 80;
+
+export const extractBrokerFileResponseLeasesItemCountMin = 1;
+export const extractBrokerFileResponseLeasesItemCountMax = 100000;
+
+export const extractBrokerFileResponseLeasesItemRentMin = 0;
+export const extractBrokerFileResponseLeasesItemRentMax = 10000000;
+
+export const extractBrokerFileResponseLeasesItemMarketMin = 1;
+export const extractBrokerFileResponseLeasesItemMarketMax = 10000000;
+
+export const extractBrokerFileResponseLeasesItemStartMin = 1;
+export const extractBrokerFileResponseLeasesItemStartMax = 120;
+
+export const extractBrokerFileResponseLeasesMax = 2000;
+
+export const extractBrokerFileResponseCostsItemLabelMin = 1;
+export const extractBrokerFileResponseCostsItemLabelMax = 80;
+
+export const extractBrokerFileResponseCostsItemAnnualCostMin = 0;
+export const extractBrokerFileResponseCostsItemAnnualCostMax = 10000000000;
+
+export const extractBrokerFileResponseCostsMax = 100;
+
+
+
+export const ExtractBrokerFileResponse = zod.object({
+  "docType": zod.enum(['om', 'rent_roll', 't12']),
+  "fileName": zod.string().min(extractBrokerFileResponseFileNameMin).max(extractBrokerFileResponseFileNameMax),
+  "summary": zod.string().max(extractBrokerFileResponseSummaryMax),
+  "parsedByAi": zod.boolean(),
+  "redFlags": zod.array(zod.string().max(extractBrokerFileResponseRedFlagsItemMax)).max(extractBrokerFileResponseRedFlagsMax),
+  "dealName": zod.string().optional(),
+  "address": zod.string().optional(),
+  "market": zod.string().optional(),
+  "totalSqft": zod.number().min(extractBrokerFileResponseTotalSqftMin).optional(),
+  "extractedUnits": zod.int().min(extractBrokerFileResponseExtractedUnitsMin).max(extractBrokerFileResponseExtractedUnitsMax).optional(),
+  "extractedAskingPrice": zod.number().min(extractBrokerFileResponseExtractedAskingPriceMin).optional(),
+  "extractedInPlaceRent": zod.number().min(extractBrokerFileResponseExtractedInPlaceRentMin).optional(),
+  "extractedMarketRent": zod.number().min(extractBrokerFileResponseExtractedMarketRentMin).optional(),
+  "extractedTrailingNoi": zod.number().optional(),
+  "extractedOpexRatioPct": zod.number().min(extractBrokerFileResponseExtractedOpexRatioPctMin).max(extractBrokerFileResponseExtractedOpexRatioPctMax).optional(),
+  "extractedVacancyPct": zod.number().min(extractBrokerFileResponseExtractedVacancyPctMin).max(extractBrokerFileResponseExtractedVacancyPctMax).optional(),
+  "leases": zod.array(zod.object({
+  "label": zod.string().min(extractBrokerFileResponseLeasesItemLabelMin).max(extractBrokerFileResponseLeasesItemLabelMax),
+  "count": zod.int().min(extractBrokerFileResponseLeasesItemCountMin).max(extractBrokerFileResponseLeasesItemCountMax),
+  "rent": zod.number().min(extractBrokerFileResponseLeasesItemRentMin).max(extractBrokerFileResponseLeasesItemRentMax),
+  "market": zod.number().min(extractBrokerFileResponseLeasesItemMarketMin).max(extractBrokerFileResponseLeasesItemMarketMax).optional(),
+  "start": zod.int().min(extractBrokerFileResponseLeasesItemStartMin).max(extractBrokerFileResponseLeasesItemStartMax).optional()
+})).max(extractBrokerFileResponseLeasesMax),
+  "costs": zod.array(zod.object({
+  "label": zod.string().min(extractBrokerFileResponseCostsItemLabelMin).max(extractBrokerFileResponseCostsItemLabelMax),
+  "annualCost": zod.number().min(extractBrokerFileResponseCostsItemAnnualCostMin).max(extractBrokerFileResponseCostsItemAnnualCostMax)
+})).max(extractBrokerFileResponseCostsMax)
+})
+
+
+export const commitBrokerPackageBodyExistingIdMin = 1;
+
+export const commitBrokerPackageBodyDealDealNameMin = 1;
+
+export const commitBrokerPackageBodyDealAddressMin = 1;
+
+export const commitBrokerPackageBodyDealMarketMin = 1;
+
+export const commitBrokerPackageBodyDealAssumptionsPartnershipPreferredPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsPartnershipPreferredPctMax = 90;
+
+export const commitBrokerPackageBodyDealAssumptionsPartnershipCouponPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsPartnershipCouponPctMax = 50;
+
+export const commitBrokerPackageBodyDealAssumptionsPartnershipCatchupPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsPartnershipCatchupPctMax = 90;
+
+export const commitBrokerPackageBodyDealAssumptionsPartnershipResidualLpPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsPartnershipResidualLpPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsPartnershipManagementPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsPartnershipManagementPctMax = 10;
+
+export const commitBrokerPackageBodyDealAssumptionsPartnershipRefiYearMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsPartnershipRefiYearMax = 9;
+
+export const commitBrokerPackageBodyDealAssumptionsPartnershipRefiLtvPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsPartnershipRefiLtvPctMax = 90;
+
+export const commitBrokerPackageBodyDealAssumptionsPartnershipRefiRatePctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsPartnershipRefiRatePctMax = 40;
+
+export const commitBrokerPackageBodyDealAssumptionsPartnershipRefiCapPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsPartnershipRefiCapPctMax = 30;
+
+export const commitBrokerPackageBodyDealAssumptionsPartnershipRefiFeePctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsPartnershipRefiFeePctMax = 10;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemLabelMin = 1;
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemLabelMax = 80;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemCountMin = 1;
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemCountMax = 100000;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemRentMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemRentMax = 10000000;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemMarketExclusiveMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemMarketMax = 10000000;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemStartMin = 1;
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemStartMax = 120;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemPaceMin = 1;
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemPaceMax = 100000;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemDowntimeMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemDowntimeMax = 120;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemBudgetMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemBudgetMax = 100000000;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollMin = 1;
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollMax = 2000;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemLabelMin = 1;
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemLabelMax = 80;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemTrailingMin = 0;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemBrokerMin = 0;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemResetMin = 0;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemAnnualCostMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemAnnualCostMax = 10000000000;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemGrowthPctMin = -100;
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemGrowthPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesMin = 1;
+export const commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsBidIrrPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsBidIrrPctMax = 200;
+
+export const commitBrokerPackageBodyDealAssumptionsBidMultipleMin = 1;
+export const commitBrokerPackageBodyDealAssumptionsBidMultipleMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsBidDscrMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsBidDscrMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsBidDebtYieldPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsBidDebtYieldPctMax = 100;
+
+export const commitBrokerPackageBodyDocumentsItemFileNameMin = 1;
+export const commitBrokerPackageBodyDocumentsItemFileNameMax = 255;
+
+export const commitBrokerPackageBodyDocumentsItemSummaryMax = 2000;
+
+export const commitBrokerPackageBodyDocumentsItemRedFlagsItemMax = 400;
+
+export const commitBrokerPackageBodyDocumentsItemRedFlagsMax = 30;
+
+export const commitBrokerPackageBodyDocumentsItemTotalSqftMin = 1;
+
+export const commitBrokerPackageBodyDocumentsItemExtractedUnitsMin = 1;
+export const commitBrokerPackageBodyDocumentsItemExtractedUnitsMax = 100000;
+
+export const commitBrokerPackageBodyDocumentsItemExtractedAskingPriceMin = 1;
+
+export const commitBrokerPackageBodyDocumentsItemExtractedInPlaceRentMin = 0;
+
+export const commitBrokerPackageBodyDocumentsItemExtractedMarketRentMin = 1;
+
+export const commitBrokerPackageBodyDocumentsItemExtractedOpexRatioPctMin = 0;
+export const commitBrokerPackageBodyDocumentsItemExtractedOpexRatioPctMax = 100;
+
+export const commitBrokerPackageBodyDocumentsItemExtractedVacancyPctMin = 0;
+export const commitBrokerPackageBodyDocumentsItemExtractedVacancyPctMax = 100;
+
+export const commitBrokerPackageBodyDocumentsItemLeasesItemLabelMin = 1;
+export const commitBrokerPackageBodyDocumentsItemLeasesItemLabelMax = 80;
+
+export const commitBrokerPackageBodyDocumentsItemLeasesItemCountMin = 1;
+export const commitBrokerPackageBodyDocumentsItemLeasesItemCountMax = 100000;
+
+export const commitBrokerPackageBodyDocumentsItemLeasesItemRentMin = 0;
+export const commitBrokerPackageBodyDocumentsItemLeasesItemRentMax = 10000000;
+
+export const commitBrokerPackageBodyDocumentsItemLeasesItemMarketMin = 1;
+export const commitBrokerPackageBodyDocumentsItemLeasesItemMarketMax = 10000000;
+
+export const commitBrokerPackageBodyDocumentsItemLeasesItemStartMin = 1;
+export const commitBrokerPackageBodyDocumentsItemLeasesItemStartMax = 120;
+
+export const commitBrokerPackageBodyDocumentsItemLeasesMax = 2000;
+
+export const commitBrokerPackageBodyDocumentsItemCostsItemLabelMin = 1;
+export const commitBrokerPackageBodyDocumentsItemCostsItemLabelMax = 80;
+
+export const commitBrokerPackageBodyDocumentsItemCostsItemAnnualCostMin = 0;
+export const commitBrokerPackageBodyDocumentsItemCostsItemAnnualCostMax = 10000000000;
+
+export const commitBrokerPackageBodyDocumentsItemCostsMax = 100;
+
+export const commitBrokerPackageBodyDocumentsMin = 1;
+export const commitBrokerPackageBodyDocumentsMax = 3;
+
+export const commitBrokerPackageBodyRequestsItemMin = 1;
+export const commitBrokerPackageBodyRequestsItemMax = 600;
+
+export const commitBrokerPackageBodyRequestsMax = 60;
+
+
+
+export const CommitBrokerPackageBody = zod.object({
+  "existingId": zod.string().min(commitBrokerPackageBodyExistingIdMin).optional(),
+  "expectedUpdate": zod.string().optional(),
+  "deal": zod.object({
+  "dealName": zod.string().min(commitBrokerPackageBodyDealDealNameMin),
+  "address": zod.string().min(commitBrokerPackageBodyDealAddressMin),
+  "market": zod.string().min(commitBrokerPackageBodyDealMarketMin),
+  "submarket": zod.string().optional(),
+  "assetType": zod.enum(['multifamily', 'mixeduse', 'industrial', 'retail', 'btr_sfr', 'land_dev']),
+  "strategy": zod.enum(['value_add', 'ground_up_dev', 'core_plus', 'opportunistic']),
+  "stage": zod.enum(['intake', 'screening', 'underwriting', 'loi', 'due_diligence', 'ic_approved', 'closed', 'passed']).optional(),
+  "sponsorName": zod.string().optional(),
+  "brokerName": zod.string().optional(),
+  "buyBoxId": zod.string().optional(),
+  "notes": zod.string().optional(),
+  "assumptions": zod.object({
+  "askingPrice": zod.number(),
+  "landOrArvValue": zod.number(),
+  "hardCosts": zod.number(),
+  "softCostsPct": zod.number(),
+  "contingencyPct": zod.number(),
+  "closingCostPct": zod.number(),
+  "units": zod.int(),
+  "totalSqft": zod.number(),
+  "currentRent": zod.number(),
+  "marketRent": zod.number(),
+  "vacancyPct": zod.number(),
+  "concessionsPct": zod.number(),
+  "opexRatioPct": zod.number(),
+  "ancillaryPct": zod.number(),
+  "capexReservePerUnit": zod.number(),
+  "rentGrowthPct": zod.number(),
+  "opexGrowthPct": zod.number(),
+  "holdYears": zod.int(),
+  "exitCapPct": zod.number(),
+  "dispositionCostPct": zod.number(),
+  "ltcPct": zod.number(),
+  "maxLtvPct": zod.number(),
+  "ratePct": zod.number(),
+  "amortYears": zod.int(),
+  "ioMonths": zod.int(),
+  "minDscr": zod.number(),
+  "minDebtYieldPct": zod.number(),
+  "partnership": zod.object({
+  "preferredPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsPartnershipPreferredPctMin).max(commitBrokerPackageBodyDealAssumptionsPartnershipPreferredPctMax),
+  "couponPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsPartnershipCouponPctMin).max(commitBrokerPackageBodyDealAssumptionsPartnershipCouponPctMax),
+  "catchupPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsPartnershipCatchupPctMin).max(commitBrokerPackageBodyDealAssumptionsPartnershipCatchupPctMax),
+  "residualLpPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsPartnershipResidualLpPctMin).max(commitBrokerPackageBodyDealAssumptionsPartnershipResidualLpPctMax),
+  "managementPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsPartnershipManagementPctMin).max(commitBrokerPackageBodyDealAssumptionsPartnershipManagementPctMax),
+  "refiYear": zod.int().min(commitBrokerPackageBodyDealAssumptionsPartnershipRefiYearMin).max(commitBrokerPackageBodyDealAssumptionsPartnershipRefiYearMax),
+  "refiLtvPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsPartnershipRefiLtvPctMin).max(commitBrokerPackageBodyDealAssumptionsPartnershipRefiLtvPctMax),
+  "refiRatePct": zod.number().min(commitBrokerPackageBodyDealAssumptionsPartnershipRefiRatePctMin).max(commitBrokerPackageBodyDealAssumptionsPartnershipRefiRatePctMax),
+  "refiCapPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsPartnershipRefiCapPctMin).max(commitBrokerPackageBodyDealAssumptionsPartnershipRefiCapPctMax),
+  "refiFeePct": zod.number().min(commitBrokerPackageBodyDealAssumptionsPartnershipRefiFeePctMin).max(commitBrokerPackageBodyDealAssumptionsPartnershipRefiFeePctMax)
+}).optional(),
+  "operatingPlan": zod.object({
+  "enabled": zod.boolean(),
+  "rentRoll": zod.array(zod.object({
+  "label": zod.string().min(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemLabelMin).max(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemLabelMax),
+  "count": zod.int().min(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemCountMin).max(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemCountMax),
+  "rent": zod.number().min(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemRentMin).max(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemRentMax),
+  "market": zod.number().gt(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemMarketExclusiveMin).max(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemMarketMax),
+  "start": zod.int().min(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemStartMin).max(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemStartMax),
+  "pace": zod.int().min(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemPaceMin).max(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemPaceMax),
+  "downtime": zod.int().min(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemDowntimeMin).max(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemDowntimeMax),
+  "budget": zod.number().min(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemBudgetMin).max(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollItemBudgetMax)
+})).min(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollMin).max(commitBrokerPackageBodyDealAssumptionsOperatingPlanRentRollMax),
+  "expenses": zod.array(zod.object({
+  "label": zod.string().min(commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemLabelMin).max(commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemLabelMax),
+  "trailing": zod.number().min(commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemTrailingMin).optional(),
+  "broker": zod.number().min(commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemBrokerMin).optional(),
+  "reset": zod.number().min(commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemResetMin).optional(),
+  "annualCost": zod.number().min(commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemAnnualCostMin).max(commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemAnnualCostMax),
+  "growthPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemGrowthPctMin).max(commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesItemGrowthPctMax)
+})).min(commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesMin).max(commitBrokerPackageBodyDealAssumptionsOperatingPlanExpensesMax)
+}).optional(),
+  "bidIrrPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsBidIrrPctMin).max(commitBrokerPackageBodyDealAssumptionsBidIrrPctMax).optional(),
+  "bidMultiple": zod.number().min(commitBrokerPackageBodyDealAssumptionsBidMultipleMin).max(commitBrokerPackageBodyDealAssumptionsBidMultipleMax).optional(),
+  "bidDscr": zod.number().min(commitBrokerPackageBodyDealAssumptionsBidDscrMin).max(commitBrokerPackageBodyDealAssumptionsBidDscrMax).optional(),
+  "bidDebtYieldPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsBidDebtYieldPctMin).max(commitBrokerPackageBodyDealAssumptionsBidDebtYieldPctMax).optional(),
+  "lpEquitySplitPct": zod.number(),
+  "prefReturnPct": zod.number(),
+  "hurdle1IrrPct": zod.number(),
+  "hurdle1LpSplitPct": zod.number(),
+  "hurdle2IrrPct": zod.number(),
+  "hurdle2LpSplitPct": zod.number()
+})
+}),
+  "documents": zod.array(zod.object({
+  "docType": zod.enum(['om', 'rent_roll', 't12']),
+  "fileName": zod.string().min(commitBrokerPackageBodyDocumentsItemFileNameMin).max(commitBrokerPackageBodyDocumentsItemFileNameMax),
+  "summary": zod.string().max(commitBrokerPackageBodyDocumentsItemSummaryMax),
+  "parsedByAi": zod.boolean(),
+  "redFlags": zod.array(zod.string().max(commitBrokerPackageBodyDocumentsItemRedFlagsItemMax)).max(commitBrokerPackageBodyDocumentsItemRedFlagsMax),
+  "dealName": zod.string().optional(),
+  "address": zod.string().optional(),
+  "market": zod.string().optional(),
+  "totalSqft": zod.number().min(commitBrokerPackageBodyDocumentsItemTotalSqftMin).optional(),
+  "extractedUnits": zod.int().min(commitBrokerPackageBodyDocumentsItemExtractedUnitsMin).max(commitBrokerPackageBodyDocumentsItemExtractedUnitsMax).optional(),
+  "extractedAskingPrice": zod.number().min(commitBrokerPackageBodyDocumentsItemExtractedAskingPriceMin).optional(),
+  "extractedInPlaceRent": zod.number().min(commitBrokerPackageBodyDocumentsItemExtractedInPlaceRentMin).optional(),
+  "extractedMarketRent": zod.number().min(commitBrokerPackageBodyDocumentsItemExtractedMarketRentMin).optional(),
+  "extractedTrailingNoi": zod.number().optional(),
+  "extractedOpexRatioPct": zod.number().min(commitBrokerPackageBodyDocumentsItemExtractedOpexRatioPctMin).max(commitBrokerPackageBodyDocumentsItemExtractedOpexRatioPctMax).optional(),
+  "extractedVacancyPct": zod.number().min(commitBrokerPackageBodyDocumentsItemExtractedVacancyPctMin).max(commitBrokerPackageBodyDocumentsItemExtractedVacancyPctMax).optional(),
+  "leases": zod.array(zod.object({
+  "label": zod.string().min(commitBrokerPackageBodyDocumentsItemLeasesItemLabelMin).max(commitBrokerPackageBodyDocumentsItemLeasesItemLabelMax),
+  "count": zod.int().min(commitBrokerPackageBodyDocumentsItemLeasesItemCountMin).max(commitBrokerPackageBodyDocumentsItemLeasesItemCountMax),
+  "rent": zod.number().min(commitBrokerPackageBodyDocumentsItemLeasesItemRentMin).max(commitBrokerPackageBodyDocumentsItemLeasesItemRentMax),
+  "market": zod.number().min(commitBrokerPackageBodyDocumentsItemLeasesItemMarketMin).max(commitBrokerPackageBodyDocumentsItemLeasesItemMarketMax).optional(),
+  "start": zod.int().min(commitBrokerPackageBodyDocumentsItemLeasesItemStartMin).max(commitBrokerPackageBodyDocumentsItemLeasesItemStartMax).optional()
+})).max(commitBrokerPackageBodyDocumentsItemLeasesMax),
+  "costs": zod.array(zod.object({
+  "label": zod.string().min(commitBrokerPackageBodyDocumentsItemCostsItemLabelMin).max(commitBrokerPackageBodyDocumentsItemCostsItemLabelMax),
+  "annualCost": zod.number().min(commitBrokerPackageBodyDocumentsItemCostsItemAnnualCostMin).max(commitBrokerPackageBodyDocumentsItemCostsItemAnnualCostMax)
+})).max(commitBrokerPackageBodyDocumentsItemCostsMax)
+})).min(commitBrokerPackageBodyDocumentsMin).max(commitBrokerPackageBodyDocumentsMax),
+  "requests": zod.array(zod.string().min(commitBrokerPackageBodyRequestsItemMin).max(commitBrokerPackageBodyRequestsItemMax)).max(commitBrokerPackageBodyRequestsMax)
+})
+
+export const commitBrokerPackageResponseAssumptionsPartnershipPreferredPctMin = 0;
+export const commitBrokerPackageResponseAssumptionsPartnershipPreferredPctMax = 90;
+
+export const commitBrokerPackageResponseAssumptionsPartnershipCouponPctMin = 0;
+export const commitBrokerPackageResponseAssumptionsPartnershipCouponPctMax = 50;
+
+export const commitBrokerPackageResponseAssumptionsPartnershipCatchupPctMin = 0;
+export const commitBrokerPackageResponseAssumptionsPartnershipCatchupPctMax = 90;
+
+export const commitBrokerPackageResponseAssumptionsPartnershipResidualLpPctMin = 0;
+export const commitBrokerPackageResponseAssumptionsPartnershipResidualLpPctMax = 100;
+
+export const commitBrokerPackageResponseAssumptionsPartnershipManagementPctMin = 0;
+export const commitBrokerPackageResponseAssumptionsPartnershipManagementPctMax = 10;
+
+export const commitBrokerPackageResponseAssumptionsPartnershipRefiYearMin = 0;
+export const commitBrokerPackageResponseAssumptionsPartnershipRefiYearMax = 9;
+
+export const commitBrokerPackageResponseAssumptionsPartnershipRefiLtvPctMin = 0;
+export const commitBrokerPackageResponseAssumptionsPartnershipRefiLtvPctMax = 90;
+
+export const commitBrokerPackageResponseAssumptionsPartnershipRefiRatePctMin = 0;
+export const commitBrokerPackageResponseAssumptionsPartnershipRefiRatePctMax = 40;
+
+export const commitBrokerPackageResponseAssumptionsPartnershipRefiCapPctMin = 0;
+export const commitBrokerPackageResponseAssumptionsPartnershipRefiCapPctMax = 30;
+
+export const commitBrokerPackageResponseAssumptionsPartnershipRefiFeePctMin = 0;
+export const commitBrokerPackageResponseAssumptionsPartnershipRefiFeePctMax = 10;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemLabelMin = 1;
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemLabelMax = 80;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemCountMin = 1;
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemCountMax = 100000;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemRentMin = 0;
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemRentMax = 10000000;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemMarketExclusiveMin = 0;
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemMarketMax = 10000000;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemStartMin = 1;
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemStartMax = 120;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemPaceMin = 1;
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemPaceMax = 100000;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemDowntimeMin = 0;
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemDowntimeMax = 120;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemBudgetMin = 0;
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemBudgetMax = 100000000;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollMin = 1;
+export const commitBrokerPackageResponseAssumptionsOperatingPlanRentRollMax = 2000;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemLabelMin = 1;
+export const commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemLabelMax = 80;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemTrailingMin = 0;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemBrokerMin = 0;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemResetMin = 0;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemAnnualCostMin = 0;
+export const commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemAnnualCostMax = 10000000000;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemGrowthPctMin = -100;
+export const commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemGrowthPctMax = 100;
+
+export const commitBrokerPackageResponseAssumptionsOperatingPlanExpensesMin = 1;
+export const commitBrokerPackageResponseAssumptionsOperatingPlanExpensesMax = 100;
+
+export const commitBrokerPackageResponseAssumptionsBidIrrPctMin = 0;
+export const commitBrokerPackageResponseAssumptionsBidIrrPctMax = 200;
+
+export const commitBrokerPackageResponseAssumptionsBidMultipleMin = 1;
+export const commitBrokerPackageResponseAssumptionsBidMultipleMax = 100;
+
+export const commitBrokerPackageResponseAssumptionsBidDscrMin = 0;
+export const commitBrokerPackageResponseAssumptionsBidDscrMax = 100;
+
+export const commitBrokerPackageResponseAssumptionsBidDebtYieldPctMin = 0;
+export const commitBrokerPackageResponseAssumptionsBidDebtYieldPctMax = 100;
+
+
+
+export const CommitBrokerPackageResponse = zod.object({
+  "id": zod.string(),
+  "dealName": zod.string(),
+  "address": zod.string(),
+  "market": zod.string(),
+  "submarket": zod.string().nullish(),
+  "assetType": zod.enum(['multifamily', 'mixeduse', 'industrial', 'retail', 'btr_sfr', 'land_dev']),
+  "strategy": zod.enum(['value_add', 'ground_up_dev', 'core_plus', 'opportunistic']),
+  "stage": zod.enum(['intake', 'screening', 'underwriting', 'loi', 'due_diligence', 'ic_approved', 'closed', 'passed']),
+  "sponsorName": zod.string().nullish(),
+  "brokerName": zod.string().nullish(),
+  "buyBoxId": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "assumptions": zod.object({
+  "askingPrice": zod.number(),
+  "landOrArvValue": zod.number(),
+  "hardCosts": zod.number(),
+  "softCostsPct": zod.number(),
+  "contingencyPct": zod.number(),
+  "closingCostPct": zod.number(),
+  "units": zod.int(),
+  "totalSqft": zod.number(),
+  "currentRent": zod.number(),
+  "marketRent": zod.number(),
+  "vacancyPct": zod.number(),
+  "concessionsPct": zod.number(),
+  "opexRatioPct": zod.number(),
+  "ancillaryPct": zod.number(),
+  "capexReservePerUnit": zod.number(),
+  "rentGrowthPct": zod.number(),
+  "opexGrowthPct": zod.number(),
+  "holdYears": zod.int(),
+  "exitCapPct": zod.number(),
+  "dispositionCostPct": zod.number(),
+  "ltcPct": zod.number(),
+  "maxLtvPct": zod.number(),
+  "ratePct": zod.number(),
+  "amortYears": zod.int(),
+  "ioMonths": zod.int(),
+  "minDscr": zod.number(),
+  "minDebtYieldPct": zod.number(),
+  "partnership": zod.object({
+  "preferredPct": zod.number().min(commitBrokerPackageResponseAssumptionsPartnershipPreferredPctMin).max(commitBrokerPackageResponseAssumptionsPartnershipPreferredPctMax),
+  "couponPct": zod.number().min(commitBrokerPackageResponseAssumptionsPartnershipCouponPctMin).max(commitBrokerPackageResponseAssumptionsPartnershipCouponPctMax),
+  "catchupPct": zod.number().min(commitBrokerPackageResponseAssumptionsPartnershipCatchupPctMin).max(commitBrokerPackageResponseAssumptionsPartnershipCatchupPctMax),
+  "residualLpPct": zod.number().min(commitBrokerPackageResponseAssumptionsPartnershipResidualLpPctMin).max(commitBrokerPackageResponseAssumptionsPartnershipResidualLpPctMax),
+  "managementPct": zod.number().min(commitBrokerPackageResponseAssumptionsPartnershipManagementPctMin).max(commitBrokerPackageResponseAssumptionsPartnershipManagementPctMax),
+  "refiYear": zod.int().min(commitBrokerPackageResponseAssumptionsPartnershipRefiYearMin).max(commitBrokerPackageResponseAssumptionsPartnershipRefiYearMax),
+  "refiLtvPct": zod.number().min(commitBrokerPackageResponseAssumptionsPartnershipRefiLtvPctMin).max(commitBrokerPackageResponseAssumptionsPartnershipRefiLtvPctMax),
+  "refiRatePct": zod.number().min(commitBrokerPackageResponseAssumptionsPartnershipRefiRatePctMin).max(commitBrokerPackageResponseAssumptionsPartnershipRefiRatePctMax),
+  "refiCapPct": zod.number().min(commitBrokerPackageResponseAssumptionsPartnershipRefiCapPctMin).max(commitBrokerPackageResponseAssumptionsPartnershipRefiCapPctMax),
+  "refiFeePct": zod.number().min(commitBrokerPackageResponseAssumptionsPartnershipRefiFeePctMin).max(commitBrokerPackageResponseAssumptionsPartnershipRefiFeePctMax)
+}).optional(),
+  "operatingPlan": zod.object({
+  "enabled": zod.boolean(),
+  "rentRoll": zod.array(zod.object({
+  "label": zod.string().min(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemLabelMin).max(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemLabelMax),
+  "count": zod.int().min(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemCountMin).max(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemCountMax),
+  "rent": zod.number().min(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemRentMin).max(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemRentMax),
+  "market": zod.number().gt(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemMarketExclusiveMin).max(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemMarketMax),
+  "start": zod.int().min(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemStartMin).max(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemStartMax),
+  "pace": zod.int().min(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemPaceMin).max(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemPaceMax),
+  "downtime": zod.int().min(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemDowntimeMin).max(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemDowntimeMax),
+  "budget": zod.number().min(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemBudgetMin).max(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollItemBudgetMax)
+})).min(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollMin).max(commitBrokerPackageResponseAssumptionsOperatingPlanRentRollMax),
+  "expenses": zod.array(zod.object({
+  "label": zod.string().min(commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemLabelMin).max(commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemLabelMax),
+  "trailing": zod.number().min(commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemTrailingMin).optional(),
+  "broker": zod.number().min(commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemBrokerMin).optional(),
+  "reset": zod.number().min(commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemResetMin).optional(),
+  "annualCost": zod.number().min(commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemAnnualCostMin).max(commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemAnnualCostMax),
+  "growthPct": zod.number().min(commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemGrowthPctMin).max(commitBrokerPackageResponseAssumptionsOperatingPlanExpensesItemGrowthPctMax)
+})).min(commitBrokerPackageResponseAssumptionsOperatingPlanExpensesMin).max(commitBrokerPackageResponseAssumptionsOperatingPlanExpensesMax)
+}).optional(),
+  "bidIrrPct": zod.number().min(commitBrokerPackageResponseAssumptionsBidIrrPctMin).max(commitBrokerPackageResponseAssumptionsBidIrrPctMax).optional(),
+  "bidMultiple": zod.number().min(commitBrokerPackageResponseAssumptionsBidMultipleMin).max(commitBrokerPackageResponseAssumptionsBidMultipleMax).optional(),
+  "bidDscr": zod.number().min(commitBrokerPackageResponseAssumptionsBidDscrMin).max(commitBrokerPackageResponseAssumptionsBidDscrMax).optional(),
+  "bidDebtYieldPct": zod.number().min(commitBrokerPackageResponseAssumptionsBidDebtYieldPctMin).max(commitBrokerPackageResponseAssumptionsBidDebtYieldPctMax).optional(),
+  "lpEquitySplitPct": zod.number(),
+  "prefReturnPct": zod.number(),
+  "hurdle1IrrPct": zod.number(),
+  "hurdle1LpSplitPct": zod.number(),
+  "hurdle2IrrPct": zod.number(),
+  "hurdle2LpSplitPct": zod.number()
+}),
+  "report": zod.object({
+  "refNo": zod.string(),
+  "generatedAt": zod.string(),
+  "buyBoxVersion": zod.string(),
+  "buyBoxName": zod.string(),
+  "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
+  "verdictLine": zod.string(),
+  "monthlyFlows": zod.array(zod.object({
+  "month": zod.number(),
+  "vacant": zod.number(),
+  "concessions": zod.number(),
+  "vacancy": zod.number(),
+  "offline": zod.number(),
+  "completed": zod.number(),
+  "renovation": zod.number(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "interest": zod.number(),
+  "principal": zod.number(),
+  "balance": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number()
+})).optional(),
+  "bidAnalysis": zod.object({
+  "binding": zod.string(),
+  "reason": zod.string(),
+  "maxLtcPct": zod.number(),
+  "loan": zod.number(),
+  "equity": zod.number(),
+  "gates": zod.array(zod.object({
+  "name": zod.string(),
+  "unit": zod.string(),
+  "threshold": zod.number(),
+  "limit": zod.number().nullable(),
+  "atBid": zod.number().nullable(),
+  "year": zod.int()
+}))
+}),
+  "scores": zod.object({
+  "irrScore": zod.int(),
+  "devSpreadScore": zod.int(),
+  "dscrScore": zod.int(),
+  "basisSpreadScore": zod.int(),
+  "total": zod.int()
+}),
+  "modelConfidencePct": zod.int(),
+  "metrics": zod.object({
+  "totalDevelopmentCost": zod.number(),
+  "closingCosts": zod.number(),
+  "hardCosts": zod.number(),
+  "softCosts": zod.number(),
+  "contingency": zod.number(),
+  "totalEquity": zod.number(),
+  "seniorLoan": zod.number(),
+  "pricePerUnit": zod.number(),
+  "costPerUnit": zod.number(),
+  "costPerSqft": zod.number(),
+  "goingInCapPct": zod.number(),
+  "stabilizedYocPct": zod.number(),
+  "exitCapPct": zod.number(),
+  "devSpreadBps": zod.number(),
+  "residualLandValue": zod.number(),
+  "unleveredIrrPct": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "equityMultiple": zod.number(),
+  "avgCocPct": zod.number(),
+  "year1CocPct": zod.number(),
+  "year1Dscr": zod.number(),
+  "stabilizedDscr": zod.number(),
+  "year1DebtYieldPct": zod.number(),
+  "breakEvenOccPct": zod.number(),
+  "rentGapPct": zod.number(),
+  "year1Noi": zod.number(),
+  "stabilizedNoi": zod.number(),
+  "exitValuation": zod.number(),
+  "supportedOffer": zod.number(),
+  "ceilingOffer": zod.number(),
+  "openingOffer": zod.number(),
+  "targetOffer": zod.number(),
+  "spreadDollars": zod.number(),
+  "spreadPct": zod.number()
+}),
+  "debtSizing": zod.object({
+  "requestedLoan": zod.number(),
+  "ltcConstrainedLoan": zod.number(),
+  "ltvConstrainedLoan": zod.number(),
+  "dscrConstrainedLoan": zod.number(),
+  "debtYieldConstrainedLoan": zod.number(),
+  "bindingLoanAmount": zod.number(),
+  "bindingConstraint": zod.string(),
+  "actualLtcPct": zod.number(),
+  "actualLtvPct": zod.number(),
+  "year1Dscr": zod.number(),
+  "stabilizedDscr": zod.number(),
+  "year1DebtYieldPct": zod.number(),
+  "stabilizedDebtYieldPct": zod.number(),
+  "ioAnnualDebtService": zod.number(),
+  "amortAnnualDebtService": zod.number()
+}),
+  "cashFlows": zod.array(zod.object({
+  "year": zod.int(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "cashFlowBeforeTax": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "dscr": zod.number(),
+  "debtYieldPct": zod.number()
+})),
+  "waterfall": zod.object({
+  "totalEquity": zod.number(),
+  "lpEquity": zod.number(),
+  "gpEquity": zod.number(),
+  "totalDistributions": zod.number(),
+  "lpDistributions": zod.number(),
+  "gpDistributions": zod.number(),
+  "partnership": zod.object({
+  "preferredCapital": zod.number(),
+  "preferredPaid": zod.number(),
+  "preferredIrrPct": zod.number(),
+  "shortfall": zod.number(),
+  "fees": zod.number(),
+  "sponsorProfit": zod.number(),
+  "catchup": zod.number(),
+  "refiLoan": zod.number(),
+  "refiPayoff": zod.number(),
+  "refiFees": zod.number(),
+  "refiNet": zod.number(),
+  "refiYear": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "rows": zod.array(zod.object({
+  "period": zod.number(),
+  "available": zod.number(),
+  "preferred": zod.number(),
+  "accrued": zod.number(),
+  "outstanding": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number(),
+  "catchup": zod.number(),
+  "fees": zod.number(),
+  "refi": zod.number(),
+  "service": zod.number(),
+  "payoff": zod.number()
+}))
+}).optional(),
+  "gpPromoteDollars": zod.number(),
+  "lpIrrPct": zod.number(),
+  "gpIrrPct": zod.number(),
+  "lpEquityMultiple": zod.number(),
+  "gpEquityMultiple": zod.number(),
+  "tiers": zod.array(zod.object({
+  "name": zod.string(),
+  "lpSharePct": zod.number(),
+  "gpSharePct": zod.number(),
+  "lpDollars": zod.number(),
+  "gpDollars": zod.number(),
+  "totalDollars": zod.number()
+})),
+  "partnerCashFlows": zod.array(zod.object({
+  "year": zod.int(),
+  "lp": zod.number(),
+  "gp": zod.number()
+}))
+}),
+  "scenarios": zod.array(zod.object({
+  "name": zod.string(),
+  "rentGrowthPct": zod.number(),
+  "exitCapPct": zod.number(),
+  "hardCostDeltaPct": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "equityMultiple": zod.number(),
+  "stabilizedYocPct": zod.number(),
+  "devSpreadBps": zod.number(),
+  "dscr": zod.number()
+})),
+  "sensitivityExitVsRent": zod.object({
+  "title": zod.string(),
+  "rowLabel": zod.string(),
+  "colLabel": zod.string(),
+  "rowValues": zod.array(zod.number()),
+  "colValues": zod.array(zod.number()),
+  "cells": zod.array(zod.array(zod.object({
+  "rowValue": zod.number(),
+  "colValue": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "equityMultiple": zod.number(),
+  "devSpreadBps": zod.number(),
+  "dscr": zod.number()
+})))
+}),
+  "sensitivityCapexVsExit": zod.object({
+  "title": zod.string(),
+  "rowLabel": zod.string(),
+  "colLabel": zod.string(),
+  "rowValues": zod.array(zod.number()),
+  "colValues": zod.array(zod.number()),
+  "cells": zod.array(zod.array(zod.object({
+  "rowValue": zod.number(),
+  "colValue": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "equityMultiple": zod.number(),
+  "devSpreadBps": zod.number(),
+  "dscr": zod.number()
+})))
+}),
+  "levers": zod.array(zod.object({
+  "title": zod.string(),
+  "detail": zod.string(),
+  "impact": zod.string(),
+  "kind": zod.enum(['upside', 'execution', 'risk'])
+})),
+  "reconciliation": zod.array(zod.object({
+  "field": zod.string(),
+  "omValue": zod.string().nullable(),
+  "rentRollValue": zod.string().nullable(),
+  "t12Value": zod.string().nullable(),
+  "variancePct": zod.number().nullable(),
+  "matches": zod.boolean(),
+  "severity": zod.enum(['pass', 'warning', 'critical', 'missing']),
+  "note": zod.string()
+})),
+  "computationAudit": zod.array(zod.object({
+  "metric": zod.string(),
+  "reportedValue": zod.number(),
+  "recomputedValue": zod.number(),
+  "varianceBps": zod.number(),
+  "passed": zod.boolean()
+})),
+  "verificationItems": zod.array(zod.object({
+  "item": zod.string(),
+  "status": zod.enum(['verified', 'flagged', 'not_performed']),
+  "source": zod.string(),
+  "note": zod.string()
+})),
+  "portfolioChecks": zod.array(zod.object({
+  "dimension": zod.string(),
+  "label": zod.string(),
+  "currentCount": zod.int(),
+  "limitCount": zod.int(),
+  "currentExposureDollars": zod.number(),
+  "limitExposurePct": zod.number(),
+  "withinLimit": zod.boolean(),
+  "note": zod.string()
+})),
+  "rateFreshnessBps": zod.int(),
+  "benchmarkAgencyRatePct": zod.number(),
+  "narrative": zod.array(zod.string())
+}),
+  "documents": zod.array(zod.object({
+  "id": zod.string(),
+  "dealId": zod.string(),
+  "docType": zod.enum(['om', 'rent_roll', 't12']),
+  "fileName": zod.string(),
+  "uploadedAt": zod.string(),
+  "parsedByAi": zod.boolean(),
+  "extractedUnits": zod.int().nullable(),
+  "extractedAskingPrice": zod.number().nullable(),
+  "extractedInPlaceRent": zod.number().nullable(),
+  "extractedMarketRent": zod.number().nullable(),
+  "extractedTrailingNoi": zod.number().nullable(),
+  "extractedOpexRatioPct": zod.number().nullable(),
+  "extractedVacancyPct": zod.number().nullable(),
+  "redFlags": zod.array(zod.string()),
+  "summary": zod.string()
+})),
+  "comps": zod.array(zod.object({
+  "id": zod.string(),
+  "dealId": zod.string(),
+  "address": zod.string(),
+  "distanceMi": zod.number(),
+  "units": zod.int(),
+  "yearBuilt": zod.int(),
+  "pricePerUnit": zod.number(),
+  "capRatePct": zod.number(),
+  "avgRent": zod.number(),
+  "saleDate": zod.string(),
+  "source": zod.string()
+})),
+  "checklist": zod.array(zod.object({
+  "id": zod.string(),
+  "dealId": zod.string(),
+  "category": zod.enum(['financial', 'physical', 'legal', 'environmental', 'market', 'debt']),
+  "title": zod.string(),
+  "status": zod.enum(['open', 'in_progress', 'cleared', 'flagged']),
+  "owner": zod.string(),
+  "dueDate": zod.string().nullable(),
+  "notes": zod.string().nullable()
+})),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
 /**
  * @summary Health check
  */

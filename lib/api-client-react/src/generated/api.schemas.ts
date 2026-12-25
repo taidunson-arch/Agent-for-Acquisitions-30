@@ -5,67 +5,125 @@
  * Agent for Acquisitions 3.0 — Institutional Real Estate Acquisitions & Development Underwriting API
  * OpenAPI spec version: 0.3.0
  */
-export type AnalystInputMode = typeof AnalystInputMode[keyof typeof AnalystInputMode];
+export type BrokerFileDocType = typeof BrokerFileDocType[keyof typeof BrokerFileDocType];
 
 
-export const AnalystInputMode = {
-  committee: 'committee',
-  sources: 'sources',
-  downside: 'downside',
-  screening: 'screening',
-  debt: 'debt',
-  market: 'market',
+export const BrokerFileDocType = {
+  om: 'om',
+  rent_roll: 'rent_roll',
+  t12: 't12',
 } as const;
 
-export interface AnalystInput {
-  mode: AnalystInputMode;
-  /** @maxLength 400 */
-  question?: string;
+export interface BrokerFile {
+  docType: BrokerFileDocType;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  fileName: string;
+  /**
+     * @minLength 5
+     * @maxLength 1500000
+     */
+  text: string;
 }
 
-export type AnalystReviewFindingsItem = {
+export type BrokerExtractDocType = typeof BrokerExtractDocType[keyof typeof BrokerExtractDocType];
+
+
+export const BrokerExtractDocType = {
+  om: 'om',
+  rent_roll: 'rent_roll',
+  t12: 't12',
+} as const;
+
+export type BrokerExtractLeasesItem = {
   /**
      * @minLength 1
-     * @maxLength 120
+     * @maxLength 80
      */
-  title: string;
+  label: string;
   /**
-     * @minLength 1
-     * @maxLength 700
+     * @minimum 1
+     * @maximum 100000
      */
-  assessment: string;
+  count: number;
   /**
-     * @minLength 1
-     * @maxLength 400
+     * @minimum 0
+     * @maximum 10000000
      */
-  action: string;
+  rent: number;
   /**
-     * @minItems 1
-     * @maxItems 5
+     * @minimum 1
+     * @maximum 10000000
      */
-  evidence: string[];
+  market?: number;
+  /**
+     * @minimum 1
+     * @maximum 120
+     */
+  start?: number;
 };
 
-export interface AnalystReview {
-  asOf: string;
+export type BrokerExtractCostsItem = {
   /**
-     * @minItems 1
-     * @maxItems 4
+     * @minLength 1
+     * @maxLength 80
      */
-  findings: AnalystReviewFindingsItem[];
-}
+  label: string;
+  /**
+     * @minimum 0
+     * @maximum 10000000000
+     */
+  annualCost: number;
+};
 
-export interface HealthStatus {
-  status: string;
-}
-
-export interface ErrorResponse {
-  error: string;
-}
-
-export interface DeleteResult {
-  deleted: boolean;
-  id: string;
+export interface BrokerExtract {
+  docType: BrokerExtractDocType;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  fileName: string;
+  /** @maxLength 2000 */
+  summary: string;
+  parsedByAi: boolean;
+  /**
+     * @maxItems 30
+     * @items.maxLength 400
+     */
+  redFlags: string[];
+  dealName?: string;
+  address?: string;
+  market?: string;
+  /** @minimum 1 */
+  totalSqft?: number;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
+  extractedUnits?: number;
+  /** @minimum 1 */
+  extractedAskingPrice?: number;
+  /** @minimum 0 */
+  extractedInPlaceRent?: number;
+  /** @minimum 1 */
+  extractedMarketRent?: number;
+  extractedTrailingNoi?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  extractedOpexRatioPct?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  extractedVacancyPct?: number;
+  /** @maxItems 2000 */
+  leases: BrokerExtractLeasesItem[];
+  /** @maxItems 100 */
+  costs: BrokerExtractCostsItem[];
 }
 
 export type AssetType = typeof AssetType[keyof typeof AssetType];
@@ -102,15 +160,6 @@ export const DealStage = {
   ic_approved: 'ic_approved',
   closed: 'closed',
   passed: 'passed',
-} as const;
-
-export type Verdict = typeof Verdict[keyof typeof Verdict];
-
-
-export const Verdict = {
-  STRONG_ADVANTAGE: 'STRONG ADVANTAGE',
-  NEGOTIATE: 'NEGOTIATE',
-  PASS: 'PASS',
 } as const;
 
 export interface PartnershipTerms {
@@ -164,38 +213,6 @@ export interface PartnershipTerms {
      * @maximum 10
      */
   refiFeePct: number;
-}
-
-export interface AllocationPeriod {
-  period: number;
-  available: number;
-  preferred: number;
-  accrued: number;
-  outstanding: number;
-  lp: number;
-  gp: number;
-  catchup: number;
-  fees: number;
-  refi: number;
-  service: number;
-  payoff: number;
-}
-
-export interface PartnershipOutcome {
-  preferredCapital: number;
-  preferredPaid: number;
-  preferredIrrPct: number;
-  shortfall: number;
-  fees: number;
-  sponsorProfit: number;
-  catchup: number;
-  refiLoan: number;
-  refiPayoff: number;
-  refiFees: number;
-  refiNet: number;
-  refiYear: number;
-  leveredIrrPct: number;
-  rows: AllocationPeriod[];
 }
 
 export type OperatingPlanRentRollItem = {
@@ -279,33 +296,6 @@ export interface OperatingPlan {
   expenses: OperatingPlanExpensesItem[];
 }
 
-export interface MonthlyFlow {
-  month: number;
-  vacant: number;
-  concessions: number;
-  vacancy: number;
-  offline: number;
-  completed: number;
-  renovation: number;
-  pgi: number;
-  vacancyAndConcessions: number;
-  ancillaryIncome: number;
-  egi: number;
-  opex: number;
-  capexReserves: number;
-  noi: number;
-  debtService: number;
-  interest: number;
-  principal: number;
-  balance: number;
-  exitProceedsNet: number;
-  loanPayoff: number;
-  totalLeveredCf: number;
-  totalUnleveredCf: number;
-  lp: number;
-  gp: number;
-}
-
 export interface DealAssumptions {
   askingPrice: number;
   landOrArvValue: number;
@@ -380,6 +370,155 @@ export interface DealCreateInput {
   buyBoxId?: string;
   notes?: string;
   assumptions: DealAssumptions;
+}
+
+export interface BrokerPackage {
+  /** @minLength 1 */
+  existingId?: string;
+  expectedUpdate?: string;
+  deal: DealCreateInput;
+  /**
+     * @minItems 1
+     * @maxItems 3
+     */
+  documents: BrokerExtract[];
+  /**
+     * @maxItems 60
+     * @items.minLength 1
+     * @items.maxLength 600
+     */
+  requests: string[];
+}
+
+export type AnalystInputMode = typeof AnalystInputMode[keyof typeof AnalystInputMode];
+
+
+export const AnalystInputMode = {
+  committee: 'committee',
+  sources: 'sources',
+  downside: 'downside',
+  screening: 'screening',
+  debt: 'debt',
+  market: 'market',
+} as const;
+
+export interface AnalystInput {
+  mode: AnalystInputMode;
+  /** @maxLength 400 */
+  question?: string;
+}
+
+export type AnalystReviewFindingsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  title: string;
+  /**
+     * @minLength 1
+     * @maxLength 700
+     */
+  assessment: string;
+  /**
+     * @minLength 1
+     * @maxLength 400
+     */
+  action: string;
+  /**
+     * @minItems 1
+     * @maxItems 5
+     */
+  evidence: string[];
+};
+
+export interface AnalystReview {
+  asOf: string;
+  /**
+     * @minItems 1
+     * @maxItems 4
+     */
+  findings: AnalystReviewFindingsItem[];
+}
+
+export interface HealthStatus {
+  status: string;
+}
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export interface DeleteResult {
+  deleted: boolean;
+  id: string;
+}
+
+export type Verdict = typeof Verdict[keyof typeof Verdict];
+
+
+export const Verdict = {
+  STRONG_ADVANTAGE: 'STRONG ADVANTAGE',
+  NEGOTIATE: 'NEGOTIATE',
+  PASS: 'PASS',
+} as const;
+
+export interface AllocationPeriod {
+  period: number;
+  available: number;
+  preferred: number;
+  accrued: number;
+  outstanding: number;
+  lp: number;
+  gp: number;
+  catchup: number;
+  fees: number;
+  refi: number;
+  service: number;
+  payoff: number;
+}
+
+export interface PartnershipOutcome {
+  preferredCapital: number;
+  preferredPaid: number;
+  preferredIrrPct: number;
+  shortfall: number;
+  fees: number;
+  sponsorProfit: number;
+  catchup: number;
+  refiLoan: number;
+  refiPayoff: number;
+  refiFees: number;
+  refiNet: number;
+  refiYear: number;
+  leveredIrrPct: number;
+  rows: AllocationPeriod[];
+}
+
+export interface MonthlyFlow {
+  month: number;
+  vacant: number;
+  concessions: number;
+  vacancy: number;
+  offline: number;
+  completed: number;
+  renovation: number;
+  pgi: number;
+  vacancyAndConcessions: number;
+  ancillaryIncome: number;
+  egi: number;
+  opex: number;
+  capexReserves: number;
+  noi: number;
+  debtService: number;
+  interest: number;
+  principal: number;
+  balance: number;
+  exitProceedsNet: number;
+  loanPayoff: number;
+  totalLeveredCf: number;
+  totalUnleveredCf: number;
+  lp: number;
+  gp: number;
 }
 
 export interface DealUpdateInput {

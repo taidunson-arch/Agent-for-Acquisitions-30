@@ -43,6 +43,7 @@ export default function Pipeline() {
   return (
     <>
       <PageHead kicker="Pipeline · All files" title="Deal pipeline">
+        <Btn variant="line" onClick={()=>nav("/intake")}><FileText size={15}/>Broker package</Btn>
         <Btn variant="signal" onClick={() => setNewOpen(true)} data-testid="button-new-deal"><Plus className="h-3.5 w-3.5" />New intake</Btn>
       </PageHead>
 

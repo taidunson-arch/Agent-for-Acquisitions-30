@@ -27,6 +27,9 @@ import type {
 import type {
   AnalystInput,
   AnalystReview,
+  BrokerExtract,
+  BrokerFile,
+  BrokerPackage,
   BuyBox,
   BuyBoxInput,
   BuyBoxUpdate,
@@ -98,6 +101,142 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getExtractBrokerFileUrl = () => {
+
+
+
+
+  return `/api/intake/extract`
+}
+
+export const extractBrokerFile = async (brokerFile: BrokerFile, options?: Parameters<typeof customFetch>[1]): Promise<BrokerExtract> => {
+
+  return customFetch<BrokerExtract>(getExtractBrokerFileUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(brokerFile)
+  }
+);}
+
+
+
+
+
+export const getExtractBrokerFileMutationKey = () => ['extractBrokerFile'] as const;
+
+export const getExtractBrokerFileMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extractBrokerFile>>, TError,ExtractBrokerFileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof extractBrokerFile>>, TError,ExtractBrokerFileMutationVariables, TContext> => {
+
+const mutationKey = getExtractBrokerFileMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof extractBrokerFile>>, ExtractBrokerFileMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  extractBrokerFile(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExtractBrokerFileMutationResult = NonNullable<Awaited<ReturnType<typeof extractBrokerFile>>>
+    export type ExtractBrokerFileMutationBody = BodyType<BrokerFile>
+    export type ExtractBrokerFileMutationError = ErrorType<unknown>
+    export type ExtractBrokerFileMutationVariables = {data: BodyType<BrokerFile>}
+
+    export const useExtractBrokerFile = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof extractBrokerFile>>, TError,ExtractBrokerFileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof extractBrokerFile>>,
+        TError,
+        ExtractBrokerFileMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExtractBrokerFileMutationOptions(options), queryClient);
+    }
+
+export const getCommitBrokerPackageUrl = () => {
+
+
+
+
+  return `/api/intake/commit`
+}
+
+export const commitBrokerPackage = async (brokerPackage: BrokerPackage, options?: Parameters<typeof customFetch>[1]): Promise<DealDetail> => {
+
+  return customFetch<DealDetail>(getCommitBrokerPackageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(brokerPackage)
+  }
+);}
+
+
+
+
+
+export const getCommitBrokerPackageMutationKey = () => ['commitBrokerPackage'] as const;
+
+export const getCommitBrokerPackageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commitBrokerPackage>>, TError,CommitBrokerPackageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof commitBrokerPackage>>, TError,CommitBrokerPackageMutationVariables, TContext> => {
+
+const mutationKey = getCommitBrokerPackageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof commitBrokerPackage>>, CommitBrokerPackageMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  commitBrokerPackage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CommitBrokerPackageMutationResult = NonNullable<Awaited<ReturnType<typeof commitBrokerPackage>>>
+    export type CommitBrokerPackageMutationBody = BodyType<BrokerPackage>
+    export type CommitBrokerPackageMutationError = ErrorType<unknown>
+    export type CommitBrokerPackageMutationVariables = {data: BodyType<BrokerPackage>}
+
+    export const useCommitBrokerPackage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commitBrokerPackage>>, TError,CommitBrokerPackageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof commitBrokerPackage>>,
+        TError,
+        CommitBrokerPackageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCommitBrokerPackageMutationOptions(options), queryClient);
+    }
 
 export const getHealthCheckUrl = () => {
 

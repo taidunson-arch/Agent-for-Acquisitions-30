@@ -1,3 +1,5 @@
+import {extractBrokerFile} from "../lib/brokerIntake";
+import {ExtractBrokerFileBody,CommitBrokerPackageBody} from "@workspace/api-zod";
 import { planError } from "../lib/monthly";
 import { review } from "../lib/analyst";
 import { Router, type IRouter } from "express";
@@ -397,6 +399,180 @@ router.get("/deals", async (req, res, next) => {
     }
 
     res.json(summaries);
+  } catch (err) {
+    next(err);
+  }
+});
+
+const brokerRuns = new Set<string>();
+router.post("/intake/extract", async (req, res): Promise<void> => {
+  const input = ExtractBrokerFileBody.safeParse(req.body);
+  if (!input.success) {
+    res
+      .status(400)
+      .json({
+        error: "Choose readable files with up to 1.5 million characters each.",
+      });
+    return;
+  }
+  if (brokerRuns.size >= 6) {
+    res.status(429).json({ error: "Intake is busy. Try again shortly." });
+    return;
+  }
+  const run = crypto.randomUUID();
+  brokerRuns.add(run);
+  try {
+    res.json(await extractBrokerFile(input.data));
+  } catch {
+    res
+      .status(422)
+      .json({
+        error:
+          "Could not verify extracted fields. Check the selected type or use a clean CSV with column headings.",
+      });
+  } finally {
+    brokerRuns.delete(run);
+  }
+});
+router.post("/intake/commit", async (req, res, next): Promise<void> => {
+  const input = CommitBrokerPackageBody.safeParse(req.body);
+  if (!input.success) {
+    res
+      .status(400)
+      .json({
+        error: "Invalid package. Review all values and document types.",
+      });
+    return;
+  }
+  const {
+    deal: d,
+    existingId,
+    expectedUpdate,
+    documents,
+    requests,
+  } = input.data;
+  const a = d.assumptions;
+  const issue = planError(a);
+  const duplicateLabels =
+    a.operatingPlan?.enabled &&
+    new Set(a.operatingPlan.rentRoll.map((l) => l.label.trim().toLowerCase()))
+      .size !== a.operatingPlan.rentRoll.length;
+  if (
+    duplicateLabels ||
+    issue ||
+    new Set(documents.map((x) => x.docType)).size !== documents.length ||
+    !(
+      a.holdYears >= 3 &&
+      a.holdYears <= 10 &&
+      Number.isInteger(a.holdYears) &&
+      a.exitCapPct >= 3 &&
+      a.ltcPct >= 0 &&
+      a.ltcPct < 100 &&
+      a.ratePct >= 0 &&
+      a.askingPrice > 0 &&
+      a.units > 0 &&
+      Number.isInteger(a.units) &&
+      a.totalSqft > 0 &&
+      a.marketRent > 0 &&
+      a.currentRent >= 0 &&
+      a.hardCosts >= 0 &&
+      a.vacancyPct >= 0 &&
+      a.vacancyPct + a.concessionsPct <= 100 &&
+      a.opexRatioPct >= 0 &&
+      a.opexRatioPct <= 100
+    )
+  ) {
+    res
+      .status(400)
+      .json({
+        error:
+          issue ||
+          "Check property values, vacancy, expenses and duplicate document types.",
+      });
+    return;
+  }
+  const id = existingId ?? `deal-${crypto.randomUUID()}`;
+  try {
+    const saved = await db.transaction(async (tx) => {
+      if (existingId) {
+        const [prior] = await tx
+          .select()
+          .from(dealsTable)
+          .where(eq(dealsTable.id, id))
+          .for("update");
+        if (!prior || prior.updatedAt.toISOString() !== expectedUpdate)
+          return false;
+        await tx
+          .update(dealsTable)
+          .set({ assumptions: a, updatedAt: new Date() })
+          .where(eq(dealsTable.id, id));
+      } else await tx.insert(dealsTable).values({ ...d, id, stage: "intake" });
+      await tx
+        .insert(dealDocumentsTable)
+        .values(
+          documents.map(
+            ({
+              leases,
+              costs,
+              dealName,
+              address,
+              market,
+              totalSqft,
+              ...doc
+            }) => ({
+              ...doc,
+              id: `doc-${crypto.randomUUID()}`,
+              dealId: id,
+              rawContent: JSON.stringify({
+                leases,
+                costs,
+                dealName,
+                address,
+                market,
+                totalSqft,
+              }),
+            }),
+          ),
+        );
+      const previous = await tx
+        .select()
+        .from(ddChecklistItemsTable)
+        .where(eq(ddChecklistItemsTable.dealId, id));
+      const fresh = [...new Set(requests)].filter(
+        (t) => !previous.some((x) => x.title === t),
+      );
+      if (fresh.length)
+        await tx
+          .insert(ddChecklistItemsTable)
+          .values(
+            fresh.map((title) => ({
+              id: `dd-${crypto.randomUUID()}`,
+              dealId: id,
+              title,
+              category: title.includes("lender")
+                ? "debt"
+                : title.includes("renovation")
+                  ? "physical"
+                  : "financial",
+              owner: "Acquisitions",
+              status: title.startsWith("P1") ? "flagged" : "open",
+              notes:
+                "Broker package · " +
+                documents.map((d) => d.fileName).join(", "),
+            })),
+          );
+      return true;
+    });
+    if (!saved) {
+      res
+        .status(409)
+        .json({
+          error:
+            "Deal changed since intake began. Reload and review the latest assumptions.",
+        });
+      return;
+    }
+    res.json(await assembleDealDetail(id));
   } catch (err) {
     next(err);
   }

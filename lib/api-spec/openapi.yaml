@@ -18,6 +18,38 @@ tags:
   - name: buyboxes
     description: Versioned Buy Box investment criteria
 paths:
+  /intake/extract:
+    post:
+      operationId: extractBrokerFile
+      tags: [documents]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BrokerFile' }
+      responses:
+        '200':
+          description: Intake result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BrokerExtract' }
+
+  /intake/commit:
+    post:
+      operationId: commitBrokerPackage
+      tags: [documents]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BrokerPackage' }
+      responses:
+        '200':
+          description: Intake result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DealDetail' }
+
   /healthz:
     get:
       operationId: healthCheck
@@ -460,6 +492,74 @@ paths:
 
 components:
   schemas:
+    BrokerFile:
+      type: object
+      required: [docType, fileName, text]
+      properties:
+        docType: { type: string, enum: [om, rent_roll, t12] }
+        fileName: { type: string, minLength: 1, maxLength: 255 }
+        text: { type: string, minLength: 5, maxLength: 1500000 }
+    BrokerExtract:
+      type: object
+      required: [docType, fileName, summary, parsedByAi, redFlags, leases, costs]
+      properties:
+        docType: { type: string, enum: [om, rent_roll, t12] }
+        fileName: { type: string, minLength: 1, maxLength: 255 }
+        summary: { type: string, maxLength: 2000 }
+        parsedByAi: { type: boolean }
+        redFlags:
+          type: array
+          maxItems: 30
+          items: { type: string, maxLength: 400 }
+        dealName: { type: string }
+        address: { type: string }
+        market: { type: string }
+        totalSqft: { type: number, minimum: 1 }
+        extractedUnits: { type: integer, minimum: 1, maximum: 100000 }
+        extractedAskingPrice: { type: number, minimum: 1 }
+        extractedInPlaceRent: { type: number, minimum: 0 }
+        extractedMarketRent: { type: number, minimum: 1 }
+        extractedTrailingNoi: { type: number }
+        extractedOpexRatioPct: { type: number, minimum: 0, maximum: 100 }
+        extractedVacancyPct: { type: number, minimum: 0, maximum: 100 }
+        leases:
+          type: array
+          maxItems: 2000
+          items:
+            type: object
+            required: [label, count, rent]
+            properties:
+              label: { type: string, minLength: 1, maxLength: 80 }
+              count: { type: integer, minimum: 1, maximum: 100000 }
+              rent: { type: number, minimum: 0, maximum: 10000000 }
+              market: { type: number, minimum: 1, maximum: 10000000 }
+              start: { type: integer, minimum: 1, maximum: 120 }
+        costs:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            required: [label, annualCost]
+            properties:
+              label: { type: string, minLength: 1, maxLength: 80 }
+              annualCost: { type: number, minimum: 0, maximum: 10000000000 }
+    BrokerPackage:
+      type: object
+      required: [deal, documents, requests]
+      properties:
+        existingId: { type: string, minLength: 1 }
+        expectedUpdate: { type: string }
+        deal: { $ref: '#/components/schemas/DealCreateInput' }
+        documents:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items: { $ref: '#/components/schemas/BrokerExtract' }
+        requests:
+          type: array
+          maxItems: 60
+          items: { type: string, minLength: 1, maxLength: 600 }
+
     AnalystInput:
       type: object
       required: [mode]

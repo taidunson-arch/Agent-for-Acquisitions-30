@@ -1,3 +1,4 @@
+import Intake from "@/pages/intake";
 import { type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
@@ -20,6 +21,7 @@ function Router() {
       <RoutedErrorBoundary>
         <Switch>
           <Route path="/" component={Dashboard} />
+          <Route path="/intake/:id?" component={Intake} />
           <Route path="/pipeline" component={Pipeline} />
           <Route path="/deals/:id" component={DealPage} />
           <Route path="/compare" component={Compare} />
