@@ -1,0 +1,30 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "gGMh3FzdGQeFyEoVfU0xd"
+uri = "file://.local/outputs/Veranda-IC-Deck.pdf"
+type = "pdf"
+title = "Veranda IC Deck (PDF)"
+description = "Investment Committee deck for The Veranda at North Hills, 7 slides."
+logical_id = "b81f3181-2c9e-499c-a313-822525498042"
+content_hash = "sha256:07fa0ff651b5f24d8d6aace8a49109b1d8fbb53fc91bb287120a8d37cf0e1cfe"
+size = 1709103
+mtime_ms = 1798160931626
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:81fba206-80eb-40f9-a6fc-4fc5a61282d2/b81f3181-2c9e-499c-a313-822525498042/bf1922f1-67ac-43b8-b8d4-cab855315165"
+storage_version_token = "1798160977339973"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "g6ex6bYX9aSTScT2c86KG"
+uri = "file://.local/outputs/Veranda-IC-Deck.pptx"
+type = "slides"
+title = "Veranda IC Deck (PPTX)"
+description = "Investment Committee deck for The Veranda at North Hills, 7 slides."
+logical_id = "31a0efad-4925-4ef0-b0b3-8a1feb57a062"
+content_hash = "sha256:90b250f5a8752cbe3e537fd7e3c1fbf32b3050adca1523c4e01a3bd03f9a16b1"
+size = 2056552
+mtime_ms = 1798160933646
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:81fba206-80eb-40f9-a6fc-4fc5a61282d2/31a0efad-4925-4ef0-b0b3-8a1feb57a062/46002c66-96cd-4b46-8876-f94873b24450"
+storage_version_token = "1798160977962536"
+content_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation"

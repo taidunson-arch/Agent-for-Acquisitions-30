@@ -1,0 +1,58 @@
+[
+  {
+    "id": "3656b866-c054-478b-a324-e97997255904",
+    "position": 1,
+    "filepath": "src/pages/slides/Cover.tsx",
+    "title": "The Veranda at North Hills",
+    "description": "Certificate cover with deal identity and reference",
+    "speakerNotes": ""
+  },
+  {
+    "id": "d1c28a4a-69a1-4972-a8ed-c725d6fec366",
+    "position": 2,
+    "filepath": "src/pages/slides/ExecutiveSummary.tsx",
+    "title": "Executive summary",
+    "description": "Verdict, returns at ask, scenarios and price guidance",
+    "speakerNotes": ""
+  },
+  {
+    "id": "002a89c6-149e-4de5-94d9-8a785dd65378",
+    "position": 3,
+    "filepath": "src/pages/slides/CapitalStack.tsx",
+    "title": "Basis and capital stack",
+    "description": "Sources and uses, senior loan sizing and terms",
+    "speakerNotes": ""
+  },
+  {
+    "id": "93456dde-5999-415e-b1a5-4daf62242f77",
+    "position": 4,
+    "filepath": "src/pages/slides/CashFlow.tsx",
+    "title": "5-year DCF",
+    "description": "Annual cash flow to equity and exit proceeds",
+    "speakerNotes": ""
+  },
+  {
+    "id": "eccde4bc-944a-4f05-9534-6e4ec3afcc17",
+    "position": 5,
+    "filepath": "src/pages/slides/Waterfall.tsx",
+    "title": "LP/GP waterfall",
+    "description": "Four-tier distribution, partner returns and promote",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a344eab4-faba-469f-8e6a-460d2d30b22c",
+    "position": 6,
+    "filepath": "src/pages/slides/Sensitivity.tsx",
+    "title": "Sensitivity matrix",
+    "description": "Levered IRR by exit cap and rent growth",
+    "speakerNotes": ""
+  },
+  {
+    "id": "88f66117-5508-418d-9bd3-07b2caa5e2e9",
+    "position": 7,
+    "filepath": "src/pages/slides/Diligence.tsx",
+    "title": "Due diligence boundary",
+    "description": "Variances, open items, document flags and the decision requested",
+    "speakerNotes": ""
+  }
+]

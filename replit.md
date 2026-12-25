@@ -26,3 +26,4 @@ Institutional real estate development and acquisitions underwriting workbench up
 - `artifacts/api-server/src/lib/excelExport.ts` — 5-tab live-formula `.xlsx` underwriting workbook generator
 - `artifacts/api-server/src/routes/acquisitions.ts` — REST routes under `/api/*`
 - `artifacts/acquisitions-agent/src/pages/` — Command Center (`/`), Pipeline (`/pipeline`), Deal Workbench (`/deals/:id`), Compare (`/compare`), Buy Boxes (`/buy-boxes`)
+- `artifacts/ic-deck/` — Investment Committee slide deck for The Veranda at North Hills; figures are a static snapshot of the underwriting report (December 25, 2026) and do not update with the app

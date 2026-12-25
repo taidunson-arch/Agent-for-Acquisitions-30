@@ -1,0 +1,28 @@
+kind = "slides"
+previewPath = "/ic-deck/"
+title = "Investment Committee Deck"
+description = "Investment Committee pitch deck for The Veranda at North Hills, styled in the Monarch archival certificate system of Agent for Acquisitions 3.0, for acquisitions analysts presenting a deal."
+version = "1.0.0"
+id = "artifacts/ic-deck"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/ic-deck/" ]
+localPort = 23328
+
+[services.development]
+run = "pnpm --filter @workspace/ic-deck run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ic-deck", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/ic-deck/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23328"
+BASE_PATH = "/ic-deck/"
