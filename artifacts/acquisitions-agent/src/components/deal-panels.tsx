@@ -1,3 +1,4 @@
+import { refreshDeal } from "@/lib/refresh";
 import {validationMessage} from "@/lib/validation";
 import {MonthlyLedger} from "./monthly-plan";
 import { useState } from "react";
@@ -224,7 +225,7 @@ export function DocsPanel({ deal,locked,onApplied }: { deal: DealDetail;locked:b
   const [raw, setRaw] = useState("");
   const [apply, setApply] = useState(false);
   const manual = locked || !!deal.assumptions.operatingPlan?.enabled;
-  const inv = () => { qc.invalidateQueries({ queryKey: getGetDealQueryKey(deal.id) }); qc.invalidateQueries({ queryKey: getListDealsQueryKey() }); };
+  const inv = () => refreshDeal(qc,deal.id);
   const onFile = async (f?: File) => { if (!f) return; setFileName(f.name); setRaw(await f.text()); };
   const submit = () => parse.mutate({ id: deal.id, data: { docType, fileName: fileName || `${docType}-paste.txt`, rawContent: raw, applyToAssumptions: apply && !manual } }, {
     onSuccess: (d, variables) => { if (variables.data.applyToAssumptions) onApplied(d); inv(); setRaw(""); setFileName(""); toast({ title: "Document ingested", description: `${d.documents.length} documents on file · ${d.report.verdict}` }); },
@@ -292,7 +293,7 @@ export function CompsPanel({ deal }: { deal: DealDetail }) {
   const add = useAddDealComp();
   const del = useDeleteDealComp();
   const [c, setC] = useState<DealCompInput>(BLANK_COMP);
-  const inv = () => qc.invalidateQueries({ queryKey: getGetDealQueryKey(deal.id) });
+  const inv = () => refreshDeal(qc,deal.id);
   const fields: [keyof DealCompInput, string, string][] = [["distanceMi", "Dist (mi)", "number"], ["units", "Units", "number"], ["yearBuilt", "Built", "number"], ["pricePerUnit", "$/unit", "number"], ["capRatePct", "Cap %", "number"], ["avgRent", "Avg rent", "number"], ["saleDate", "Sale date", "date"], ["source", "Source", "text"]];
   const avg = (k: "pricePerUnit" | "capRatePct" | "avgRent") => deal.comps.length ? deal.comps.reduce((a, x) => a + x[k], 0) / deal.comps.length : 0;
   return (
@@ -329,7 +330,7 @@ export function ChecklistPanel({ deal }: { deal: DealDetail }) {
   const [owner, setOwner] = useState("");
   const [due, setDue] = useState("");
   const [notes, setNotes] = useState<Record<string, string>>({});
-  const inv = () => { qc.invalidateQueries({ queryKey: getGetDealQueryKey(deal.id) }); qc.invalidateQueries({ queryKey: getListDealsQueryKey() }); };
+  const inv = () => refreshDeal(qc,deal.id);
   const cleared = deal.checklist.filter((c) => c.status === "cleared").length;
   const cycle = (id: string, s: ChecklistItemStatus) => {
     const next = STATUSES[(STATUSES.indexOf(s) + 1) % STATUSES.length];

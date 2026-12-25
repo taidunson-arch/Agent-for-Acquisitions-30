@@ -1,3 +1,4 @@
+import { refreshDeal } from "@/lib/refresh";
 import { useState, useEffect } from "react";
 import { Link, useParams } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -126,10 +127,7 @@ function Workspace({
       commit(x);
       set(x);
       qc.setQueryData(["execution", deal.id], { deal, file: x });
-      qc.invalidateQueries({
-        refetchType: "none",
-        predicate: (q) => q.queryKey[0] !== "execution",
-      });
+      void refreshDeal(qc,deal.id,true);
       show(lock ? "Baseline locked." : "Execution saved.");
     } catch (e) {
       show(

@@ -1,7 +1,7 @@
 import { Router, type RequestHandler } from "express";
 import { clerkClient, getAuth } from "@clerk/express";
 import { randomUUID } from "node:crypto";
-import { and, eq, desc, count, isNull, or } from "drizzle-orm";
+import { and, eq, desc, count, isNull, or, sql } from "drizzle-orm";
 import {
   db,
   members,
@@ -26,27 +26,57 @@ import {
   type Role,
 } from "../lib/access";
 
+// Cache only an already-bound verified address for this session. Neither
+// membership nor permission results are cached, including on cache hits.
+const verified = new Map<string, { email: string; until: number }>();
+export async function sessionMember(
+  userId: string,
+  sessionId: string | null,
+  lookup: () => Promise<string | null>,
+) {
+  const key = JSON.stringify([userId, sessionId]);
+  const hit = sessionId ? verified.get(key) : undefined;
+  if (hit && hit.until > Date.now()) {
+    return resolveMember(userId, hit.email, false);
+  }
+  const email = await lookup();
+  if (!email) return undefined;
+  const member = await resolveMember(userId, email);
+  if (sessionId && member) {
+    if (verified.size >= 500) verified.delete(verified.keys().next().value!);
+    verified.set(key, { email, until: Date.now() + 15000 });
+  }
+  return member;
+}
 export const authenticate: RequestHandler = async (req, res, next) => {
   res.set("Cache-Control", "private, no-store");
-  const { userId } = getAuth(req);
+  const { userId, sessionId } = getAuth(req);
   if (!userId) {
     res.status(401).json({ error: "Please sign in." });
     return;
   }
-  const u = await clerkClient.users.getUser(userId);
-  const address = u.primaryEmailAddress;
-  if (!address || address.verification?.status !== "verified") {
+  const member = await sessionMember(userId, sessionId, async () => {
+    const u = await clerkClient.users.getUser(userId);
+    const address = u.primaryEmailAddress;
+    return address?.verification?.status === "verified"
+      ? address.emailAddress
+      : null;
+  });
+  if (member === undefined) {
     res.status(403).json({ error: "Verify your primary email to continue." });
     return;
   }
-  const member = await resolveMember(userId, address.emailAddress);
   if (!member) {
     res.status(403).json({ error: "Ask your firm administrator for access." });
     return;
   }
   scope.run(member, next);
 };
-export async function resolveMember(userId: string, verifiedEmail: string) {
+export async function resolveMember(
+  userId: string,
+  verifiedEmail: string,
+  allowBinding = true,
+) {
   const email = verifiedEmail.toLowerCase();
   const [entry] = await db
     .select()
@@ -60,6 +90,7 @@ export async function resolveMember(userId: string, verifiedEmail: string) {
     return null;
   }
   if (!entry.userId) {
+    if (!allowBinding) return null;
     const ok = await db.transaction(async (tx) => {
       const [bound] = await tx
         .update(members)
@@ -122,7 +153,10 @@ export const enforce: RequestHandler = async (req, res, next) => {
     const edit = /^\/deals\/([^/]+)$/i.exec(path);
     if (edit && req.method === "PATCH" && allowed) {
       const [prior] = await db
-        .select()
+        .select({
+          assumptions: dealsTable.assumptions,
+          stage: dealsTable.stage,
+        })
         .from(dealsTable)
         .where(inFirm(dealsTable, eq(dealsTable.id, edit[1])));
       if (prior) {
@@ -146,15 +180,29 @@ export const enforce: RequestHandler = async (req, res, next) => {
           details = changes.join("; ") + " · fields: " + details;
       }
     }
-    await db.insert(activity).values({
-      id,
-      firm,
-      actor,
-      role,
-      action: `${req.method} ${path.slice(0, 180)}`,
-      details,
-      status: 0,
-    });
+    // Combine the mandatory activity receipt and ownership lookup. Never
+    // release protected data, or start a write, without a durable receipt.
+    const resource = /^\/deals\/([a-z0-9_-]+)(?:\/|$)/i.exec(path)?.[1];
+    const check =
+      allowed && resource && !(resource === "compare" && req.method === "POST");
+    const [receipt] = await db
+      .insert(activity)
+      .values({
+        id,
+        firm,
+        actor,
+        role,
+        action: `${req.method} ${path.slice(0, 180)}`,
+        details,
+        status: 0,
+      })
+      .returning({
+        exists: check
+          ? sql<boolean>`exists(select 1 from ${dealsTable} where ${inFirm(dealsTable, eq(dealsTable.id, resource!))})`
+          : sql<boolean>`true`,
+      });
+    if (check)
+      res.locals.trackedDeal = { id: resource, exists: receipt.exists };
     const original = res.json.bind(res);
     res.json = (body) => {
       if (
@@ -174,7 +222,7 @@ export const enforce: RequestHandler = async (req, res, next) => {
       void db
         .update(activity)
         .set({ status: res.writableFinished ? res.statusCode : 499, details })
-        .where(eq(activity.id, id))
+        .where(and(eq(activity.firm, firm), eq(activity.id, id)))
         .catch(() => req.log.error("Could not finalize activity status"));
     };
     res.once("finish", finish);
@@ -223,6 +271,12 @@ router.use("/deals/:id", async (req, res, next) => {
     req.path === "/"
   ) {
     next();
+    return;
+  }
+  const receipt = res.locals.trackedDeal;
+  if (receipt?.id === req.params.id) {
+    if (!receipt.exists) res.status(404).json({ error: "Deal not found." });
+    else next();
     return;
   }
   const [deal] = await db

@@ -30,7 +30,7 @@ export async function resolveBuyBox(
       strongAdvantageScore: 72,
       negotiateScore: 52,
       isDefault: true,
-      updatedAt: new Date(),
+      updatedAt: new Date(0),
     }
   );
 }

@@ -1,8 +1,14 @@
-import {inFirm,owned,principal} from '../lib/access';
+import { inFirm, owned, principal } from "../lib/access";
 import { Router, type Request } from "express";
 
-import { db, buyBoxesTable, learningTable, dealsTable } from "@workspace/db";
-import { eq, desc } from "drizzle-orm";
+import {
+  type BuyBoxRow,
+  db,
+  buyBoxesTable,
+  learningTable,
+  dealsTable,
+} from "@workspace/db";
+import { eq, desc, and, inArray, sql } from "drizzle-orm";
 import {
   CreateDealBody,
   GetDealResponse,
@@ -25,7 +31,9 @@ type Loader = (
   raw: boolean,
 ) => Promise<SavedDeal | null>;
 type Entry = { event: CommitteeEvent; snapshot?: CommitteeCase };
-async function identity(_req: Request) {return principal()}
+async function identity(_req: Request) {
+  return principal();
+}
 async function load(tx: Tx, id: string, loader: Loader) {
   const detail = await loader(id, tx, true);
   if (!detail) return null;
@@ -35,6 +43,19 @@ async function load(tx: Tx, id: string, loader: Loader) {
     deal.strategy,
     await tx.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
   );
+  const records = await tx
+    .select()
+    .from(learningTable)
+    .where(inFirm(learningTable, eq(learningTable.dealId, id)))
+    .orderBy(desc(learningTable.at), desc(learningTable.id));
+  return evaluate(deal, b, records);
+}
+
+function evaluate(
+  deal: CommitteeCase["deal"],
+  b: BuyBoxRow,
+  records: { kind: string; record: unknown }[],
+) {
   const box = PublishPolicyVersionResponse.parse({
     ...b,
     updatedAt:
@@ -42,11 +63,7 @@ async function load(tx: Tx, id: string, loader: Loader) {
         ? "1970-01-01T00:00:00.000Z"
         : b.updatedAt.toISOString(),
   });
-  const records = await tx
-    .select()
-    .from(learningTable)
-    .where(inFirm(learningTable, eq(learningTable.dealId, id)))
-    .orderBy(desc(learningTable.at));
+
   const history = records
     .filter((r) => r.kind === "committee")
     .map((r) => r.record as Entry);
@@ -57,12 +74,18 @@ async function load(tx: Tx, id: string, loader: Loader) {
     gold = benchmarks(),
     rows = sources(deal, evidence),
     blocks: string[] = [];
-  if (!CreateDealBody.shape.assumptions.safeParse(deal.assumptions).success ||
-      deal.assumptions.vacancyPct + deal.assumptions.concessionsPct > 100)
+  if (
+    !CreateDealBody.shape.assumptions.safeParse(deal.assumptions).success ||
+    deal.assumptions.vacancyPct + deal.assumptions.concessionsPct > 100
+  )
     blocks.push("Correct invalid underwriting assumptions.");
   for (const check of deal.report.portfolioChecks)
-    if (check.currentCount > check.limitCount) blocks.push(`${check.dimension}: exceeds buy box deal count.`);
-  if (deal.report.computationAudit.some(x=>!x.passed) || [...checks, ...gold].some((x) => !x.pass))
+    if (check.currentCount > check.limitCount)
+      blocks.push(`${check.dimension}: exceeds buy box deal count.`);
+  if (
+    deal.report.computationAudit.some((x) => !x.passed) ||
+    [...checks, ...gold].some((x) => !x.pass)
+  )
     blocks.push("Resolve failed financial checks.");
   if (
     deal.assumptions.askingPrice > deal.report.metrics.ceilingOffer ||
@@ -115,17 +138,74 @@ async function load(tx: Tx, id: string, loader: Loader) {
     archive: history.flatMap((h) => (h.snapshot ? [h.snapshot] : [])),
   };
 }
-export async function confirmed(id: string, loader: Loader) {
-  return db.transaction(
-    async (tx) => {
-      const f = await load(tx, id, loader);
-      return (
-        !!f && !f.current.blocks.length &&
-        f.events[0]?.action === "approve" &&
-        f.events[0].revision === f.current.revision
-      );
-    },
-    { isolationLevel: "repeatable read" },
+// Reuse only the two signed display grids, never the signed inputs, checks or
+// verdict. The entire rebuilt case must still hash to the latest approval.
+// Signing and closing always compute both grids from scratch.
+export async function approvalRecords(
+  tx: Pick<typeof db, "select">,
+  ids: string[],
+) {
+  const items = new Map<string, { kind: string; record: unknown }[]>();
+  if (!ids.length) return items;
+  const record = learningTable.record;
+  const rows = await tx
+    .select({
+      dealId: learningTable.dealId,
+      kind: learningTable.kind,
+      record: sql`case when ${learningTable.kind}='committee' then jsonb_build_object(
+      'event', ${record}->'event',
+      'grids',case when ${record}->'snapshot' is not null then jsonb_build_object(
+        'sensitivityExitVsRent', ${record}#>'{snapshot,deal,report,sensitivityExitVsRent}',
+        'sensitivityCapexVsExit', ${record}#>'{snapshot,deal,report,sensitivityCapexVsExit}') end)
+      else ${record} end`,
+    })
+    .from(learningTable)
+    .where(
+      inFirm(
+        learningTable,
+        and(
+          inArray(learningTable.dealId, ids),
+          inArray(learningTable.kind, ["committee", "evidence"]),
+        ),
+      ),
+    )
+    .orderBy(desc(learningTable.at), desc(learningTable.id));
+  for (const row of rows) {
+    const id = row.dealId!;
+    if (!items.has(id)) items.set(id, []);
+    items.get(id)!.push(row);
+  }
+  return items;
+}
+type Records = { kind: string; record: unknown }[];
+export function signedGrids(records: Records) {
+  const events = records
+    .filter((r) => r.kind === "committee")
+    .map(
+      (r) =>
+        r.record as Entry & {
+          grids?: Pick<
+            CommitteeCase["deal"]["report"],
+            "sensitivityExitVsRent" | "sensitivityCapexVsExit"
+          >;
+        },
+    );
+  if (events[0]?.event.action !== "approve") return;
+  const grids = events.find(
+    (r) =>
+      r.event.action === "submit" &&
+      r.event.revision === events[0].event.revision,
+  )?.grids;
+  return grids?.sensitivityExitVsRent && grids.sensitivityCapexVsExit
+    ? grids
+    : undefined;
+}
+export function confirmed(detail: SavedDeal, box: BuyBoxRow, records: Records) {
+  const f = evaluate(GetDealResponse.parse(detail), box, records);
+  return (
+    !f.current.blocks.length &&
+    f.events[0]?.action === "approve" &&
+    f.events[0].revision === f.current.revision
   );
 }
 export async function closeApproved(req: Request, id: string, loader: Loader) {
@@ -140,7 +220,8 @@ export async function closeApproved(req: Request, id: string, loader: Loader) {
       if (row?.stage !== "ic_approved") return false;
       const f = await load(tx, id, loader);
       if (
-        !f || f.current.blocks.length > 0 ||
+        !f ||
+        f.current.blocks.length > 0 ||
         f.events[0]?.action !== "approve" ||
         f.events[0].revision !== f.current.revision
       )
@@ -245,13 +326,15 @@ export function committee(loader: Loader) {
             event,
             snapshot: action === "submit" ? f.current : undefined,
           };
-          await tx.insert(learningTable).values(owned({
-            id: event.id,
-            kind: "committee",
-            record: entry,
-            dealId: id,
-            at,
-          }));
+          await tx.insert(learningTable).values(
+            owned({
+              id: event.id,
+              kind: "committee",
+              record: entry,
+              dealId: id,
+              at,
+            }),
+          );
           await tx
             .update(dealsTable)
             .set({

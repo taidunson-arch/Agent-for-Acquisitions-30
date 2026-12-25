@@ -2,7 +2,7 @@ import { Link, useLocation, Route, Switch, Redirect } from "wouter";
 import { ArrowUpRight, Landmark, LockKeyhole } from "lucide-react";
 import { useAuth, useClerk } from "@clerk/react";
 import { useGetAccess, useListDeals } from "@workspace/api-client-react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { Login, Register } from "../committee/session";
 import { Identity, useIdentity } from "./identity";
@@ -158,8 +158,8 @@ function Private({ children }: { children: ReactNode }) {
       gcTime: 0,
       retry: false,
       refetchOnMount: "always",
-      refetchInterval: 30000,
-      refetchOnWindowFocus: "always",
+      staleTime: 15000,
+      refetchOnWindowFocus: true,
     },
   });
   if (access.isError)
@@ -196,14 +196,22 @@ function Private({ children }: { children: ReactNode }) {
   );
 }
 function PrivateCache({ children }: { children: ReactNode }) {
+  const outside=useQueryClient();
+  const {userId}=useAuth();
+  const check=(error:unknown)=>{
+    const status=(error as {status?:number})?.status;
+    if(status===401 || status===403) void outside.invalidateQueries({queryKey:["/api/access",userId]});
+  };
   const [client] = useState(
     () =>
       new QueryClient({
+        queryCache:new QueryCache({onError:check}),
+        mutationCache:new MutationCache({onError:check}),
         defaultOptions: {
           queries: {
             retry: false,
             staleTime: 15000,
-            refetchOnWindowFocus: true,
+            refetchOnWindowFocus: false,
           },
         },
       }),

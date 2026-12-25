@@ -1,9 +1,9 @@
-import {inFirm,owned,principal} from '../lib/access';
+import { inFirm, owned, principal } from "../lib/access";
 import { randomUUID } from "node:crypto";
 import { learningTable } from "@workspace/db";
 import { Router } from "express";
 import { createHash } from "node:crypto";
-import { eq, and } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import {
   db,
   dealsTable,
@@ -70,156 +70,180 @@ function date(s: string) {
 }
 const fail = (status: number, error: string) => ({ status, body: { error } });
 async function file(id: string, edit?: ExecutionEdit) {
-  return db.transaction(async (tx) => {
-    const [d] = await tx
-      .select()
-      .from(dealsTable)
-      .where(inFirm(dealsTable, eq(dealsTable.id, id)))
-      .for("update");
-    if (!d) return fail(404, "Deal not found");
-    const b = await resolveBuyBox(
-      d.buyBoxId,
-      d.strategy,
-      await tx.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
-    );
-    const [saved] = await tx
-      .select()
-      .from(executionTable)
-      .where(inFirm(executionTable, eq(executionTable.dealId, id)));
-    const checklist = await tx
-      .select()
-      .from(ddChecklistItemsTable)
-      .where(inFirm(ddChecklistItemsTable, eq(ddChecklistItemsTable.dealId, id)))
-      .orderBy(ddChecklistItemsTable.id)
-      .for("update");
-    const docs = await tx
-      .select({ id: dealDocumentsTable.id, kind: dealDocumentsTable.docType })
-      .from(dealDocumentsTable)
-      .where(inFirm(dealDocumentsTable, eq(dealDocumentsTable.dealId, id)))
-      .orderBy(dealDocumentsTable.id);
-    const stamp = (version: number, items: unknown) =>
-      createHash("sha256")
-        .update(
-          JSON.stringify([
-            version,
-            d,
-            { ...b, updatedAt: undefined },
-            docs,
-            items,
-          ]),
-        )
-        .digest("hex");
-    const version = saved?.version ?? 0;
-    const current = GetExecutionResponse.parse({
-      revision: stamp(version, checklist),
-      plan: saved?.plan ?? initial(d),
-      checklist,
-      baseline: saved?.baseline ?? [],
-      lockedAt: saved?.lockedAt ?? "",
-    });
-    if (!edit) return { status: 200, body: current };
-    if (edit.revision !== current.revision)
-      return fail(
-        409,
-        "Execution or underwriting changed. Reload before saving.",
+  return db.transaction(
+    async (tx) => {
+      const dealQuery = tx
+        .select()
+        .from(dealsTable)
+        .where(inFirm(dealsTable, eq(dealsTable.id, id)));
+      const [d] = await (edit ? dealQuery.for("update") : dealQuery);
+      if (!d) return fail(404, "Deal not found");
+      const b = await resolveBuyBox(
+        d.buyBoxId,
+        d.strategy,
+        await tx.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
       );
-    const { plan, lock } = edit;
-    if (
-      !validTerms(plan.terms) ||
-      plan.deposit > plan.terms.price ||
-      plan.rounds.some((x) => !date(x.date) || !validTerms(x.terms))
-    )
-      return fail(400, "Check offer terms, dates and deposit.");
-    if (
-      plan.steps.some(
-        (x) =>
-          !x.title.trim() ||
-          (x.due && !date(x.due)) ||
-          (x.dependency &&
-            !["om", "rent_roll", "t12"].includes(x.dependency)) ||
-          (x.done &&
-            (!x.owner.trim() ||
-              !x.due ||
-              (x.dependency && !docs.some((y) => y.kind === x.dependency)))),
-      )
-    )
-      return fail(
-        400,
-        "Completed steps need a valid date, owner and any required document.",
-      );
-    if (
-      edit.checklist.length !== checklist.length ||
-      edit.checklist.some(
-        (x, i) =>
-          x.id !== checklist[i].id ||
-          x.dealId !== id ||
-          x.title !== checklist[i].title ||
-          x.category !== checklist[i].category ||
-          (x.dueDate && !date(x.dueDate)) ||
-          x.owner.length > 150 ||
-          (x.notes?.length ?? 0) > 5000,
-      )
-    )
-      return fail(400, "Check diligence assignments and deadlines.");
-    if (lock && current.lockedAt) return fail(409, "Baseline already locked.");
-    const baseline = lock
-      ? runCoreDcf(
-          effectiveRents({
-            ...d.assumptions,
-            ltcPct: Math.min(d.assumptions.ltcPct, b.maxLtcPct),
-          }),
-          d.strategy,
-        ).cashFlows
-      : current.baseline;
-    if (
-      new Set(plan.actuals.map((x) => x.year)).size !== plan.actuals.length ||
-      plan.actuals.some((x) => x.year > baseline.length)
-    )
-      return fail(400, "Enter one actual per locked hold year.");
-    const lockedAt = lock ? new Date().toISOString() : current.lockedAt;
-    const record = { version: version + 1, plan, baseline, lockedAt };
-    await tx
-      .insert(executionTable)
-      .values(owned({ dealId: id, ...record }))
-      .onConflictDoUpdate({ target: executionTable.dealId, set: record });
-    if (JSON.stringify(plan.actuals) !== JSON.stringify(current.plan.actuals)) {
-      const at = new Date();
-      await tx
-        .insert(learningTable)
-        .values(owned({
-          id: randomUUID(),
-          dealId: id,
-          at,
-          kind: "outcome",
-          record: { dealId: id, at: at.toISOString(), actuals: plan.actuals },
-        }));
-    }
-    for (const x of edit.checklist) {
-      const { status, owner, dueDate, notes } = x;
-      await tx
-        .update(ddChecklistItemsTable)
-        .set({ status, owner, dueDate, notes })
+      const [saved] = await tx
+        .select()
+        .from(executionTable)
+        .where(inFirm(executionTable, eq(executionTable.dealId, id)));
+      const checkQuery = tx
+        .select()
+        .from(ddChecklistItemsTable)
         .where(
-          inFirm(ddChecklistItemsTable, and(
-            eq(ddChecklistItemsTable.dealId, id),
-            eq(ddChecklistItemsTable.id, x.id),
-          )),
+          inFirm(ddChecklistItemsTable, eq(ddChecklistItemsTable.dealId, id)),
+        )
+        .orderBy(ddChecklistItemsTable.id);
+      const checklist = await (edit ? checkQuery.for("update") : checkQuery);
+      const docs = await tx
+        .select({ id: dealDocumentsTable.id, kind: dealDocumentsTable.docType })
+        .from(dealDocumentsTable)
+        .where(inFirm(dealDocumentsTable, eq(dealDocumentsTable.dealId, id)))
+        .orderBy(dealDocumentsTable.id);
+      const stamp = (version: number, items: unknown) =>
+        createHash("sha256")
+          .update(
+            JSON.stringify([
+              version,
+              d,
+              { ...b, updatedAt: undefined },
+              docs,
+              items,
+            ]),
+          )
+          .digest("hex");
+      const version = saved?.version ?? 0;
+      const current = GetExecutionResponse.parse({
+        revision: stamp(version, checklist),
+        plan: saved?.plan ?? initial(d),
+        checklist,
+        baseline: saved?.baseline ?? [],
+        lockedAt: saved?.lockedAt ?? "",
+      });
+      if (!edit) return { status: 200, body: current };
+      if (edit.revision !== current.revision)
+        return fail(
+          409,
+          "Execution or underwriting changed. Reload before saving.",
         );
-    }
-    const updated = await tx
-      .select()
-      .from(ddChecklistItemsTable)
-      .where(inFirm(ddChecklistItemsTable, eq(ddChecklistItemsTable.dealId, id)))
-      .orderBy(ddChecklistItemsTable.id);
-    return {
-      status: 200,
-      body: GetExecutionResponse.parse({
-        ...record,
-        revision: stamp(record.version, updated),
-        checklist: updated,
-      }),
-    };
-  });
+      const { plan, lock } = edit;
+      if (
+        !validTerms(plan.terms) ||
+        plan.deposit > plan.terms.price ||
+        plan.rounds.some((x) => !date(x.date) || !validTerms(x.terms))
+      )
+        return fail(400, "Check offer terms, dates and deposit.");
+      if (
+        plan.steps.some(
+          (x) =>
+            !x.title.trim() ||
+            (x.due && !date(x.due)) ||
+            (x.dependency &&
+              !["om", "rent_roll", "t12"].includes(x.dependency)) ||
+            (x.done &&
+              (!x.owner.trim() ||
+                !x.due ||
+                (x.dependency && !docs.some((y) => y.kind === x.dependency)))),
+        )
+      )
+        return fail(
+          400,
+          "Completed steps need a valid date, owner and any required document.",
+        );
+      if (
+        edit.checklist.length !== checklist.length ||
+        edit.checklist.some(
+          (x, i) =>
+            x.id !== checklist[i].id ||
+            x.dealId !== id ||
+            x.title !== checklist[i].title ||
+            x.category !== checklist[i].category ||
+            (x.dueDate && !date(x.dueDate)) ||
+            x.owner.length > 150 ||
+            (x.notes?.length ?? 0) > 5000,
+        )
+      )
+        return fail(400, "Check diligence assignments and deadlines.");
+      if (lock && current.lockedAt)
+        return fail(409, "Baseline already locked.");
+      const baseline = lock
+        ? runCoreDcf(
+            effectiveRents({
+              ...d.assumptions,
+              ltcPct: Math.min(d.assumptions.ltcPct, b.maxLtcPct),
+            }),
+            d.strategy,
+          ).cashFlows
+        : current.baseline;
+      if (
+        new Set(plan.actuals.map((x) => x.year)).size !== plan.actuals.length ||
+        plan.actuals.some((x) => x.year > baseline.length)
+      )
+        return fail(400, "Enter one actual per locked hold year.");
+      const lockedAt = lock ? new Date().toISOString() : current.lockedAt;
+      const record = { version: version + 1, plan, baseline, lockedAt };
+      await tx
+        .insert(executionTable)
+        .values(owned({ dealId: id, ...record }))
+        .onConflictDoUpdate({ target: executionTable.dealId, set: record });
+      if (
+        JSON.stringify(plan.actuals) !== JSON.stringify(current.plan.actuals)
+      ) {
+        const at = new Date();
+        await tx.insert(learningTable).values(
+          owned({
+            id: randomUUID(),
+            dealId: id,
+            at,
+            kind: "outcome",
+            record: { dealId: id, at: at.toISOString(), actuals: plan.actuals },
+          }),
+        );
+      }
+      const changed = edit.checklist
+        .map((x, i) => ({
+          ...x,
+          dueDate: x.dueDate === undefined ? checklist[i].dueDate : x.dueDate,
+          notes: x.notes === undefined ? checklist[i].notes : x.notes,
+        }))
+        .filter((x, i) => {
+          const prior = checklist[i];
+          return (
+            x.status !== prior.status ||
+            x.owner !== prior.owner ||
+            x.dueDate !== prior.dueDate ||
+            x.notes !== prior.notes
+          );
+        });
+      if (changed.length) {
+        const table = ddChecklistItemsTable;
+        await tx.execute(sql`update ${table} set
+        status = changes.status, owner = changes.owner,
+        due_date = changes."dueDate", notes = changes.notes
+        from jsonb_to_recordset(${JSON.stringify(changed)}::jsonb)
+          as changes(id text, status text, owner text, "dueDate" text, notes text)
+        where ${inFirm(table, eq(table.dealId, id))} and ${table.id}=changes.id`);
+      }
+      const updated = await tx
+        .select()
+        .from(ddChecklistItemsTable)
+        .where(
+          inFirm(ddChecklistItemsTable, eq(ddChecklistItemsTable.dealId, id)),
+        )
+        .orderBy(ddChecklistItemsTable.id);
+      return {
+        status: 200,
+        body: GetExecutionResponse.parse({
+          ...record,
+          revision: stamp(record.version, updated),
+          checklist: updated,
+        }),
+      };
+    },
+    edit
+      ? undefined
+      : { isolationLevel: "repeatable read", accessMode: "read only" },
+  );
 }
 router.get("/deals/:id/execution", async (req, res) => {
   const r = await file(req.params.id);

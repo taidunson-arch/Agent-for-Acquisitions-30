@@ -1,7 +1,9 @@
 import {inFirm,owned,principal} from '../lib/access';
-import {committee,confirmed,closeApproved} from "./committee";
+import {committee,confirmed,closeApproved,approvalRecords,signedGrids} from "./committee";
 import {learningTable} from "@workspace/db";
-import {and} from "drizzle-orm";
+import { computedCache } from "../lib/portfolioCache";
+import { setImmediate as yieldLoop } from "node:timers/promises";
+import {and,getTableColumns} from "drizzle-orm";
 import learning from "./learning";
 import risk from "./risk";
 import {resolveBuyBox} from "./buyBox";
@@ -22,7 +24,7 @@ import {
   dealDocumentsTable,
   dealCompsTable,
   ddChecklistItemsTable,
-  type BuyBoxRow,
+  type BuyBoxRow, type DealCompRow, type DealDocumentRow, type DdChecklistItemRow,
   type DealRow,
 } from "@workspace/db";
 import {
@@ -39,7 +41,7 @@ import {
   UpdateBuyBoxBody,
 } from "@workspace/api-zod";
 import {
-  buildUnderwritingReport,
+  headline, buildUnderwritingReport,
   generateIcMemoAndLoi,
 } from "../lib/underwritingEngine";
 import { parseRealEstateDocument } from "../lib/documentParser";
@@ -79,41 +81,32 @@ function serializeBuyBox(b: BuyBoxRow) {
   };
 }
 
-async function assembleDealDetail(dealId: string, store:Pick<typeof db,"select">=db,raw=false) {
-  const [deal] = await store
-    .select()
-    .from(dealsTable)
-    .where(inFirm(dealsTable, eq(dealsTable.id, dealId)));
-  if (!deal) return null;
+const {rawContent: _raw, ...documentColumns}=getTableColumns(dealDocumentsTable);
+const reports=computedCache<ReturnType<typeof buildUnderwritingReport>>(48);
+const stressRows=computedCache<ReturnType<typeof candidate>>(512);
+const summariesCache=computedCache<ReturnType<typeof summarize>>(1024);
+export function clearPortfolioCaches(){reports.clear();stressRows.clear();summariesCache.clear()}
+const snapshot={isolationLevel:'repeatable read',accessMode:'read only'} as const;
 
-  const [allDeals, allBuyBoxes, documents, comps, checklist] =
-    await Promise.all([
-      store.select().from(dealsTable).where(inFirm(dealsTable)),
-      store.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
-      store
-        .select()
-        .from(dealDocumentsTable)
-        .where(inFirm(dealDocumentsTable, eq(dealDocumentsTable.dealId, dealId)))
-        .orderBy(desc(dealDocumentsTable.uploadedAt),dealDocumentsTable.id),
-      store
-        .select()
-        .from(dealCompsTable)
-        .where(inFirm(dealCompsTable, eq(dealCompsTable.dealId, dealId))).orderBy(dealCompsTable.id),
-      store
-        .select()
-        .from(ddChecklistItemsTable)
-        .where(inFirm(ddChecklistItemsTable, eq(ddChecklistItemsTable.dealId, dealId))).orderBy(ddChecklistItemsTable.id),
-    ]);
-
-  const buyBox = await resolveBuyBox(deal.buyBoxId, deal.strategy, allBuyBoxes);
-  const report = buildUnderwritingReport({
-    deal,
-    buyBox,
-    documents,
-    allDeals,
-    compsCount: comps.length,
-  });
-
+async function assembleDealDetail(dealId:string, store?:Pick<typeof db,'select'>,raw=false):Promise<ReturnType<typeof serializeDetail>|null>{
+  if(!store)return db.transaction(tx=>assembleDealDetail(dealId,tx,raw),snapshot);
+  const allDeals=await store.select().from(dealsTable).where(inFirm(dealsTable));
+  const deal=allDeals.find(d=>d.id===dealId);
+  if(!deal)return null;
+  const buyBox=await resolveBuyBox(deal.buyBoxId,deal.strategy,await store.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)));
+  const documents=await store.select(documentColumns).from(dealDocumentsTable).where(inFirm(dealDocumentsTable,eq(dealDocumentsTable.dealId,dealId))).orderBy(desc(dealDocumentsTable.uploadedAt),dealDocumentsTable.id);
+  const comps=await store.select().from(dealCompsTable).where(inFirm(dealCompsTable,eq(dealCompsTable.dealId,dealId))).orderBy(dealCompsTable.id);
+  const checklist=await store.select().from(ddChecklistItemsTable).where(inFirm(ddChecklistItemsTable,eq(ddChecklistItemsTable.dealId,dealId))).orderBy(ddChecklistItemsTable.id);
+  const inputs={deal,buyBox,documents,allDeals,compsCount:comps.length};
+  const report=raw ? buildUnderwritingReport(inputs) : {...reports.get(inputs,()=>buildUnderwritingReport(inputs)),generatedAt:new Date().toISOString()};
+  const detail=serializeDetail(deal,documents,comps,checklist,report);
+  if(!raw && deal.stage==='ic_approved'){
+    const records=await approvalRecords(store,[dealId]);
+    if(!confirmed(detail,buyBox,records.get(dealId)??[])) detail.stage='due_diligence';
+  }
+  return detail;
+}
+function serializeDetail(deal:DealRow, documents:Omit<DealDocumentRow,'rawContent'>[],comps:DealCompRow[],checklist:DdChecklistItemRow[],report:ReturnType<typeof buildUnderwritingReport>){
   return {
     id: deal.id,
     dealName: deal.dealName,
@@ -122,7 +115,7 @@ async function assembleDealDetail(dealId: string, store:Pick<typeof db,"select">
     submarket: deal.submarket,
     assetType: deal.assetType,
     strategy: deal.strategy,
-    stage: !raw && deal.stage==="ic_approved" && !await confirmed(deal.id,assembleDealDetail)?"due_diligence":deal.stage,
+    stage: deal.stage,
     sponsorName: deal.sponsorName,
     brokerName: deal.brokerName,
     buyBoxId: deal.buyBoxId,
@@ -174,27 +167,13 @@ async function assembleDealDetail(dealId: string, store:Pick<typeof db,"select">
   };
 }
 
-async function buildDealSummaries(deals: DealRow[]) {
-  const [allBuyBoxes, allDocs, allComps, allChecklist] = await Promise.all([
-    db.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
-    db.select().from(dealDocumentsTable).where(inFirm(dealDocumentsTable)).orderBy(desc(dealDocumentsTable.uploadedAt),dealDocumentsTable.id),
-    db.select().from(dealCompsTable).where(inFirm(dealCompsTable)),
-    db.select().from(ddChecklistItemsTable).where(inFirm(ddChecklistItemsTable)),
-  ]);
-
-  return Promise.all(
-    deals.map(async (deal) => {
-      const docs = allDocs.filter((d) => d.dealId === deal.id);
-      const comps = allComps.filter((c) => c.dealId === deal.id);
-      const checks = allChecklist.filter((c) => c.dealId === deal.id);
-      const buyBox = await resolveBuyBox(deal.buyBoxId, deal.strategy, allBuyBoxes);
-      const report = buildUnderwritingReport({
-        deal,
-        buyBox,
-        documents: docs,
-        allDeals: deals,
-        compsCount: comps.length,
-      });
+type Related={docs:Omit<DealDocumentRow,'rawContent'>[];comps:DealCompRow[];checks:DdChecklistItemRow[]};
+function summarize(deal:DealRow,buyBox:BuyBoxRow,{docs,comps,checks}:Related,deals:DealRow[],records:{kind:string;record:unknown}[]){
+  const inputs={deal,buyBox,documents:docs,allDeals:deals,compsCount:comps.length};
+  const grids=deal.stage==='ic_approved'?signedGrids(records):undefined;
+  const full=grids?buildUnderwritingReport(inputs,grids):null;
+  const stage=deal.stage==='ic_approved' && (!full || !confirmed(serializeDetail(deal,docs,comps,checks,full),buyBox,records))?'due_diligence':deal.stage;
+  const report=full??headline(inputs);
       const openFlagsCount =
         checks.filter((c) => c.status === "flagged").length +
         report.reconciliation.filter(
@@ -209,7 +188,7 @@ async function buildDealSummaries(deals: DealRow[]) {
         submarket: deal.submarket,
         assetType: deal.assetType,
         strategy: deal.strategy,
-        stage: deal.stage==="ic_approved" && !await confirmed(deal.id,assembleDealDetail)?"due_diligence":deal.stage,
+        stage: stage,
         sponsorName: deal.sponsorName,
         units: deal.assumptions.units,
         askingPrice: deal.assumptions.askingPrice,
@@ -226,9 +205,34 @@ async function buildDealSummaries(deals: DealRow[]) {
         openFlagsCount,
         updatedAt: deal.updatedAt.toISOString(),
       };
-    }),
-  );
 }
+async function buildDealSummaries(){
+  const {deals,boxes,docs,comps,checks,approvals}=await db.transaction(async tx=>{
+    const deals=await tx.select().from(dealsTable).where(inFirm(dealsTable)).orderBy(desc(dealsTable.updatedAt),dealsTable.id);
+    const boxes=await tx.select().from(buyBoxesTable).where(inFirm(buyBoxesTable));
+    const docs=await tx.select(documentColumns).from(dealDocumentsTable).where(inFirm(dealDocumentsTable)).orderBy(desc(dealDocumentsTable.uploadedAt),dealDocumentsTable.id);
+    const comps=await tx.select().from(dealCompsTable).where(inFirm(dealCompsTable)).orderBy(dealCompsTable.id);
+    const checks=await tx.select().from(ddChecklistItemsTable).where(inFirm(ddChecklistItemsTable)).orderBy(ddChecklistItemsTable.id);
+    const approvals=await approvalRecords(tx,deals.filter(d=>d.stage==='ic_approved').map(d=>d.id));
+    return {deals,boxes,docs,comps,checks,approvals};
+  },snapshot);
+  const byDeal=new Map<string,Related>();
+  for(const d of deals)byDeal.set(d.id,{docs:[],comps:[],checks:[]});
+  for(const d of docs)byDeal.get(d.dealId)?.docs.push(d);
+  for(const c of comps)byDeal.get(c.dealId)?.comps.push(c);
+  for(const c of checks)byDeal.get(c.dealId)?.checks.push(c);
+  const portfolio=approvals.size?crypto.createHash('sha256').update(JSON.stringify(deals)).digest('hex'):null;
+  const result=[];
+  for(const d of deals){
+    const box=await resolveBuyBox(d.buyBoxId,d.strategy,boxes);
+    const related=byDeal.get(d.id)!;
+    const history=approvals.get(d.id)??[];
+    result.push(summariesCache.get([d,box,related,history,d.stage==='ic_approved'?portfolio:null],()=>summarize(d,box,related,deals,history)));
+    await yieldLoop();
+  }
+  return result;
+}
+
 
 // ── Portfolio Summary ──────────────────────────────────────────────────
 router.post("/portfolio/stress", async (req, res): Promise<void> => {
@@ -241,19 +245,22 @@ router.post("/portfolio/stress", async (req, res): Promise<void> => {
     db.select().from(dealsTable).where(inFirm(dealsTable)), db.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
     db.select({dealId: ddChecklistItemsTable.dealId}).from(ddChecklistItemsTable).where(inFirm(ddChecklistItemsTable, eq(ddChecklistItemsTable.status, "flagged"))),
   ]);
-  const rows = await Promise.all(deals.filter(d => d.stage !== "passed").map(async d =>
-    candidate(d, await resolveBuyBox(d.buyBoxId, d.strategy, boxes), input.data, flags.filter(f=>f.dealId===d.id).length)
-  ));
+  const rows=[];
+  const counts=new Map<string,number>();
+  for(const flag of flags)counts.set(flag.dealId,(counts.get(flag.dealId)??0)+1);
+  for(const d of deals){
+    if(d.stage==='passed') continue;
+    const box=await resolveBuyBox(d.buyBoxId,d.strategy,boxes);
+    const count=counts.get(d.id)??0;
+    rows.push(stressRows.get([d,box,input.data,count],()=>candidate(d,box,input.data,count)));
+    await yieldLoop();
+  }
   res.json(StressPortfolioResponse.parse(rows));
 });
 
 router.get("/portfolio/summary", async (_req, res, next) => {
   try {
-    const allDeals = await db
-      .select()
-      .from(dealsTable).where(inFirm(dealsTable))
-      .orderBy(desc(dealsTable.updatedAt));
-    const summaries = await buildDealSummaries(allDeals);
+    const summaries = await buildDealSummaries();
     const active = summaries.filter((d) => d.stage !== "passed");
 
     const totalPipelineBasis = active.reduce(
@@ -355,11 +362,7 @@ router.get("/portfolio/summary", async (_req, res, next) => {
 // ── Deals CRUD ─────────────────────────────────────────────────────────
 router.get("/deals", async (req, res, next) => {
   try {
-    const allDeals = await db
-      .select()
-      .from(dealsTable).where(inFirm(dealsTable))
-      .orderBy(desc(dealsTable.updatedAt));
-    let summaries = await buildDealSummaries(allDeals);
+    let summaries = await buildDealSummaries();
 
     const stage = typeof req.query.stage === "string" ? req.query.stage : "";
     const strategy =
@@ -797,7 +800,7 @@ router.post("/deals/:id/underwrite", async (req, res, next) => {
       db.select().from(dealsTable).where(inFirm(dealsTable)),
       db.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
       db
-        .select()
+        .select(documentColumns)
         .from(dealDocumentsTable)
         .where(inFirm(dealDocumentsTable, eq(dealDocumentsTable.dealId, deal.id))).orderBy(desc(dealDocumentsTable.uploadedAt),dealDocumentsTable.id),
       db

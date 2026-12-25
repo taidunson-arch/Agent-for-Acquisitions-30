@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  getListBuyBoxesQueryKey, getGetLearningQueryKey,
   useListBuyBoxes,
   usePublishPolicyVersion,
   type BuyBox,
@@ -44,7 +45,8 @@ function Proposal({ box, data }: { box: BuyBox; data: LearningReport }) {
             onSuccess: () => {
               el.reset();
               set(String(box.minDscr));
-              qc.invalidateQueries();
+              qc.invalidateQueries({queryKey:getListBuyBoxesQueryKey()});
+              qc.invalidateQueries({queryKey:getGetLearningQueryKey()});
             },
           },
         );

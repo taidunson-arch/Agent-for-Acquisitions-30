@@ -115,7 +115,7 @@ export default function Strategy() {
     queryKey: ["stress-v1", input],
     queryFn: ({ signal }) => stressPortfolio(input, { signal }),
     retry: 1,
-    staleTime: 0,
+    staleTime: 30000,
   });
   const feeds = useQueries({
     queries: keys.map((k) =>

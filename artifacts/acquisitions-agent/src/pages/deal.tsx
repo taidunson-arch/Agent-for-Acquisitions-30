@@ -1,10 +1,11 @@
+import { markPortfolioChanged, refreshDeal } from "@/lib/refresh";
 import {validationMessage} from "@/lib/validation";
 import {marketKey} from "@/lib/market";
 import {Partnership,partnershipIssue} from "@/components/partnership";
 import {MonthlyPlan,monthlyIssue} from "@/components/monthly-plan";
 import { BidCalculator } from "@/components/bid-calculator";
 import { DealAnalyst } from "@/components/deal-analyst";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGetDeal, getGetDealQueryKey, useUpdateDeal, useRunUnderwriting, useListBuyBoxes, getListDealsQueryKey, getGetPortfolioSummaryQueryKey } from "@workspace/api-client-react";
@@ -27,6 +28,13 @@ const GROUPS: [string, [Exclude<keyof DealAssumptions,"operatingPlan"|"partnersh
 ];
 const TABS = [["verdict", "Verdict"], ["dcf", "DCF & Debt"], ["waterfall", "Waterfall"], ["scenarios", "Scenarios"], ["docs", "Docs & Verification"], ["comps", "Comps"], ["checklist", "Diligence"]] as const;
 
+// Immutable edits share untouched schedules. Stop as soon as an edited value differs.
+function sameInputs(a:unknown,b:unknown):boolean {
+  if(Object.is(a,b)) return true;
+  if(!a || !b || typeof a!=="object" || typeof b!=="object" || Array.isArray(a)!==Array.isArray(b)) return false;
+  const keys=Object.keys(a);
+  return keys.length===Object.keys(b).length && keys.every(k=>Object.hasOwn(b,k) && sameInputs(Reflect.get(a,k),Reflect.get(b,k)));
+}
 export default function DealPage() {
   const [,navigate]=useLocation();
   const { id = "" } = useParams<{ id: string }>();
@@ -45,14 +53,16 @@ export default function DealPage() {
 
   useEffect(() => { if (deal && init.current !== deal.id) { init.current = deal.id; setA(deal.assumptions); setPreview(null); } }, [deal]);
 
+  const dirty = useMemo(() => !!deal && !!a && !sameInputs(a,deal.assumptions),[a,deal?.assumptions]);
+  const reviewKey=useMemo(()=>deal ? JSON.stringify([id,deal.updatedAt,deal.documents,deal.comps,deal.checklist,deal.report.buyBoxVersion,deal.report.metrics,deal.report.portfolioChecks,deal.report.bidAnalysis]) : id,[id,deal]);
   if (isError) return <ErrorState title="Deal file unavailable" message="This deal may have been removed, or the underwriting service is unreachable." onRetry={() => refetch()} />;
   if (isLoading || !deal || !a) return (
     <div className="space-y-4"><Sk className="h-4 w-40" /><Sk className="h-12 w-2/3" /><Sk className="h-20" /><div className="grid lg:grid-cols-[300px_1fr] gap-5"><Sk className="h-[600px]" /><Sk className="h-[600px]" /></div></div>);
 
   const r = preview ?? deal.report;
   const m = r.metrics;
-  const dirty = JSON.stringify(a) !== JSON.stringify(deal.assumptions);
-  const after = (msg: string) => { qc.invalidateQueries({ queryKey: getGetDealQueryKey(id) }); qc.invalidateQueries({ queryKey: getListDealsQueryKey() }); qc.invalidateQueries({ queryKey: getGetPortfolioSummaryQueryKey() }); setPulse((p) => p + 1); toast({ title: msg }); };
+
+  const after = (msg: string) => { markPortfolioChanged(qc); void refreshDeal(qc,id); setPulse((p) => p + 1); toast({ title: msg }); };
   const patch = (data: Parameters<typeof update.mutate>[0]["data"], msg: string) => update.mutate({ id, data }, { onSuccess: (d) => { qc.setQueryData(getGetDealQueryKey(id), d); setPreview(null); setA(d.assumptions); after(msg); }, onError: e => toast({ title: "Save failed", description: validationMessage(e), variant: "destructive" }) });
   const busy = run.isPending || update.isPending;
   const reset = () => { setA(deal.assumptions); setPreview(null); };
@@ -144,7 +154,7 @@ export default function DealPage() {
       <MonthlyPlan key={id} a={a} change={change} dirty={dirty} preview={!!preview} run={runPreview} save={save} reset={reset} busy={busy} flows={r.monthlyFlows}/>
       <Partnership key={`partnership-${id}`} a={a} change={change} w={r.waterfall} dirty={dirty} preview={!!preview} run={runPreview} save={save} reset={reset} busy={busy} issue={issue}/>
       <BidCalculator report={r} values={a} box={boxes?.find(b=>b.versionTag===r.buyBoxVersion)} change={change} solve={runPreview} save={save} reset={reset} dirty={dirty} preview={!!preview} busy={busy} />
-      <DealAnalyst key={JSON.stringify([id,deal.updatedAt,deal.documents,deal.comps,deal.checklist,deal.report.buyBoxVersion,deal.report.metrics,deal.report.portfolioChecks,deal.report.bidAnalysis])} id={id} name={deal.dealName} unsaved={dirty || update.isPending} />
+      <DealAnalyst key={reviewKey} id={id} name={deal.dealName} unsaved={dirty || update.isPending} />
 
       <div className="grid lg:grid-cols-[290px_1fr] gap-5 items-start">
         <aside className="panel lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] flex flex-col">

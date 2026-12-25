@@ -1,5 +1,5 @@
 import {
-  pgTable,
+  index, pgTable,
   text,
   integer,
   doublePrecision,
@@ -86,7 +86,7 @@ export const buyBoxesTable = pgTable("buy_boxes", {
   negotiateScore: integer("negotiate_score").notNull().default(52),
   isDefault: boolean("is_default").notNull().default(false),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+}, (t) => [index("buy_boxes_by_firm").on(t.firm)]);
 
 export const dealsTable = pgTable("deals", {
   firm: text("firm").notNull().default("primary"),
@@ -107,7 +107,7 @@ export const dealsTable = pgTable("deals", {
   assumptions: jsonb("assumptions").$type<DealAssumptionsRecord>().notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+}, (t) => [index("deals_by_firm_updated_at").on(t.firm, t.updatedAt)]);
 
 export const dealDocumentsTable = pgTable("deal_documents", {
   firm: text("firm").notNull().default("primary"),
@@ -129,7 +129,7 @@ export const dealDocumentsTable = pgTable("deal_documents", {
   redFlags: jsonb("red_flags").$type<string[]>().notNull().default([]),
   summary: text("summary").notNull(),
   uploadedAt: timestamp("uploaded_at").notNull().defaultNow(),
-});
+}, (t) => [index("deal_documents_by_firm_deal_id").on(t.firm, t.dealId)]);
 
 export const dealCompsTable = pgTable("deal_comps", {
   firm: text("firm").notNull().default("primary"),
@@ -146,7 +146,7 @@ export const dealCompsTable = pgTable("deal_comps", {
   avgRent: doublePrecision("avg_rent").notNull(),
   saleDate: text("sale_date").notNull(),
   source: text("source").notNull().default("Verified Comp"),
-});
+}, (t) => [index("deal_comps_by_firm_deal_id").on(t.firm, t.dealId)]);
 
 export const ddChecklistItemsTable = pgTable("dd_checklist_items", {
   firm: text("firm").notNull().default("primary"),
@@ -160,7 +160,7 @@ export const ddChecklistItemsTable = pgTable("dd_checklist_items", {
   owner: text("owner").notNull().default("Acquisitions"),
   dueDate: text("due_date"),
   notes: text("notes"),
-});
+}, (t) => [index("dd_checklist_items_by_firm_deal_id").on(t.firm, t.dealId)]);
 
 export type BuyBoxRow = typeof buyBoxesTable.$inferSelect;
 export type DealRow = typeof dealsTable.$inferSelect;

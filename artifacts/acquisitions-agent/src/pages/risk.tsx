@@ -65,7 +65,7 @@ function Lab({ deals, id }: { deals: DealSummary[]; id?: string }) {
     queryKey: ["risk", run],
     queryFn: ({ signal }) => simulateRisk(run, { signal }),
     enabled: !!run.ids.length,
-    staleTime: 0,
+    staleTime: 30000,
     retry: false,
     gcTime: 60000,
   });

@@ -1,3 +1,4 @@
+import { markPortfolioChanged } from "@/lib/refresh";
 import {useIdentity} from "../access/identity";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
@@ -32,7 +33,7 @@ export default function Pipeline() {
     if (!del) return;
     delMut.mutate({ id: del.id }, {
       onSuccess: () => {
-        qc.invalidateQueries({ queryKey: getListDealsQueryKey() });
+        markPortfolioChanged(qc); qc.invalidateQueries({ queryKey: getListDealsQueryKey() });
         qc.invalidateQueries({ queryKey: getGetPortfolioSummaryQueryKey() });
         setSel((s) => s.filter((x) => x !== del.id));
         toast({ title: "Deal removed", description: del.name });

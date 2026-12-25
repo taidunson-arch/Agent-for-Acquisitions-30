@@ -1,3 +1,4 @@
+import { markPortfolioChanged } from "@/lib/refresh";
 import {validationMessage} from "@/lib/validation";
 import { useState } from "react";
 import { useLocation } from "wouter";
@@ -37,7 +38,7 @@ export function NewDealDialog({ open, onOpenChange }: { open: boolean; onOpenCha
       { data: { ...f, submarket: f.submarket || undefined, sponsorName: f.sponsorName || undefined, brokerName: f.brokerName || undefined, buyBoxId: f.buyBoxId || undefined, stage: "intake", assumptions: a } },
       {
         onSuccess: (d) => {
-          qc.invalidateQueries({ queryKey: getListDealsQueryKey() });
+          markPortfolioChanged(qc); qc.invalidateQueries({ queryKey: getListDealsQueryKey() });
           qc.invalidateQueries({ queryKey: getGetPortfolioSummaryQueryKey() });
           toast({ title: "Deal underwritten", description: `${d.dealName} — ${d.report.verdict}` });
           onOpenChange(false);

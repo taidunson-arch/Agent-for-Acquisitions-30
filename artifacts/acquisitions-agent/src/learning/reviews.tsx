@@ -1,3 +1,4 @@
+import {refreshDeal} from "@/lib/refresh";
 import { useState } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -275,7 +276,7 @@ export function Brokers({ data, deal }: ReviewProps) {
   const scores = brokerScores(data.evidence);
   const [choice, pick] = useState(0);
   const claim = deal.claims[choice];
-  const refresh = () => qc.invalidateQueries();
+  const refresh = () => refreshDeal(qc,deal.id);
   const noi = deal.claims.filter((x) => x.metric === "NOI");
   return (
     <>

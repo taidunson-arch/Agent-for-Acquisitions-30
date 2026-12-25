@@ -1,3 +1,4 @@
+import { markPortfolioChanged } from "@/lib/refresh";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useListBuyBoxes, useCreateBuyBox, useUpdateBuyBox, getListBuyBoxesQueryKey } from "@workspace/api-client-react";
@@ -30,7 +31,7 @@ export default function BuyBoxes() {
     setF(b ? { name: b.name, versionTag: b.versionTag, strategy: b.strategy, minLeveredIrrPct: b.minLeveredIrrPct, minEquityMultiple: b.minEquityMultiple, minDevSpreadBps: b.minDevSpreadBps, minDscr: b.minDscr, maxLtcPct: b.maxLtcPct, maxMarketConcentrationCount: b.maxMarketConcentrationCount, maxAssetTypeConcentrationCount: b.maxAssetTypeConcentrationCount, strongAdvantageScore: b.strongAdvantageScore, negotiateScore: b.negotiateScore, isDefault: b.isDefault } : BLANK);
     setOpen(true);
   };
-  const done = (msg: string) => { qc.invalidateQueries({ queryKey: getListBuyBoxesQueryKey() }); toast({ title: msg, description: `${f.name} · ${f.versionTag}` }); setOpen(false); };
+  const done = (msg: string) => { markPortfolioChanged(qc); qc.invalidateQueries({ queryKey: getListBuyBoxesQueryKey() }); toast({ title: msg, description: `${f.name} · ${f.versionTag}` }); setOpen(false); };
   const err = () => toast({ title: "Save failed", variant: "destructive" });
   const save = () => edit ? update.mutate({ id: edit.id, data: f }, { onSuccess: () => done("Buy box revised"), onError: err }) : create.mutate({ data: f }, { onSuccess: () => done("Buy box published"), onError: err });
   const pending = create.isPending || update.isPending;

@@ -44,7 +44,7 @@ export default function Operations() {
   const { email, firm } = useIdentity();
   const [page, setPage] = useState(0),
     [tab, select] = useState(0);
-  const q = useGetOperations({ page }, { query: { staleTime: 0 } }),
+  const q = useGetOperations({ page }, { query: { staleTime: 10000 } }),
     save = useSetMembership(),
     record = useRecordReadiness();
   const data = q.data;

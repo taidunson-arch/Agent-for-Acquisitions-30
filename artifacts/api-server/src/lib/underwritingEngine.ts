@@ -465,12 +465,13 @@ export function runCoreDcf(
     exitCapDeltaPct?: number;
     hardCostDeltaPct?: number;
   },
+  schedule?: ReturnType<typeof operatingMonths>,
 ): CoreDcfOutput {
   const { monthlyFlows, annual, holdYears, closingCosts, hardCosts, softCosts, contingency, totalDevelopmentCost,
     exitCapPct, stabilizedNoi, y1Pgi, y1Opex, y1Capex, year1Noi, ltcConstrainedLoan,
     valuationBasis, ltvConstrainedLoan, dscrConstrainedLoan, debtYieldConstrainedLoan,
     binding, seniorLoan, totalEquity, ioAnnualDebtService, amortAnnualDebtService,
-    cashFlows, unleveredSeries, leveredSeries, totalOperatingCf, exitValuation } = projectDcf(a,strategy,overrides);
+    cashFlows, unleveredSeries, leveredSeries, totalOperatingCf, exitValuation } = projectDcf(a,strategy,overrides,schedule);
   const irr = monthlyFlows ? monthlyIrr : calculateIrrPct;
   const unleveredIrrPct = irr(unleveredSeries);
   const leveredIrrPct = irr(leveredSeries);
@@ -656,23 +657,25 @@ export function runCoreDcf(
   };
 }
 
-export function buildUnderwritingReport(params: {
+type ModelInputs = {
   deal: DealRow;
   assumptionsOverride?: DealAssumptionsRecord;
   buyBox: BuyBoxRow;
-  documents: DealDocumentRow[];
+  documents: Omit<DealDocumentRow, "rawContent">[];
   allDeals: DealRow[];
   compsCount: number;
-}) {
+};
+
+function baseCase(params: ModelInputs) {
   const { deal, buyBox, documents, allDeals, compsCount } = params;
   const requested = params.assumptionsOverride ?? deal.assumptions;
   const a = effectiveRents({...requested, ltcPct: Math.min(requested.ltcPct,buyBox.maxLtcPct)});
   const units = Math.max(1, a.units);
   const sqft = Math.max(1, a.totalSqft || units * 900);
 
-  const core = runCoreDcf(a, deal.strategy);
 
   const bidOps = a.operatingPlan?.enabled ? operatingMonths(a,a.rentGrowthPct,1) : undefined;
+  const core = runCoreDcf(a, deal.strategy, undefined, bidOps);
   const { ceiling: ceilingOffer, bidAnalysis } = reverseUnderwrite(a, buyBox,
     price => projectDcf({...a, askingPrice: price}, deal.strategy, undefined, bidOps), bidOps ? monthlyIrr : calculateIrrPct);
   const supportedOffer = ceilingOffer;
@@ -737,126 +740,6 @@ export function buildUnderwritingReport(params: {
   ) {
     verdict = "STRONG ADVANTAGE";
   }
-
-  const baseVerdictLine =
-    verdict === "STRONG ADVANTAGE"
-      ? `Clears ${buyBox.name} hurdles (${core.leveredIrrPct.toFixed(1)}% levered IRR, ${core.equityMultiple.toFixed(2)}x EMx, +${core.devSpreadBps} bps YoC spread). Advance to LOI and lock agency rate.`
-      : verdict === "NEGOTIATE"
-        ? `Workable at a retraded basis. Target $${(targetOffer / 1e6).toFixed(2)}M within the ${bidAnalysis.binding} limit.`
-        : `Fails ${buyBox.name} return or coverage gates (${core.leveredIrrPct.toFixed(1)}% IRR, ${core.stabilizedDscr.toFixed(2)}x DSCR). Pass and track for reprice.`;
-
-  const limitNote = `Not eligible for Strong Advantage: ${failedLimits.join("; ")}.`;
-  const verdictLine = !ceilingOffer ? `No bid. ${bidAnalysis.reason}` : a.askingPrice <= 0 ? 'Enter a positive asking price to evaluate a bid.' :
-    failedLimits.length === 0
-      ? baseVerdictLine
-      : verdict === "PASS"
-        ? `${baseVerdictLine} ${limitNote}`
-        : `${limitNote} Negotiate toward the $${(targetOffer / 1e6).toFixed(2)}M target.`;
-
-  // Bear / Base / Bull Scenarios
-  const bear = runCoreDcf(a, deal.strategy, {
-    rentGrowthDeltaPct: -1.5,
-    exitCapDeltaPct: 0.5,
-    hardCostDeltaPct: 12,
-  });
-  const bull = runCoreDcf(a, deal.strategy, {
-    rentGrowthDeltaPct: 1.25,
-    exitCapDeltaPct: -0.35,
-    hardCostDeltaPct: -5,
-  });
-
-  const scenarios = [
-    {
-      name: "Downside (Bear)",
-      rentGrowthPct: round2(a.rentGrowthPct - 1.5),
-      exitCapPct: round2(a.exitCapPct + 0.5),
-      hardCostDeltaPct: 12,
-      leveredIrrPct: bear.leveredIrrPct,
-      equityMultiple: bear.equityMultiple,
-      stabilizedYocPct: bear.stabilizedYocPct,
-      devSpreadBps: bear.devSpreadBps,
-      dscr: bear.stabilizedDscr,
-    },
-    {
-      name: "Underwritten (Base)",
-      rentGrowthPct: round2(a.rentGrowthPct),
-      exitCapPct: round2(a.exitCapPct),
-      hardCostDeltaPct: 0,
-      leveredIrrPct: core.leveredIrrPct,
-      equityMultiple: core.equityMultiple,
-      stabilizedYocPct: core.stabilizedYocPct,
-      devSpreadBps: core.devSpreadBps,
-      dscr: core.stabilizedDscr,
-    },
-    {
-      name: "Upside (Bull)",
-      rentGrowthPct: round2(a.rentGrowthPct + 1.25),
-      exitCapPct: round2(a.exitCapPct - 0.35),
-      hardCostDeltaPct: -5,
-      leveredIrrPct: bull.leveredIrrPct,
-      equityMultiple: bull.equityMultiple,
-      stabilizedYocPct: bull.stabilizedYocPct,
-      devSpreadBps: bull.devSpreadBps,
-      dscr: bull.stabilizedDscr,
-    },
-  ];
-
-  // 2D Sensitivity Matrix 1: Exit Cap vs Rent Growth
-  const exitCapRows = [-0.5, -0.25, 0, 0.25, 0.5].map((d) =>
-    round2(a.exitCapPct + d),
-  );
-  const rentGrowthCols = [-1.5, -0.75, 0, 0.75, 1.5].map((d) =>
-    round2(a.rentGrowthPct + d),
-  );
-  const sensitivityExitVsRent = {
-    title: "Levered IRR & EMx — Exit Cap Rate vs. Annual Rent Growth",
-    rowLabel: "Exit Cap %",
-    colLabel: "Rent Growth %",
-    rowValues: exitCapRows,
-    colValues: rentGrowthCols,
-    cells: exitCapRows.map((ec) =>
-      rentGrowthCols.map((rg) => {
-        const s = runCoreDcf(a, deal.strategy, {
-          exitCapDeltaPct: ec - a.exitCapPct,
-          rentGrowthDeltaPct: rg - a.rentGrowthPct,
-        });
-        return {
-          rowValue: ec,
-          colValue: rg,
-          leveredIrrPct: s.leveredIrrPct,
-          equityMultiple: s.equityMultiple,
-          devSpreadBps: s.devSpreadBps,
-          dscr: s.stabilizedDscr,
-        };
-      }),
-    ),
-  };
-
-  // 2D Sensitivity Matrix 2: Hard Cost / CapEx Overrun vs Exit Cap
-  const capexRows = [-10, 0, 10, 20];
-  const sensitivityCapexVsExit = {
-    title: "Development Spread & IRR — Hard Cost Variance vs. Exit Cap",
-    rowLabel: "Hard Cost Δ%",
-    colLabel: "Exit Cap %",
-    rowValues: capexRows,
-    colValues: exitCapRows,
-    cells: capexRows.map((hc) =>
-      exitCapRows.map((ec) => {
-        const s = runCoreDcf(a, deal.strategy, {
-          hardCostDeltaPct: hc,
-          exitCapDeltaPct: ec - a.exitCapPct,
-        });
-        return {
-          rowValue: hc,
-          colValue: ec,
-          leveredIrrPct: s.leveredIrrPct,
-          equityMultiple: s.equityMultiple,
-          devSpreadBps: s.devSpreadBps,
-          dscr: s.stabilizedDscr,
-        };
-      }),
-    ),
-  };
 
   // Real Cross-Document Reconciliation from parsed OM / Rent Roll / T-12
   const omDoc = documents.find((d) => d.docType === "om");
@@ -944,6 +827,177 @@ export function buildUnderwritingReport(params: {
     ),
   ];
 
+  // Rate freshness
+  const rateFreshnessBps = Math.round(
+    (a.ratePct - BENCHMARK_AGENCY_RATE_PCT) * 100,
+  );
+
+  // Verification Boundary Items
+  const critReconCount = reconciliation.filter(
+    (r) => r.severity === "critical" || r.severity === "warning",
+  ).length;
+  const missingDocs = ["om", "rent_roll", "t12"].filter(
+    (t) => !documents.some((d) => d.docType === t),
+  );
+
+  const coverage = 3 - missingDocs.length;
+  const canCompare = coverage >= 2 && reconciliation.some(r => r.severity !== "missing");
+  // Dynamic model confidence score
+  let modelConfidencePct = 62;
+  modelConfidencePct += coverage * 10;
+  if (compsCount >= 3) modelConfidencePct += 8;
+  if (Math.abs(rateFreshnessBps) <= 35) modelConfidencePct += 5;
+  modelConfidencePct -= critReconCount * 10;
+  modelConfidencePct = clamp(modelConfidencePct, 35, 96);
+
+  return {deal,buyBox,allDeals,compsCount,requested,a,units,sqft,core,bidOps,ceilingOffer,bidAnalysis,supportedOffer,targetOffer,openingOffer,spreadDollars,spreadPct,irrScore,devSpreadScore,dscrScore,basisSpreadScore,total,failedLimits,verdict,reconciliation,rateFreshnessBps,critReconCount,missingDocs,coverage,canCompare,modelConfidencePct};
+}
+
+export function headline(params: ModelInputs) {
+  const {core, verdict, total, modelConfidencePct, reconciliation} = baseCase(params);
+  return {metrics: core, verdict, scores:{total}, modelConfidencePct, reconciliation};
+}
+
+type Grids = Pick<import("@workspace/api-zod").UnderwritingReport, "sensitivityExitVsRent"|"sensitivityCapexVsExit">;
+export function buildUnderwritingReport(params: ModelInputs, signedGrids?: Grids) {
+  const {deal,buyBox,allDeals,compsCount,requested,a,units,sqft,core,bidOps,ceilingOffer,bidAnalysis,supportedOffer,targetOffer,openingOffer,spreadDollars,spreadPct,irrScore,devSpreadScore,dscrScore,basisSpreadScore,total,failedLimits,verdict,reconciliation,rateFreshnessBps,critReconCount,missingDocs,coverage,canCompare,modelConfidencePct} = baseCase(params);
+  const baseVerdictLine =
+    verdict === "STRONG ADVANTAGE"
+      ? `Clears ${buyBox.name} hurdles (${core.leveredIrrPct.toFixed(1)}% levered IRR, ${core.equityMultiple.toFixed(2)}x EMx, +${core.devSpreadBps} bps YoC spread). Advance to LOI and lock agency rate.`
+      : verdict === "NEGOTIATE"
+        ? `Workable at a retraded basis. Target $${(targetOffer / 1e6).toFixed(2)}M within the ${bidAnalysis.binding} limit.`
+        : `Fails ${buyBox.name} return or coverage gates (${core.leveredIrrPct.toFixed(1)}% IRR, ${core.stabilizedDscr.toFixed(2)}x DSCR). Pass and track for reprice.`;
+
+  const limitNote = `Not eligible for Strong Advantage: ${failedLimits.join("; ")}.`;
+  const verdictLine = !ceilingOffer ? `No bid. ${bidAnalysis.reason}` : a.askingPrice <= 0 ? 'Enter a positive asking price to evaluate a bid.' :
+    failedLimits.length === 0
+      ? baseVerdictLine
+      : verdict === "PASS"
+        ? `${baseVerdictLine} ${limitNote}`
+        : `${limitNote} Negotiate toward the $${(targetOffer / 1e6).toFixed(2)}M target.`;
+
+  // Scenarios consume only property metrics. Renovation budgets are funded
+  // at close (projectDcf still scales basis); cash flows depend on growth,
+  // not the renovation display column. Never reuse this for a monthly ledger.
+  const schedules = new Map<number, NonNullable<typeof bidOps>>();
+  if (bidOps) schedules.set(a.rentGrowthPct,bidOps);
+  function scenario(delta: NonNullable<Parameters<typeof projectDcf>[2]>) {
+    const growth = a.rentGrowthPct + (delta.rentGrowthDeltaPct ?? 0);
+    if (bidOps && !schedules.has(growth)) schedules.set(growth, operatingMonths(a,growth,1));
+    const p = projectDcf(a,deal.strategy,delta,schedules.get(growth));
+    const stabilizedYocPct = round2(p.stabilizedNoi / p.totalDevelopmentCost * 100);
+    return {
+      leveredIrrPct: (bidOps ? monthlyIrr : calculateIrrPct)(p.leveredSeries),
+      equityMultiple: equityRatio(p.leveredSeries), stabilizedYocPct,
+      devSpreadBps: Math.round((stabilizedYocPct-p.exitCapPct)*100),
+      stabilizedDscr: round2(p.amortAnnualDebtService>0?p.stabilizedNoi/p.amortAnnualDebtService:0),
+    };
+  }
+  // Bear / Base / Bull Scenarios
+  const bear = scenario({
+    rentGrowthDeltaPct: -1.5,
+    exitCapDeltaPct: 0.5,
+    hardCostDeltaPct: 12,
+  });
+  const bull = scenario({
+    rentGrowthDeltaPct: 1.25,
+    exitCapDeltaPct: -0.35,
+    hardCostDeltaPct: -5,
+  });
+
+  const scenarios = [
+    {
+      name: "Downside (Bear)",
+      rentGrowthPct: round2(a.rentGrowthPct - 1.5),
+      exitCapPct: round2(a.exitCapPct + 0.5),
+      hardCostDeltaPct: 12,
+      leveredIrrPct: bear.leveredIrrPct,
+      equityMultiple: bear.equityMultiple,
+      stabilizedYocPct: bear.stabilizedYocPct,
+      devSpreadBps: bear.devSpreadBps,
+      dscr: bear.stabilizedDscr,
+    },
+    {
+      name: "Underwritten (Base)",
+      rentGrowthPct: round2(a.rentGrowthPct),
+      exitCapPct: round2(a.exitCapPct),
+      hardCostDeltaPct: 0,
+      leveredIrrPct: core.leveredIrrPct,
+      equityMultiple: core.equityMultiple,
+      stabilizedYocPct: core.stabilizedYocPct,
+      devSpreadBps: core.devSpreadBps,
+      dscr: core.stabilizedDscr,
+    },
+    {
+      name: "Upside (Bull)",
+      rentGrowthPct: round2(a.rentGrowthPct + 1.25),
+      exitCapPct: round2(a.exitCapPct - 0.35),
+      hardCostDeltaPct: -5,
+      leveredIrrPct: bull.leveredIrrPct,
+      equityMultiple: bull.equityMultiple,
+      stabilizedYocPct: bull.stabilizedYocPct,
+      devSpreadBps: bull.devSpreadBps,
+      dscr: bull.stabilizedDscr,
+    },
+  ];
+
+  // 2D Sensitivity Matrix 1: Exit Cap vs Rent Growth
+  const exitCapRows = [-0.5, -0.25, 0, 0.25, 0.5].map((d) =>
+    round2(a.exitCapPct + d),
+  );
+  const rentGrowthCols = [-1.5, -0.75, 0, 0.75, 1.5].map((d) =>
+    round2(a.rentGrowthPct + d),
+  );
+  const sensitivityExitVsRent = signedGrids?.sensitivityExitVsRent ?? {
+    title: "Levered IRR & EMx — Exit Cap Rate vs. Annual Rent Growth",
+    rowLabel: "Exit Cap %",
+    colLabel: "Rent Growth %",
+    rowValues: exitCapRows,
+    colValues: rentGrowthCols,
+    cells: exitCapRows.map((ec) =>
+      rentGrowthCols.map((rg) => {
+        const s = scenario({
+          exitCapDeltaPct: ec - a.exitCapPct,
+          rentGrowthDeltaPct: rg - a.rentGrowthPct,
+        });
+        return {
+          rowValue: ec,
+          colValue: rg,
+          leveredIrrPct: s.leveredIrrPct,
+          equityMultiple: s.equityMultiple,
+          devSpreadBps: s.devSpreadBps,
+          dscr: s.stabilizedDscr,
+        };
+      }),
+    ),
+  };
+
+  // 2D Sensitivity Matrix 2: Hard Cost / CapEx Overrun vs Exit Cap
+  const capexRows = [-10, 0, 10, 20];
+  const sensitivityCapexVsExit = signedGrids?.sensitivityCapexVsExit ?? {
+    title: "Development Spread & IRR — Hard Cost Variance vs. Exit Cap",
+    rowLabel: "Hard Cost Δ%",
+    colLabel: "Exit Cap %",
+    rowValues: capexRows,
+    colValues: exitCapRows,
+    cells: capexRows.map((hc) =>
+      exitCapRows.map((ec) => {
+        const s = scenario({
+          hardCostDeltaPct: hc,
+          exitCapDeltaPct: ec - a.exitCapPct,
+        });
+        return {
+          rowValue: hc,
+          colValue: ec,
+          leveredIrrPct: s.leveredIrrPct,
+          equityMultiple: s.equityMultiple,
+          devSpreadBps: s.devSpreadBps,
+          dscr: s.stabilizedDscr,
+        };
+      }),
+    ),
+  };
+
   // Cross-check published metrics against the cash flows.
   const pricePerUnit = Math.round(a.askingPrice / units);
   const costPerUnit = Math.round(core.totalDevelopmentCost / units);
@@ -972,21 +1026,6 @@ export function buildUnderwritingReport(params: {
     concentration("Asset Class Concentration",deal.assetType.toUpperCase(),activePipeline.filter(d=>d.assetType===deal.assetType),buyBox.maxAssetTypeConcentrationCount,60),
   ];
 
-  // Rate freshness
-  const rateFreshnessBps = Math.round(
-    (a.ratePct - BENCHMARK_AGENCY_RATE_PCT) * 100,
-  );
-
-  // Verification Boundary Items
-  const critReconCount = reconciliation.filter(
-    (r) => r.severity === "critical" || r.severity === "warning",
-  ).length;
-  const missingDocs = ["om", "rent_roll", "t12"].filter(
-    (t) => !documents.some((d) => d.docType === t),
-  );
-
-  const coverage = 3 - missingDocs.length;
-  const canCompare = coverage >= 2 && reconciliation.some(r => r.severity !== "missing");
   const verificationItems = [
     {
       item: "Source Document Coverage (OM / Rent Roll / T-12)",
@@ -1054,14 +1093,6 @@ export function buildUnderwritingReport(params: {
           : "Add at least 3 verified comps before IC submission.",
     },
   ];
-
-  // Dynamic model confidence score
-  let modelConfidencePct = 62;
-  modelConfidencePct += coverage * 10;
-  if (compsCount >= 3) modelConfidencePct += 8;
-  if (Math.abs(rateFreshnessBps) <= 35) modelConfidencePct += 5;
-  modelConfidencePct -= critReconCount * 10;
-  modelConfidencePct = clamp(modelConfidencePct, 35, 96);
 
   // Advantage Levers
   const levers: Array<{

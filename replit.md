@@ -6,6 +6,7 @@ Institutional real estate development and acquisitions underwriting workbench up
 
 - `pnpm --filter @workspace/api-server run dev` — API server (managed workflow: `artifacts/api-server: API Server`)
 - `pnpm --filter @workspace/acquisitions-agent run dev` — Web workbench (managed workflow: `artifacts/acquisitions-agent: web`)
+- `pnpm test` and `pnpm bench:portfolio` — development database only. See [portfolio benchmarks](docs/portfolio-performance.md) for methodology and limits.
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate React Query hooks and Zod schemas from `lib/api-spec/openapi.yaml`
 - `pnpm --filter @workspace/db run push` — push Drizzle schema to PostgreSQL

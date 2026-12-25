@@ -80,17 +80,17 @@ export function operatingMonths(
       completed = 0,
       renovation = 0,
       pgi = 0;
+    const factor = (1 + growth / 100) ** year;
     for (const r of plan.rentRoll) {
-      const turns = (m: number) => count(m, r.start, r.pace, r.count);
-      const started = turns(month),
-        ready = turns(month - r.downtime);
+      const started = count(month,r.start,r.pace,r.count),
+        ready = count(month-r.downtime,r.start,r.pace,r.count);
       completed += ready;
       if (r.rent === 0) vacant += r.count - started;
       offline += started - ready;
-      renovation += (started - turns(month - 1)) * r.budget * costFactor;
+      renovation += (started - count(month-1,r.start,r.pace,r.count)) * r.budget * costFactor;
       pgi +=
         (r.count - started) * r.rent +
-        ready * r.market * (1 + growth / 100) ** year;
+        ready * r.market * factor;
     }
     const vacancyAndConcessions =
       (pgi * (a.vacancyPct + a.concessionsPct)) / 100;

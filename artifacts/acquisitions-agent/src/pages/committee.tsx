@@ -1,3 +1,4 @@
+import {refreshDeal} from "@/lib/refresh";
 import { useUpdateDeal } from "@workspace/api-client-react";
 import { useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
@@ -41,7 +42,7 @@ export default function Committee() {
     [, go] = useLocation();
   const id = params.id ?? list.data?.[0]?.id ?? "";
   const q = useReadCommittee(id, {
-    query: { enabled: !!id, staleTime: 0, refetchOnWindowFocus: true },
+    query: { enabled: !!id, staleTime: 10000, refetchOnWindowFocus: false },
   });
   return (
     <>
@@ -322,7 +323,7 @@ function Signing({ data }: { data: CommitteeFile }) {
               if (confirm("Mark this approved deal closed?"))
                 close.mutate(
                   { id: current.deal.id, data: { stage: "closed" } },
-                  { onSuccess: () => qc.invalidateQueries() },
+                  { onSuccess: () => refreshDeal(qc,current.deal.id) },
                 );
             }}
           >
@@ -395,7 +396,7 @@ function Signing({ data }: { data: CommitteeFile }) {
                     {
                       onSuccess: () => {
                         setNote("");
-                        qc.invalidateQueries();
+                        refreshDeal(qc,current.deal.id);
                       },
                     },
                   );

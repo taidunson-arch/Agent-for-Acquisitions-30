@@ -15,7 +15,7 @@ import {
   buyBoxesTable,
   learningTable,
 } from "@workspace/db";
-import access, { resolveMember } from "./access";
+import access, { resolveMember, sessionMember } from "./access";
 import acquisitions from "./acquisitions";
 import { scope, type Role } from "../lib/access";
 const sample = {
@@ -162,7 +162,29 @@ test("firm isolation, lifecycle, activity and transaction rollback", async (t) =
       "viewer",
     );
     assert.equal(await resolveMember(two + "member", pending), null);
+    let lookups = 0;
+    const identity = () =>
+      sessionMember(one + "member", "test-session", async () => {
+        lookups++;
+        return pending;
+      });
+    assert.equal((await identity())?.role, "viewer");
+    assert.equal((await identity())?.role, "viewer");
+    assert.equal(lookups, 1);
     await a("/operations/member", "POST", { email: pending, role: "removed" });
+    assert.equal(await identity(), null);
+    assert.equal(lookups, 1);
+    assert.equal((await a("/deals"))[0].askingPrice, 987654);
+    const execution = "/deals/" + x.id + "/execution";
+    const plan = await a(execution);
+    plan.checklist.forEach((c: { owner: string }, i: number) => {
+      c.owner = "Owner " + i;
+    });
+    const edit = { ...plan, lock: false };
+    const updated = await a(execution, "PUT", edit);
+    assert.deepEqual(updated.checklist, plan.checklist);
+    assert.equal((await a(execution)).revision, updated.revision);
+    await a(execution, "PUT", edit, 409);
     assert.equal(await resolveMember(one + "member", pending), null);
     assert.equal(
       await resolveMember(one + "unknown", one + "never@example.test"),
@@ -337,23 +359,47 @@ test("firm isolation, lifecycle, activity and transaction rollback", async (t) =
       }
       return file.current.revision;
     }
+    const stage = async () => {
+      const rows = await analyst("/deals");
+      const dashboard = await analyst("/portfolio/summary");
+      const approved = dashboard.stageBreakdown.find(
+        (s: { stage: string }) => s.stage === "ic_approved",
+      );
+      assert.equal(
+        approved.count,
+        rows.filter((r: { stage: string }) => r.stage === "ic_approved").length,
+      );
+      const row = rows.find((d: { id: string }) => d.id === subject.id);
+      const detail = await analyst(root);
+      assert.equal(row.stage, detail.stage);
+      assert.equal(row.score, detail.report.scores.total);
+      assert.equal(
+        row.totalDevelopmentCost,
+        detail.report.metrics.totalDevelopmentCost,
+      );
+      return row.stage;
+    };
     const original = await approve();
+    assert.equal(await stage(), "ic_approved");
     await analyst("/deals/" + other.id, "PATCH", {
       assumptions: { ...sample.assumptions, askingPrice: 5000000 },
     });
     assert.equal((await analyst(ic)).current.revision, original);
     assert.equal((await analyst(root)).stage, "ic_approved");
+    assert.equal(await stage(), "ic_approved");
     await analyst("/deals/" + other.id, "PATCH", { market: sample.market });
     assert.ok(
       (await analyst(ic)).current.blocks.some((v: string) =>
         v.includes("deal count"),
       ),
     );
+    assert.equal(await stage(), "due_diligence");
     await approver(root, "PATCH", { stage: "closed" }, 403);
     await analyst("/deals/" + other.id, "PATCH", { market: "Tampa" });
     await analyst(root, "PATCH", {
       assumptions: { ...proposal.assumptions, askingPrice: 599000 },
     });
+    assert.equal(await stage(), "due_diligence");
     await approver(root, "PATCH", { stage: "closed" }, 403);
     const revised = await approve();
     assert.notEqual(revised, original);

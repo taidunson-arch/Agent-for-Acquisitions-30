@@ -1,3 +1,4 @@
+import { markPortfolioChanged } from "@/lib/refresh";
 import { prospectFromUrl } from "@/lib/market";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -105,7 +106,7 @@ export function Review({
       {
         onSuccess: (d) => {
           qc.setQueryData(getGetDealQueryKey(d.id), d);
-          qc.invalidateQueries({ queryKey: getListDealsQueryKey() });
+          markPortfolioChanged(qc); qc.invalidateQueries({ queryKey: getListDealsQueryKey() });
           qc.invalidateQueries({ queryKey: getGetPortfolioSummaryQueryKey() });
           nav(`/deals/${d.id}`);
           window.scrollTo(0, 0);

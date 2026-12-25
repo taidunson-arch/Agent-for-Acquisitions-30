@@ -19,7 +19,7 @@ const tabs = [
 ];
 export default function Learning() {
   const {role}=useIdentity();
-  const q = useGetLearning({ query: { staleTime: 0 } });
+  const q = useGetLearning({ query: { staleTime: 10000 } });
   const { id } = useParams<{ id: string }>();
   const [tab, select] = useState(
     new URLSearchParams(useSearch()).has("decision") ? 3 : 0,
