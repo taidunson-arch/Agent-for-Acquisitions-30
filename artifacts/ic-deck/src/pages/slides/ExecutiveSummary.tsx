@@ -33,17 +33,18 @@ export default function ExecutiveSummary() {
         </p>
       </div>
 
-      <div className="absolute left-[65vw] top-[27vh] h-[27vh] w-[29vw] bg-ink px-[2vw] py-[2.6vh] text-vellum">
+      <div className="absolute left-[65vw] top-[27vh] h-[29vh] w-[29vw] bg-ink px-[2vw] py-[2vh] text-vellum">
         <p className="text-[1.6vw] leading-[1.2]">Engine verdict</p>
-        <p className="deck-title mt-[1vh] whitespace-nowrap text-[2.2vw] text-gold">Strong advantage</p>
-        <div className="mt-[2.6vh] flex gap-[3vw]">
+        <p className="deck-title mt-[0.6vh] whitespace-nowrap text-[2.2vw] text-gold">Negotiate</p>
+        <p className="mt-[0.6vh] text-[1.5vw] leading-[1.2]">Over ceiling; spread too thin</p>
+        <div className="mt-[1.4vh] flex gap-[3vw]">
           <div>
             <p className="deck-figure text-[3.2vw]">72/100</p>
             <p className="mt-[0.8vh] text-[1.5vw] leading-[1.2]">Score</p>
           </div>
           <div>
             <p className="deck-figure text-[3.2vw]">85%</p>
-            <p className="mt-[0.8vh] text-[1.5vw] leading-[1.2]">Model confidence</p>
+            <p className="mt-[0.8vh] text-[1.5vw] leading-[1.2]">Confidence</p>
           </div>
         </div>
       </div>

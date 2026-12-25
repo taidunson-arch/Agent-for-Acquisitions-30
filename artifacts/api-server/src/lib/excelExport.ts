@@ -52,6 +52,10 @@ export async function buildExcelUnderwritingModel(
   s1.getCell("A2").value = `Address: ${deal.address}, ${deal.market}`;
   s1.getCell("D2").value = `Ref: ${report.refNo} | Verdict: ${report.verdict} (${report.scores.total}/100)`;
   s1.getCell("D2").font = { bold: true };
+  s1.mergeCells("A3:E3");
+  s1.getCell("A3").value = report.verdictLine;
+  s1.getCell("A3").alignment = { wrapText: true, vertical: "top" };
+  s1.getRow(3).height = 34;
 
   const m = report.metrics;
   const a = deal.assumptions;

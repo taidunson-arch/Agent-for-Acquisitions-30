@@ -632,6 +632,19 @@ export function buildUnderwritingReport(params: {
       0.2 * basisSpreadScore,
   );
 
+  // Hard limits: a deal that breaches either can never be STRONG ADVANTAGE.
+  const failedLimits: string[] = [];
+  if (a.askingPrice > ceilingOffer) {
+    failedLimits.push(
+      `asking price $${(a.askingPrice / 1e6).toFixed(2)}M is above the $${(ceilingOffer / 1e6).toFixed(2)}M offer ceiling`,
+    );
+  }
+  if (core.devSpreadBps < buyBox.minDevSpreadBps) {
+    failedLimits.push(
+      `${core.devSpreadBps} bps yield spread is below the ${buyBox.minDevSpreadBps} bps minimum`,
+    );
+  }
+
   let verdict: "STRONG ADVANTAGE" | "NEGOTIATE" | "PASS" = "NEGOTIATE";
   if (
     core.leveredIrrPct < buyBox.minLeveredIrrPct - 4 ||
@@ -642,17 +655,26 @@ export function buildUnderwritingReport(params: {
   } else if (
     total >= buyBox.strongAdvantageScore &&
     core.leveredIrrPct >= buyBox.minLeveredIrrPct &&
-    core.stabilizedDscr >= buyBox.minDscr
+    core.stabilizedDscr >= buyBox.minDscr &&
+    failedLimits.length === 0
   ) {
     verdict = "STRONG ADVANTAGE";
   }
 
-  const verdictLine =
+  const baseVerdictLine =
     verdict === "STRONG ADVANTAGE"
       ? `Clears ${buyBox.name} hurdles (${core.leveredIrrPct.toFixed(1)}% levered IRR, ${core.equityMultiple.toFixed(2)}x EMx, +${core.devSpreadBps} bps YoC spread). Advance to LOI and lock agency rate.`
       : verdict === "NEGOTIATE"
         ? `Workable at a retraded basis. Target $${(targetOffer / 1e6).toFixed(2)}M (${Math.abs(spreadPct).toFixed(1)}% ${spreadPct >= 0 ? "below ceiling" : "below ask"}) to clear the ${buyBox.minLeveredIrrPct}% IRR gate.`
         : `Fails ${buyBox.name} return or coverage gates (${core.leveredIrrPct.toFixed(1)}% IRR, ${core.stabilizedDscr.toFixed(2)}x DSCR). Pass and track for reprice.`;
+
+  const limitNote = `Not eligible for Strong Advantage: ${failedLimits.join("; ")}.`;
+  const verdictLine =
+    failedLimits.length === 0
+      ? baseVerdictLine
+      : verdict === "PASS"
+        ? `${baseVerdictLine} ${limitNote}`
+        : `${limitNote} Negotiate toward the $${(targetOffer / 1e6).toFixed(2)}M target.`;
 
   // Bear / Base / Bull Scenarios
   const bear = runCoreDcf(a, deal.strategy, {
@@ -1188,6 +1210,8 @@ export function generateIcMemoAndLoi(
   const icMemoMarkdown = `# INVESTMENT COMMITTEE MEMORANDUM — ${deal.dealName.toUpperCase()}
 **Reference:** ${report.refNo} | **Buy Box:** ${report.buyBoxName} (${report.buyBoxVersion}) | **Date:** ${new Date(report.generatedAt).toLocaleDateString("en-US")}
 **Verdict:** **${report.verdict}** (Score: ${report.scores.total}/100 | Model Confidence: ${report.modelConfidencePct}%)
+
+${report.verdictLine}
 
 ---
 

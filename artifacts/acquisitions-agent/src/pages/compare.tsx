@@ -53,6 +53,7 @@ export default function Compare() {
                       <Link href={`/deals/${d.id}`} className="font-display text-lg font-normal hover:text-signal">{d.dealName}</Link>
                       <div className="text-[11px] text-muted-foreground font-normal">{d.market}</div>
                       <div className="mt-1.5"><Verdict v={d.report.verdict} /></div>
+                      <p className="text-[11px] text-muted-foreground font-normal mt-1.5 max-w-[260px]">{d.report.verdictLine}</p>
                     </th>))}</tr></thead>
                 <tbody>{ROWS.map((r) => {
                   const vals = res.deals.map(r.get);
