@@ -298,6 +298,32 @@ export async function buildExcelUnderwritingModel(
   totRow.getCell(5).numFmt = currencyFmt;
   totRow.getCell(6).numFmt = currencyFmt;
 
+  // Year-by-year partner cash flows with live IRR formulas
+  const flows = report.waterfall.partnerCashFlows;
+  s4.addRow([]);
+  const pcfHeader = s4.addRow(["Partner Cash Flows", "Year", "", "LP", "GP", "Total"]);
+  pcfHeader.eachCell((c) => {
+    c.fill = sectionFill;
+    c.font = { bold: true };
+  });
+  const firstRow = pcfHeader.number + 1;
+  const lastRow = pcfHeader.number + flows.length;
+  for (const f of flows) {
+    const n = pcfHeader.number + 1 + f.year;
+    const r = s4.addRow(["", f.year, "", f.lp, f.gp, { formula: `D${n}+E${n}` }]);
+    for (const c of [4, 5, 6]) r.getCell(c).numFmt = currencyFmt;
+  }
+  const irr = s4.addRow([
+    "IRR (=IRR)",
+    "",
+    "",
+    { formula: `IRR(D${firstRow}:D${lastRow})` },
+    { formula: `IRR(E${firstRow}:E${lastRow})` },
+  ]);
+  irr.font = { bold: true };
+  irr.getCell(4).numFmt = pctFmt;
+  irr.getCell(5).numFmt = pctFmt;
+
   // ── TAB 5: Sensitivity & Audit ────────────────────────────────────────
   const s5 = wb.addWorksheet("Sensitivity & Audit");
   s5.columns = [

@@ -88,6 +88,59 @@ function remainingLoanBalance(
   return Math.max(0, (loan * (factor - paidFactor)) / (factor - 1));
 }
 
+/**
+ * Allocates each year's levered cash flow between LP and GP. Each hurdle keeps a
+ * running balance: LP contributions compounded at the hurdle rate, less LP
+ * distributions. A tier stays open until its balance is repaid, which is the
+ * point at which the LP has earned exactly that IRR. Shortfall years are funded
+ * pro rata and raise every balance.
+ */
+export function runWaterfall(
+  cashFlows: number[],
+  proRataLp: number,
+  hurdles: Array<{ hurdlePct: number; lpSplit: number }>,
+  residualLpSplit: number,
+) {
+  const balances = hurdles.map(() => 0);
+  const tiers = [...hurdles, null].map(() => ({ lp: 0, gp: 0 }));
+  const lpSeries: number[] = [];
+  const gpSeries: number[] = [];
+
+  cashFlows.forEach((cf, year) => {
+    if (year > 0) {
+      hurdles.forEach((h, i) => (balances[i] *= 1 + h.hurdlePct / 100));
+    }
+    if (cf < 0) {
+      balances.forEach((_, i) => (balances[i] += -cf * proRataLp));
+      lpSeries.push(cf * proRataLp);
+      gpSeries.push(cf * (1 - proRataLp));
+      return;
+    }
+
+    let remaining = cf;
+    let lpPaid = 0;
+    let gpPaid = 0;
+    const pay = (tier: number, dollars: number, lpShare: number) => {
+      const lp = dollars * lpShare;
+      tiers[tier].lp += lp;
+      tiers[tier].gp += dollars - lp;
+      lpPaid += lp;
+      gpPaid += dollars - lp;
+      remaining -= dollars;
+      balances.forEach((_, i) => (balances[i] -= lp));
+    };
+    hurdles.forEach((h, i) => {
+      const needed = Math.max(0, balances[i]) / h.lpSplit;
+      pay(i, Math.min(remaining, needed), h.lpSplit);
+    });
+    pay(hurdles.length, remaining, residualLpSplit);
+    lpSeries.push(lpPaid);
+    gpSeries.push(gpPaid);
+  });
+
+  return { tiers, lpSeries, gpSeries };
+}
+
 export interface CoreDcfOutput {
   totalDevelopmentCost: number;
   closingCosts: number;
@@ -160,6 +213,7 @@ export interface CoreDcfOutput {
     gpIrrPct: number;
     lpEquityMultiple: number;
     gpEquityMultiple: number;
+    partnerCashFlows: Array<{ year: number; lp: number; gp: number }>;
     tiers: Array<{
       name: string;
       lpSharePct: number;
@@ -406,111 +460,80 @@ export function runCoreDcf(
     a.currentRent > 0 ? ((a.marketRent - a.currentRent) / a.currentRent) * 100 : 0,
   );
 
-  // LP / GP Promote Waterfall (4 tiers: Return of Capital + Pref, Hurdle 1, Hurdle 2, Residual)
+  // LP / GP Promote Waterfall, run year by year against LP IRR hurdles.
   const lpSplit = clamp(a.lpEquitySplitPct, 50, 99) / 100;
   const gpSplit = 1 - lpSplit;
-  const lpEquity = Math.round(totalEquity * lpSplit);
-  const gpEquity = totalEquity - lpEquity;
-
-  let remainingDist = totalDistributions;
-  // Tier 1: Return of Capital + Preferred Return (compounded simple over hold)
-  const prefTargetTotal =
-    totalEquity * Math.pow(1 + a.prefReturnPct / 100, holdYears);
-  const tier1Dollars = Math.min(remainingDist, prefTargetTotal);
-  const t1Lp = tier1Dollars * lpSplit;
-  const t1Gp = tier1Dollars * gpSplit;
-  remainingDist = Math.max(0, remainingDist - tier1Dollars);
-
-  // Tier 2: Pref to Hurdle 1
-  const h1TargetTotal =
-    totalEquity * Math.pow(1 + a.hurdle1IrrPct / 100, holdYears);
-  const tier2Band = Math.max(0, h1TargetTotal - prefTargetTotal);
-  const tier2Dollars = Math.min(remainingDist, tier2Band);
   const h1LpSplit = clamp(a.hurdle1LpSplitPct, 40, 95) / 100;
-  const t2Lp = tier2Dollars * h1LpSplit;
-  const t2Gp = tier2Dollars * (1 - h1LpSplit);
-  remainingDist = Math.max(0, remainingDist - tier2Dollars);
-
-  // Tier 3: Hurdle 1 to Hurdle 2
-  const h2TargetTotal =
-    totalEquity * Math.pow(1 + a.hurdle2IrrPct / 100, holdYears);
-  const tier3Band = Math.max(0, h2TargetTotal - h1TargetTotal);
-  const tier3Dollars = Math.min(remainingDist, tier3Band);
   const h2LpSplit = clamp(a.hurdle2LpSplitPct, 30, 90) / 100;
-  const t3Lp = tier3Dollars * h2LpSplit;
-  const t3Gp = tier3Dollars * (1 - h2LpSplit);
-  remainingDist = Math.max(0, remainingDist - tier3Dollars);
-
-  // Tier 4: Above Hurdle 2 (Residual Promote)
   const resLpSplit = Math.max(0.5, h2LpSplit - 0.1);
-  const t4Lp = remainingDist * resLpSplit;
-  const t4Gp = remainingDist * (1 - resLpSplit);
-
-  const lpDistributions = Math.round(t1Lp + t2Lp + t3Lp + t4Lp);
-  const gpDistributions = Math.round(t1Gp + t2Gp + t3Gp + t4Gp);
-  const gpProRataExpected = totalDistributions * gpSplit;
+  const waterfallRun = runWaterfall(leveredSeries, lpSplit, [
+    { hurdlePct: a.prefReturnPct, lpSplit },
+    { hurdlePct: a.hurdle1IrrPct, lpSplit: h1LpSplit },
+    { hurdlePct: a.hurdle2IrrPct, lpSplit: h2LpSplit },
+  ], resLpSplit);
+  const [t1, t2, t3, t4] = waterfallRun.tiers;
+  const sum = (xs: number[]) => xs.reduce((acc, v) => acc + v, 0);
+  const contributed = (xs: number[]) => -sum(xs.filter((v) => v < 0));
+  const received = (xs: number[]) => sum(xs.filter((v) => v > 0));
+  const lpEquity = Math.round(contributed(waterfallRun.lpSeries));
+  const gpEquity = Math.round(contributed(waterfallRun.gpSeries));
+  const lpDistributions = Math.round(received(waterfallRun.lpSeries));
+  const gpDistributions = Math.round(totalDistributions) - lpDistributions;
   const gpPromoteDollars = Math.max(
     0,
-    Math.round(gpDistributions - gpProRataExpected),
+    Math.round(gpDistributions - totalDistributions * gpSplit),
   );
 
-  // Construct approximate LP/GP cash flow series for IRR
-  const lpShareOfDist =
-    totalDistributions > 0 ? lpDistributions / totalDistributions : lpSplit;
-  const gpShareOfDist = 1 - lpShareOfDist;
-  const lpSeries = [
-    -lpEquity,
-    ...leveredSeries.slice(1).map((cf) => cf * lpShareOfDist),
-  ];
-  const gpSeries = [
-    -gpEquity,
-    ...leveredSeries.slice(1).map((cf) => cf * gpShareOfDist),
-  ];
-
   const waterfall = {
-    totalEquity: Math.round(totalEquity),
+    // Includes any later-year shortfall funded pro rata by both partners.
+    totalEquity: lpEquity + gpEquity,
     lpEquity,
     gpEquity,
     totalDistributions: Math.round(totalDistributions),
     lpDistributions,
     gpDistributions,
     gpPromoteDollars,
-    lpIrrPct: calculateIrrPct(lpSeries),
-    gpIrrPct: calculateIrrPct(gpSeries),
+    lpIrrPct: calculateIrrPct(waterfallRun.lpSeries),
+    gpIrrPct: calculateIrrPct(waterfallRun.gpSeries),
     lpEquityMultiple: round2(lpEquity > 0 ? lpDistributions / lpEquity : 0),
     gpEquityMultiple: round2(gpEquity > 0 ? gpDistributions / gpEquity : 0),
+    partnerCashFlows: waterfallRun.lpSeries.map((lp, year) => ({
+      year,
+      lp: Math.round(lp),
+      gp: Math.round(waterfallRun.gpSeries[year]),
+    })),
     tiers: [
       {
         name: `Return of Capital + ${a.prefReturnPct}% Pref`,
         lpSharePct: round2(lpSplit * 100),
         gpSharePct: round2(gpSplit * 100),
-        lpDollars: Math.round(t1Lp),
-        gpDollars: Math.round(t1Gp),
-        totalDollars: Math.round(tier1Dollars),
+        lpDollars: Math.round(t1.lp),
+        gpDollars: Math.round(t1.gp),
+        totalDollars: Math.round(t1.lp + t1.gp),
       },
       {
         name: `Tier 1 (${a.prefReturnPct}%–${a.hurdle1IrrPct}% IRR)`,
         lpSharePct: round2(h1LpSplit * 100),
         gpSharePct: round2((1 - h1LpSplit) * 100),
-        lpDollars: Math.round(t2Lp),
-        gpDollars: Math.round(t2Gp),
-        totalDollars: Math.round(tier2Dollars),
+        lpDollars: Math.round(t2.lp),
+        gpDollars: Math.round(t2.gp),
+        totalDollars: Math.round(t2.lp + t2.gp),
       },
       {
         name: `Tier 2 (${a.hurdle1IrrPct}%–${a.hurdle2IrrPct}% IRR)`,
         lpSharePct: round2(h2LpSplit * 100),
         gpSharePct: round2((1 - h2LpSplit) * 100),
-        lpDollars: Math.round(t3Lp),
-        gpDollars: Math.round(t3Gp),
-        totalDollars: Math.round(tier3Dollars),
+        lpDollars: Math.round(t3.lp),
+        gpDollars: Math.round(t3.gp),
+        totalDollars: Math.round(t3.lp + t3.gp),
       },
       {
         name: `Residual Above ${a.hurdle2IrrPct}% IRR`,
         lpSharePct: round2(resLpSplit * 100),
         gpSharePct: round2((1 - resLpSplit) * 100),
-        lpDollars: Math.round(t4Lp),
-        gpDollars: Math.round(t4Gp),
-        totalDollars: Math.round(remainingDist),
+        lpDollars: Math.round(t4.lp),
+        gpDollars: Math.round(t4.gp),
+        totalDollars: Math.round(t4.lp + t4.gp),
       },
     ],
   };
