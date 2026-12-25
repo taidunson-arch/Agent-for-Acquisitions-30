@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutGrid, ListFilter, Columns3, ShieldCheck, Menu, FolderInput, Radar, BriefcaseBusiness, Activity, BookOpen } from "lucide-react";
+import { LayoutGrid, ListFilter, Columns3, ShieldCheck, Menu, FolderInput, Radar, BriefcaseBusiness, Activity, BookOpen, Landmark } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,7 @@ const NAV = [
   {href:"/strategy",label:"Strategy",icon:BriefcaseBusiness,code:"07"},
   {href:"/risk",label:"Risk",icon:Activity,code:"08"},
   {href:"/learning",label:"Learning",icon:BookOpen,code:"09"},
+  {href:"/committee",label:"Committee",icon:Landmark,code:"10"},
 ];
 
 export function Shell({ children }: { children: ReactNode }) {

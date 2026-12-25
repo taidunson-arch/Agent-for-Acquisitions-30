@@ -18,6 +18,41 @@ tags:
   - name: buyboxes
     description: Versioned Buy Box investment criteria
 paths:
+  /committee/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+    get:
+      operationId: readCommittee
+      tags: [portfolio]
+      responses:
+        '200':
+          description: Versioned case file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommitteeFile' }
+        '404':
+          description: Not found
+    post:
+      operationId: signCommittee
+      tags: [portfolio]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommitteeAction' }
+      responses:
+        '200':
+          description: Signed event
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommitteeEvent' }
+        '403':
+          description: Role required
+        '409':
+          description: Revision changed
   /learning:
     get:
       operationId: getLearning
@@ -812,6 +847,64 @@ components:
         basis: { type: number }
         prefShortfall: { type: number }
         warnings: { type: array, maxItems: 500, items: { type: string } }
+    AuditRow:
+      type: object
+      required: [label, formula, expected, reported, tolerance, pass]
+      properties:
+        label: { type: string }
+        formula: { type: string }
+        expected: { type: number }
+        reported: { type: number }
+        tolerance: { type: number }
+        pass: { type: boolean }
+    SourceRow:
+      type: object
+      required: [label, status, source, value]
+      properties:
+        label: { type: string }
+        status: { type: string }
+        source: { type: string }
+        value: { type: string }
+    CommitteeCase:
+      type: object
+      required: [version, revision, deal, box, checks, benchmarks, sources, blocks]
+      properties:
+        version: { type: string }
+        revision: { type: string }
+        deal: { $ref: "#/components/schemas/DealDetail" }
+        box: { $ref: "#/components/schemas/BuyBox" }
+        checks: { type: array, items: { $ref: "#/components/schemas/AuditRow" } }
+        benchmarks: { type: array, items: { $ref: "#/components/schemas/AuditRow" } }
+        sources: { type: array, items: { $ref: "#/components/schemas/SourceRow" } }
+        blocks: { type: array, items: { type: string } }
+    CommitteeAction:
+      type: object
+      required: [action, note, revision, last]
+      properties:
+        action: { type: string, enum: [submit, review, approve, return] }
+        note: { type: string, minLength: 1, maxLength: 1500 }
+        revision: { type: string }
+        last: { type: string }
+    CommitteeEvent:
+      type: object
+      required: [id, at, actor, action, role, note, revision]
+      properties:
+        id: { type: string }
+        at: { type: string }
+        actor: { type: string }
+        action: { type: string }
+        role: { type: string }
+        note: { type: string }
+        revision: { type: string }
+    CommitteeFile:
+      type: object
+      required: [current, archive, events, role, allowed]
+      properties:
+        current: { $ref: "#/components/schemas/CommitteeCase" }
+        archive: { type: array, items: { $ref: "#/components/schemas/CommitteeCase" } }
+        events: { type: array, items: { $ref: "#/components/schemas/CommitteeEvent" } }
+        role: { type: string }
+        allowed: { type: array, items: { type: string } }
     CalibrationPoint:
       type: object
       required: [metric, label, source, url, start, end, unit, count, sigma, usable]

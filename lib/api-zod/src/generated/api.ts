@@ -8,6 +8,1104 @@
 import * as zod from 'zod';
 
 
+export const ReadCommitteeParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipPreferredPctMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipPreferredPctMax = 90;
+
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipCouponPctMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipCouponPctMax = 50;
+
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipCatchupPctMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipCatchupPctMax = 90;
+
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipResidualLpPctMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipResidualLpPctMax = 100;
+
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipManagementPctMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipManagementPctMax = 10;
+
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipRefiYearMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipRefiYearMax = 9;
+
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipRefiLtvPctMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipRefiLtvPctMax = 90;
+
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipRefiRatePctMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipRefiRatePctMax = 40;
+
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipRefiCapPctMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipRefiCapPctMax = 30;
+
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipRefiFeePctMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsPartnershipRefiFeePctMax = 10;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemLabelMin = 1;
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemLabelMax = 80;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemCountMin = 1;
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemCountMax = 100000;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemRentMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemRentMax = 10000000;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemMarketExclusiveMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemMarketMax = 10000000;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemStartMin = 1;
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemStartMax = 120;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemPaceMin = 1;
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemPaceMax = 100000;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemDowntimeMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemDowntimeMax = 120;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemBudgetMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemBudgetMax = 100000000;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollMin = 1;
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollMax = 2000;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemLabelMin = 1;
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemLabelMax = 80;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemTrailingMin = 0;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemBrokerMin = 0;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemResetMin = 0;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemAnnualCostMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemAnnualCostMax = 10000000000;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemGrowthPctMin = -100;
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemGrowthPctMax = 100;
+
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesMin = 1;
+export const readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesMax = 100;
+
+export const readCommitteeResponseCurrentDealAssumptionsBidIrrPctMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsBidIrrPctMax = 200;
+
+export const readCommitteeResponseCurrentDealAssumptionsBidMultipleMin = 1;
+export const readCommitteeResponseCurrentDealAssumptionsBidMultipleMax = 100;
+
+export const readCommitteeResponseCurrentDealAssumptionsBidDscrMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsBidDscrMax = 100;
+
+export const readCommitteeResponseCurrentDealAssumptionsBidDebtYieldPctMin = 0;
+export const readCommitteeResponseCurrentDealAssumptionsBidDebtYieldPctMax = 100;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipPreferredPctMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipPreferredPctMax = 90;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipCouponPctMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipCouponPctMax = 50;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipCatchupPctMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipCatchupPctMax = 90;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipResidualLpPctMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipResidualLpPctMax = 100;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipManagementPctMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipManagementPctMax = 10;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiYearMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiYearMax = 9;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiLtvPctMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiLtvPctMax = 90;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiRatePctMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiRatePctMax = 40;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiCapPctMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiCapPctMax = 30;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiFeePctMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiFeePctMax = 10;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemLabelMin = 1;
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemLabelMax = 80;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemCountMin = 1;
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemCountMax = 100000;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemRentMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemRentMax = 10000000;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemMarketExclusiveMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemMarketMax = 10000000;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemStartMin = 1;
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemStartMax = 120;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemPaceMin = 1;
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemPaceMax = 100000;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemDowntimeMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemDowntimeMax = 120;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemBudgetMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemBudgetMax = 100000000;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollMin = 1;
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollMax = 2000;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemLabelMin = 1;
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemLabelMax = 80;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemTrailingMin = 0;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemBrokerMin = 0;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemResetMin = 0;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemAnnualCostMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemAnnualCostMax = 10000000000;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemGrowthPctMin = -100;
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemGrowthPctMax = 100;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesMin = 1;
+export const readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesMax = 100;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsBidIrrPctMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsBidIrrPctMax = 200;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsBidMultipleMin = 1;
+export const readCommitteeResponseArchiveItemDealAssumptionsBidMultipleMax = 100;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsBidDscrMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsBidDscrMax = 100;
+
+export const readCommitteeResponseArchiveItemDealAssumptionsBidDebtYieldPctMin = 0;
+export const readCommitteeResponseArchiveItemDealAssumptionsBidDebtYieldPctMax = 100;
+
+
+
+export const ReadCommitteeResponse = zod.object({
+  "current": zod.object({
+  "version": zod.string(),
+  "revision": zod.string(),
+  "deal": zod.object({
+  "id": zod.string(),
+  "dealName": zod.string(),
+  "address": zod.string(),
+  "market": zod.string(),
+  "submarket": zod.string().nullish(),
+  "assetType": zod.enum(['multifamily', 'mixeduse', 'industrial', 'retail', 'btr_sfr', 'land_dev']),
+  "strategy": zod.enum(['value_add', 'ground_up_dev', 'core_plus', 'opportunistic']),
+  "stage": zod.enum(['intake', 'screening', 'underwriting', 'loi', 'due_diligence', 'ic_approved', 'closed', 'passed']),
+  "sponsorName": zod.string().nullish(),
+  "brokerName": zod.string().nullish(),
+  "buyBoxId": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "assumptions": zod.object({
+  "askingPrice": zod.number(),
+  "landOrArvValue": zod.number(),
+  "hardCosts": zod.number(),
+  "softCostsPct": zod.number(),
+  "contingencyPct": zod.number(),
+  "closingCostPct": zod.number(),
+  "units": zod.int(),
+  "totalSqft": zod.number(),
+  "currentRent": zod.number(),
+  "marketRent": zod.number(),
+  "vacancyPct": zod.number(),
+  "concessionsPct": zod.number(),
+  "opexRatioPct": zod.number(),
+  "ancillaryPct": zod.number(),
+  "capexReservePerUnit": zod.number(),
+  "rentGrowthPct": zod.number(),
+  "opexGrowthPct": zod.number(),
+  "holdYears": zod.int(),
+  "exitCapPct": zod.number(),
+  "dispositionCostPct": zod.number(),
+  "ltcPct": zod.number(),
+  "maxLtvPct": zod.number(),
+  "ratePct": zod.number(),
+  "amortYears": zod.int(),
+  "ioMonths": zod.int(),
+  "minDscr": zod.number(),
+  "minDebtYieldPct": zod.number(),
+  "partnership": zod.object({
+  "preferredPct": zod.number().min(readCommitteeResponseCurrentDealAssumptionsPartnershipPreferredPctMin).max(readCommitteeResponseCurrentDealAssumptionsPartnershipPreferredPctMax),
+  "couponPct": zod.number().min(readCommitteeResponseCurrentDealAssumptionsPartnershipCouponPctMin).max(readCommitteeResponseCurrentDealAssumptionsPartnershipCouponPctMax),
+  "catchupPct": zod.number().min(readCommitteeResponseCurrentDealAssumptionsPartnershipCatchupPctMin).max(readCommitteeResponseCurrentDealAssumptionsPartnershipCatchupPctMax),
+  "residualLpPct": zod.number().min(readCommitteeResponseCurrentDealAssumptionsPartnershipResidualLpPctMin).max(readCommitteeResponseCurrentDealAssumptionsPartnershipResidualLpPctMax),
+  "managementPct": zod.number().min(readCommitteeResponseCurrentDealAssumptionsPartnershipManagementPctMin).max(readCommitteeResponseCurrentDealAssumptionsPartnershipManagementPctMax),
+  "refiYear": zod.int().min(readCommitteeResponseCurrentDealAssumptionsPartnershipRefiYearMin).max(readCommitteeResponseCurrentDealAssumptionsPartnershipRefiYearMax),
+  "refiLtvPct": zod.number().min(readCommitteeResponseCurrentDealAssumptionsPartnershipRefiLtvPctMin).max(readCommitteeResponseCurrentDealAssumptionsPartnershipRefiLtvPctMax),
+  "refiRatePct": zod.number().min(readCommitteeResponseCurrentDealAssumptionsPartnershipRefiRatePctMin).max(readCommitteeResponseCurrentDealAssumptionsPartnershipRefiRatePctMax),
+  "refiCapPct": zod.number().min(readCommitteeResponseCurrentDealAssumptionsPartnershipRefiCapPctMin).max(readCommitteeResponseCurrentDealAssumptionsPartnershipRefiCapPctMax),
+  "refiFeePct": zod.number().min(readCommitteeResponseCurrentDealAssumptionsPartnershipRefiFeePctMin).max(readCommitteeResponseCurrentDealAssumptionsPartnershipRefiFeePctMax)
+}).optional(),
+  "operatingPlan": zod.object({
+  "enabled": zod.boolean(),
+  "rentRoll": zod.array(zod.object({
+  "label": zod.string().min(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemLabelMin).max(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemLabelMax),
+  "count": zod.int().min(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemCountMin).max(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemCountMax),
+  "rent": zod.number().min(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemRentMin).max(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemRentMax),
+  "market": zod.number().gt(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemMarketExclusiveMin).max(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemMarketMax),
+  "start": zod.int().min(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemStartMin).max(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemStartMax),
+  "pace": zod.int().min(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemPaceMin).max(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemPaceMax),
+  "downtime": zod.int().min(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemDowntimeMin).max(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemDowntimeMax),
+  "budget": zod.number().min(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemBudgetMin).max(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollItemBudgetMax)
+})).min(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollMin).max(readCommitteeResponseCurrentDealAssumptionsOperatingPlanRentRollMax),
+  "expenses": zod.array(zod.object({
+  "label": zod.string().min(readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemLabelMin).max(readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemLabelMax),
+  "trailing": zod.number().min(readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemTrailingMin).optional(),
+  "broker": zod.number().min(readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemBrokerMin).optional(),
+  "reset": zod.number().min(readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemResetMin).optional(),
+  "annualCost": zod.number().min(readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemAnnualCostMin).max(readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemAnnualCostMax),
+  "growthPct": zod.number().min(readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemGrowthPctMin).max(readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesItemGrowthPctMax)
+})).min(readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesMin).max(readCommitteeResponseCurrentDealAssumptionsOperatingPlanExpensesMax)
+}).optional(),
+  "bidIrrPct": zod.number().min(readCommitteeResponseCurrentDealAssumptionsBidIrrPctMin).max(readCommitteeResponseCurrentDealAssumptionsBidIrrPctMax).optional(),
+  "bidMultiple": zod.number().min(readCommitteeResponseCurrentDealAssumptionsBidMultipleMin).max(readCommitteeResponseCurrentDealAssumptionsBidMultipleMax).optional(),
+  "bidDscr": zod.number().min(readCommitteeResponseCurrentDealAssumptionsBidDscrMin).max(readCommitteeResponseCurrentDealAssumptionsBidDscrMax).optional(),
+  "bidDebtYieldPct": zod.number().min(readCommitteeResponseCurrentDealAssumptionsBidDebtYieldPctMin).max(readCommitteeResponseCurrentDealAssumptionsBidDebtYieldPctMax).optional(),
+  "lpEquitySplitPct": zod.number(),
+  "prefReturnPct": zod.number(),
+  "hurdle1IrrPct": zod.number(),
+  "hurdle1LpSplitPct": zod.number(),
+  "hurdle2IrrPct": zod.number(),
+  "hurdle2LpSplitPct": zod.number()
+}),
+  "report": zod.object({
+  "refNo": zod.string(),
+  "generatedAt": zod.string(),
+  "buyBoxVersion": zod.string(),
+  "buyBoxName": zod.string(),
+  "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
+  "verdictLine": zod.string(),
+  "monthlyFlows": zod.array(zod.object({
+  "month": zod.number(),
+  "vacant": zod.number(),
+  "concessions": zod.number(),
+  "vacancy": zod.number(),
+  "offline": zod.number(),
+  "completed": zod.number(),
+  "renovation": zod.number(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "interest": zod.number(),
+  "principal": zod.number(),
+  "balance": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number()
+})).optional(),
+  "bidAnalysis": zod.object({
+  "binding": zod.string(),
+  "reason": zod.string(),
+  "maxLtcPct": zod.number(),
+  "loan": zod.number(),
+  "equity": zod.number(),
+  "gates": zod.array(zod.object({
+  "name": zod.string(),
+  "unit": zod.string(),
+  "threshold": zod.number(),
+  "limit": zod.number().nullable(),
+  "atBid": zod.number().nullable(),
+  "year": zod.int()
+}))
+}),
+  "scores": zod.object({
+  "irrScore": zod.int(),
+  "devSpreadScore": zod.int(),
+  "dscrScore": zod.int(),
+  "basisSpreadScore": zod.int(),
+  "total": zod.int()
+}),
+  "modelConfidencePct": zod.int(),
+  "metrics": zod.object({
+  "totalDevelopmentCost": zod.number(),
+  "closingCosts": zod.number(),
+  "hardCosts": zod.number(),
+  "softCosts": zod.number(),
+  "contingency": zod.number(),
+  "totalEquity": zod.number(),
+  "seniorLoan": zod.number(),
+  "pricePerUnit": zod.number(),
+  "costPerUnit": zod.number(),
+  "costPerSqft": zod.number(),
+  "goingInCapPct": zod.number(),
+  "stabilizedYocPct": zod.number(),
+  "exitCapPct": zod.number(),
+  "devSpreadBps": zod.number(),
+  "residualLandValue": zod.number(),
+  "unleveredIrrPct": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "equityMultiple": zod.number(),
+  "avgCocPct": zod.number(),
+  "year1CocPct": zod.number(),
+  "year1Dscr": zod.number(),
+  "stabilizedDscr": zod.number(),
+  "year1DebtYieldPct": zod.number(),
+  "breakEvenOccPct": zod.number(),
+  "rentGapPct": zod.number(),
+  "year1Noi": zod.number(),
+  "stabilizedNoi": zod.number(),
+  "exitValuation": zod.number(),
+  "supportedOffer": zod.number(),
+  "ceilingOffer": zod.number(),
+  "openingOffer": zod.number(),
+  "targetOffer": zod.number(),
+  "spreadDollars": zod.number(),
+  "spreadPct": zod.number()
+}),
+  "debtSizing": zod.object({
+  "requestedLoan": zod.number(),
+  "ltcConstrainedLoan": zod.number(),
+  "ltvConstrainedLoan": zod.number(),
+  "dscrConstrainedLoan": zod.number(),
+  "debtYieldConstrainedLoan": zod.number(),
+  "bindingLoanAmount": zod.number(),
+  "bindingConstraint": zod.string(),
+  "actualLtcPct": zod.number(),
+  "actualLtvPct": zod.number(),
+  "year1Dscr": zod.number(),
+  "stabilizedDscr": zod.number(),
+  "year1DebtYieldPct": zod.number(),
+  "stabilizedDebtYieldPct": zod.number(),
+  "ioAnnualDebtService": zod.number(),
+  "amortAnnualDebtService": zod.number()
+}),
+  "cashFlows": zod.array(zod.object({
+  "year": zod.int(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "cashFlowBeforeTax": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "dscr": zod.number(),
+  "debtYieldPct": zod.number()
+})),
+  "waterfall": zod.object({
+  "totalEquity": zod.number(),
+  "lpEquity": zod.number(),
+  "gpEquity": zod.number(),
+  "totalDistributions": zod.number(),
+  "lpDistributions": zod.number(),
+  "gpDistributions": zod.number(),
+  "partnership": zod.object({
+  "preferredCapital": zod.number(),
+  "preferredPaid": zod.number(),
+  "preferredIrrPct": zod.number(),
+  "shortfall": zod.number(),
+  "fees": zod.number(),
+  "sponsorProfit": zod.number(),
+  "catchup": zod.number(),
+  "refiLoan": zod.number(),
+  "refiPayoff": zod.number(),
+  "refiFees": zod.number(),
+  "refiNet": zod.number(),
+  "refiYear": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "rows": zod.array(zod.object({
+  "period": zod.number(),
+  "available": zod.number(),
+  "preferred": zod.number(),
+  "accrued": zod.number(),
+  "outstanding": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number(),
+  "catchup": zod.number(),
+  "fees": zod.number(),
+  "refi": zod.number(),
+  "service": zod.number(),
+  "payoff": zod.number()
+}))
+}).optional(),
+  "gpPromoteDollars": zod.number(),
+  "lpIrrPct": zod.number(),
+  "gpIrrPct": zod.number(),
+  "lpEquityMultiple": zod.number(),
+  "gpEquityMultiple": zod.number(),
+  "tiers": zod.array(zod.object({
+  "name": zod.string(),
+  "lpSharePct": zod.number(),
+  "gpSharePct": zod.number(),
+  "lpDollars": zod.number(),
+  "gpDollars": zod.number(),
+  "totalDollars": zod.number()
+})),
+  "partnerCashFlows": zod.array(zod.object({
+  "year": zod.int(),
+  "lp": zod.number(),
+  "gp": zod.number()
+}))
+}),
+  "scenarios": zod.array(zod.object({
+  "name": zod.string(),
+  "rentGrowthPct": zod.number(),
+  "exitCapPct": zod.number(),
+  "hardCostDeltaPct": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "equityMultiple": zod.number(),
+  "stabilizedYocPct": zod.number(),
+  "devSpreadBps": zod.number(),
+  "dscr": zod.number()
+})),
+  "sensitivityExitVsRent": zod.object({
+  "title": zod.string(),
+  "rowLabel": zod.string(),
+  "colLabel": zod.string(),
+  "rowValues": zod.array(zod.number()),
+  "colValues": zod.array(zod.number()),
+  "cells": zod.array(zod.array(zod.object({
+  "rowValue": zod.number(),
+  "colValue": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "equityMultiple": zod.number(),
+  "devSpreadBps": zod.number(),
+  "dscr": zod.number()
+})))
+}),
+  "sensitivityCapexVsExit": zod.object({
+  "title": zod.string(),
+  "rowLabel": zod.string(),
+  "colLabel": zod.string(),
+  "rowValues": zod.array(zod.number()),
+  "colValues": zod.array(zod.number()),
+  "cells": zod.array(zod.array(zod.object({
+  "rowValue": zod.number(),
+  "colValue": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "equityMultiple": zod.number(),
+  "devSpreadBps": zod.number(),
+  "dscr": zod.number()
+})))
+}),
+  "levers": zod.array(zod.object({
+  "title": zod.string(),
+  "detail": zod.string(),
+  "impact": zod.string(),
+  "kind": zod.enum(['upside', 'execution', 'risk'])
+})),
+  "reconciliation": zod.array(zod.object({
+  "field": zod.string(),
+  "omValue": zod.string().nullable(),
+  "rentRollValue": zod.string().nullable(),
+  "t12Value": zod.string().nullable(),
+  "variancePct": zod.number().nullable(),
+  "matches": zod.boolean(),
+  "severity": zod.enum(['pass', 'warning', 'critical', 'missing']),
+  "note": zod.string()
+})),
+  "computationAudit": zod.array(zod.object({
+  "metric": zod.string(),
+  "reportedValue": zod.number(),
+  "recomputedValue": zod.number(),
+  "varianceBps": zod.number(),
+  "passed": zod.boolean()
+})),
+  "verificationItems": zod.array(zod.object({
+  "item": zod.string(),
+  "status": zod.enum(['verified', 'flagged', 'not_performed']),
+  "source": zod.string(),
+  "note": zod.string()
+})),
+  "portfolioChecks": zod.array(zod.object({
+  "dimension": zod.string(),
+  "label": zod.string(),
+  "currentCount": zod.int(),
+  "limitCount": zod.int(),
+  "currentExposureDollars": zod.number(),
+  "limitExposurePct": zod.number(),
+  "withinLimit": zod.boolean(),
+  "note": zod.string()
+})),
+  "rateFreshnessBps": zod.int(),
+  "benchmarkAgencyRatePct": zod.number(),
+  "narrative": zod.array(zod.string())
+}),
+  "documents": zod.array(zod.object({
+  "id": zod.string(),
+  "dealId": zod.string(),
+  "docType": zod.enum(['om', 'rent_roll', 't12']),
+  "fileName": zod.string(),
+  "uploadedAt": zod.string(),
+  "parsedByAi": zod.boolean(),
+  "extractedUnits": zod.int().nullable(),
+  "extractedAskingPrice": zod.number().nullable(),
+  "extractedInPlaceRent": zod.number().nullable(),
+  "extractedMarketRent": zod.number().nullable(),
+  "extractedTrailingNoi": zod.number().nullable(),
+  "extractedOpexRatioPct": zod.number().nullable(),
+  "extractedVacancyPct": zod.number().nullable(),
+  "redFlags": zod.array(zod.string()),
+  "summary": zod.string()
+})),
+  "comps": zod.array(zod.object({
+  "id": zod.string(),
+  "dealId": zod.string(),
+  "address": zod.string(),
+  "distanceMi": zod.number(),
+  "units": zod.int(),
+  "yearBuilt": zod.int(),
+  "pricePerUnit": zod.number(),
+  "capRatePct": zod.number(),
+  "avgRent": zod.number(),
+  "saleDate": zod.string(),
+  "source": zod.string()
+})),
+  "checklist": zod.array(zod.object({
+  "id": zod.string(),
+  "dealId": zod.string(),
+  "category": zod.enum(['financial', 'physical', 'legal', 'environmental', 'market', 'debt']),
+  "title": zod.string(),
+  "status": zod.enum(['open', 'in_progress', 'cleared', 'flagged']),
+  "owner": zod.string(),
+  "dueDate": zod.string().nullable(),
+  "notes": zod.string().nullable()
+})),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}),
+  "box": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "versionTag": zod.string(),
+  "strategy": zod.enum(['value_add', 'ground_up_dev', 'core_plus', 'opportunistic']),
+  "minLeveredIrrPct": zod.number(),
+  "minEquityMultiple": zod.number(),
+  "minDevSpreadBps": zod.int(),
+  "minDscr": zod.number(),
+  "maxLtcPct": zod.number(),
+  "maxMarketConcentrationCount": zod.int(),
+  "maxAssetTypeConcentrationCount": zod.int(),
+  "strongAdvantageScore": zod.int(),
+  "negotiateScore": zod.int(),
+  "isDefault": zod.boolean(),
+  "updatedAt": zod.string()
+}),
+  "checks": zod.array(zod.object({
+  "label": zod.string(),
+  "formula": zod.string(),
+  "expected": zod.number(),
+  "reported": zod.number(),
+  "tolerance": zod.number(),
+  "pass": zod.boolean()
+})),
+  "benchmarks": zod.array(zod.object({
+  "label": zod.string(),
+  "formula": zod.string(),
+  "expected": zod.number(),
+  "reported": zod.number(),
+  "tolerance": zod.number(),
+  "pass": zod.boolean()
+})),
+  "sources": zod.array(zod.object({
+  "label": zod.string(),
+  "status": zod.string(),
+  "source": zod.string(),
+  "value": zod.string()
+})),
+  "blocks": zod.array(zod.string())
+}),
+  "archive": zod.array(zod.object({
+  "version": zod.string(),
+  "revision": zod.string(),
+  "deal": zod.object({
+  "id": zod.string(),
+  "dealName": zod.string(),
+  "address": zod.string(),
+  "market": zod.string(),
+  "submarket": zod.string().nullish(),
+  "assetType": zod.enum(['multifamily', 'mixeduse', 'industrial', 'retail', 'btr_sfr', 'land_dev']),
+  "strategy": zod.enum(['value_add', 'ground_up_dev', 'core_plus', 'opportunistic']),
+  "stage": zod.enum(['intake', 'screening', 'underwriting', 'loi', 'due_diligence', 'ic_approved', 'closed', 'passed']),
+  "sponsorName": zod.string().nullish(),
+  "brokerName": zod.string().nullish(),
+  "buyBoxId": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "assumptions": zod.object({
+  "askingPrice": zod.number(),
+  "landOrArvValue": zod.number(),
+  "hardCosts": zod.number(),
+  "softCostsPct": zod.number(),
+  "contingencyPct": zod.number(),
+  "closingCostPct": zod.number(),
+  "units": zod.int(),
+  "totalSqft": zod.number(),
+  "currentRent": zod.number(),
+  "marketRent": zod.number(),
+  "vacancyPct": zod.number(),
+  "concessionsPct": zod.number(),
+  "opexRatioPct": zod.number(),
+  "ancillaryPct": zod.number(),
+  "capexReservePerUnit": zod.number(),
+  "rentGrowthPct": zod.number(),
+  "opexGrowthPct": zod.number(),
+  "holdYears": zod.int(),
+  "exitCapPct": zod.number(),
+  "dispositionCostPct": zod.number(),
+  "ltcPct": zod.number(),
+  "maxLtvPct": zod.number(),
+  "ratePct": zod.number(),
+  "amortYears": zod.int(),
+  "ioMonths": zod.int(),
+  "minDscr": zod.number(),
+  "minDebtYieldPct": zod.number(),
+  "partnership": zod.object({
+  "preferredPct": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsPartnershipPreferredPctMin).max(readCommitteeResponseArchiveItemDealAssumptionsPartnershipPreferredPctMax),
+  "couponPct": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsPartnershipCouponPctMin).max(readCommitteeResponseArchiveItemDealAssumptionsPartnershipCouponPctMax),
+  "catchupPct": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsPartnershipCatchupPctMin).max(readCommitteeResponseArchiveItemDealAssumptionsPartnershipCatchupPctMax),
+  "residualLpPct": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsPartnershipResidualLpPctMin).max(readCommitteeResponseArchiveItemDealAssumptionsPartnershipResidualLpPctMax),
+  "managementPct": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsPartnershipManagementPctMin).max(readCommitteeResponseArchiveItemDealAssumptionsPartnershipManagementPctMax),
+  "refiYear": zod.int().min(readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiYearMin).max(readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiYearMax),
+  "refiLtvPct": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiLtvPctMin).max(readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiLtvPctMax),
+  "refiRatePct": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiRatePctMin).max(readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiRatePctMax),
+  "refiCapPct": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiCapPctMin).max(readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiCapPctMax),
+  "refiFeePct": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiFeePctMin).max(readCommitteeResponseArchiveItemDealAssumptionsPartnershipRefiFeePctMax)
+}).optional(),
+  "operatingPlan": zod.object({
+  "enabled": zod.boolean(),
+  "rentRoll": zod.array(zod.object({
+  "label": zod.string().min(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemLabelMin).max(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemLabelMax),
+  "count": zod.int().min(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemCountMin).max(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemCountMax),
+  "rent": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemRentMin).max(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemRentMax),
+  "market": zod.number().gt(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemMarketExclusiveMin).max(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemMarketMax),
+  "start": zod.int().min(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemStartMin).max(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemStartMax),
+  "pace": zod.int().min(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemPaceMin).max(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemPaceMax),
+  "downtime": zod.int().min(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemDowntimeMin).max(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemDowntimeMax),
+  "budget": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemBudgetMin).max(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollItemBudgetMax)
+})).min(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollMin).max(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanRentRollMax),
+  "expenses": zod.array(zod.object({
+  "label": zod.string().min(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemLabelMin).max(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemLabelMax),
+  "trailing": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemTrailingMin).optional(),
+  "broker": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemBrokerMin).optional(),
+  "reset": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemResetMin).optional(),
+  "annualCost": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemAnnualCostMin).max(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemAnnualCostMax),
+  "growthPct": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemGrowthPctMin).max(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesItemGrowthPctMax)
+})).min(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesMin).max(readCommitteeResponseArchiveItemDealAssumptionsOperatingPlanExpensesMax)
+}).optional(),
+  "bidIrrPct": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsBidIrrPctMin).max(readCommitteeResponseArchiveItemDealAssumptionsBidIrrPctMax).optional(),
+  "bidMultiple": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsBidMultipleMin).max(readCommitteeResponseArchiveItemDealAssumptionsBidMultipleMax).optional(),
+  "bidDscr": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsBidDscrMin).max(readCommitteeResponseArchiveItemDealAssumptionsBidDscrMax).optional(),
+  "bidDebtYieldPct": zod.number().min(readCommitteeResponseArchiveItemDealAssumptionsBidDebtYieldPctMin).max(readCommitteeResponseArchiveItemDealAssumptionsBidDebtYieldPctMax).optional(),
+  "lpEquitySplitPct": zod.number(),
+  "prefReturnPct": zod.number(),
+  "hurdle1IrrPct": zod.number(),
+  "hurdle1LpSplitPct": zod.number(),
+  "hurdle2IrrPct": zod.number(),
+  "hurdle2LpSplitPct": zod.number()
+}),
+  "report": zod.object({
+  "refNo": zod.string(),
+  "generatedAt": zod.string(),
+  "buyBoxVersion": zod.string(),
+  "buyBoxName": zod.string(),
+  "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
+  "verdictLine": zod.string(),
+  "monthlyFlows": zod.array(zod.object({
+  "month": zod.number(),
+  "vacant": zod.number(),
+  "concessions": zod.number(),
+  "vacancy": zod.number(),
+  "offline": zod.number(),
+  "completed": zod.number(),
+  "renovation": zod.number(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "interest": zod.number(),
+  "principal": zod.number(),
+  "balance": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number()
+})).optional(),
+  "bidAnalysis": zod.object({
+  "binding": zod.string(),
+  "reason": zod.string(),
+  "maxLtcPct": zod.number(),
+  "loan": zod.number(),
+  "equity": zod.number(),
+  "gates": zod.array(zod.object({
+  "name": zod.string(),
+  "unit": zod.string(),
+  "threshold": zod.number(),
+  "limit": zod.number().nullable(),
+  "atBid": zod.number().nullable(),
+  "year": zod.int()
+}))
+}),
+  "scores": zod.object({
+  "irrScore": zod.int(),
+  "devSpreadScore": zod.int(),
+  "dscrScore": zod.int(),
+  "basisSpreadScore": zod.int(),
+  "total": zod.int()
+}),
+  "modelConfidencePct": zod.int(),
+  "metrics": zod.object({
+  "totalDevelopmentCost": zod.number(),
+  "closingCosts": zod.number(),
+  "hardCosts": zod.number(),
+  "softCosts": zod.number(),
+  "contingency": zod.number(),
+  "totalEquity": zod.number(),
+  "seniorLoan": zod.number(),
+  "pricePerUnit": zod.number(),
+  "costPerUnit": zod.number(),
+  "costPerSqft": zod.number(),
+  "goingInCapPct": zod.number(),
+  "stabilizedYocPct": zod.number(),
+  "exitCapPct": zod.number(),
+  "devSpreadBps": zod.number(),
+  "residualLandValue": zod.number(),
+  "unleveredIrrPct": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "equityMultiple": zod.number(),
+  "avgCocPct": zod.number(),
+  "year1CocPct": zod.number(),
+  "year1Dscr": zod.number(),
+  "stabilizedDscr": zod.number(),
+  "year1DebtYieldPct": zod.number(),
+  "breakEvenOccPct": zod.number(),
+  "rentGapPct": zod.number(),
+  "year1Noi": zod.number(),
+  "stabilizedNoi": zod.number(),
+  "exitValuation": zod.number(),
+  "supportedOffer": zod.number(),
+  "ceilingOffer": zod.number(),
+  "openingOffer": zod.number(),
+  "targetOffer": zod.number(),
+  "spreadDollars": zod.number(),
+  "spreadPct": zod.number()
+}),
+  "debtSizing": zod.object({
+  "requestedLoan": zod.number(),
+  "ltcConstrainedLoan": zod.number(),
+  "ltvConstrainedLoan": zod.number(),
+  "dscrConstrainedLoan": zod.number(),
+  "debtYieldConstrainedLoan": zod.number(),
+  "bindingLoanAmount": zod.number(),
+  "bindingConstraint": zod.string(),
+  "actualLtcPct": zod.number(),
+  "actualLtvPct": zod.number(),
+  "year1Dscr": zod.number(),
+  "stabilizedDscr": zod.number(),
+  "year1DebtYieldPct": zod.number(),
+  "stabilizedDebtYieldPct": zod.number(),
+  "ioAnnualDebtService": zod.number(),
+  "amortAnnualDebtService": zod.number()
+}),
+  "cashFlows": zod.array(zod.object({
+  "year": zod.int(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "cashFlowBeforeTax": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "dscr": zod.number(),
+  "debtYieldPct": zod.number()
+})),
+  "waterfall": zod.object({
+  "totalEquity": zod.number(),
+  "lpEquity": zod.number(),
+  "gpEquity": zod.number(),
+  "totalDistributions": zod.number(),
+  "lpDistributions": zod.number(),
+  "gpDistributions": zod.number(),
+  "partnership": zod.object({
+  "preferredCapital": zod.number(),
+  "preferredPaid": zod.number(),
+  "preferredIrrPct": zod.number(),
+  "shortfall": zod.number(),
+  "fees": zod.number(),
+  "sponsorProfit": zod.number(),
+  "catchup": zod.number(),
+  "refiLoan": zod.number(),
+  "refiPayoff": zod.number(),
+  "refiFees": zod.number(),
+  "refiNet": zod.number(),
+  "refiYear": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "rows": zod.array(zod.object({
+  "period": zod.number(),
+  "available": zod.number(),
+  "preferred": zod.number(),
+  "accrued": zod.number(),
+  "outstanding": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number(),
+  "catchup": zod.number(),
+  "fees": zod.number(),
+  "refi": zod.number(),
+  "service": zod.number(),
+  "payoff": zod.number()
+}))
+}).optional(),
+  "gpPromoteDollars": zod.number(),
+  "lpIrrPct": zod.number(),
+  "gpIrrPct": zod.number(),
+  "lpEquityMultiple": zod.number(),
+  "gpEquityMultiple": zod.number(),
+  "tiers": zod.array(zod.object({
+  "name": zod.string(),
+  "lpSharePct": zod.number(),
+  "gpSharePct": zod.number(),
+  "lpDollars": zod.number(),
+  "gpDollars": zod.number(),
+  "totalDollars": zod.number()
+})),
+  "partnerCashFlows": zod.array(zod.object({
+  "year": zod.int(),
+  "lp": zod.number(),
+  "gp": zod.number()
+}))
+}),
+  "scenarios": zod.array(zod.object({
+  "name": zod.string(),
+  "rentGrowthPct": zod.number(),
+  "exitCapPct": zod.number(),
+  "hardCostDeltaPct": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "equityMultiple": zod.number(),
+  "stabilizedYocPct": zod.number(),
+  "devSpreadBps": zod.number(),
+  "dscr": zod.number()
+})),
+  "sensitivityExitVsRent": zod.object({
+  "title": zod.string(),
+  "rowLabel": zod.string(),
+  "colLabel": zod.string(),
+  "rowValues": zod.array(zod.number()),
+  "colValues": zod.array(zod.number()),
+  "cells": zod.array(zod.array(zod.object({
+  "rowValue": zod.number(),
+  "colValue": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "equityMultiple": zod.number(),
+  "devSpreadBps": zod.number(),
+  "dscr": zod.number()
+})))
+}),
+  "sensitivityCapexVsExit": zod.object({
+  "title": zod.string(),
+  "rowLabel": zod.string(),
+  "colLabel": zod.string(),
+  "rowValues": zod.array(zod.number()),
+  "colValues": zod.array(zod.number()),
+  "cells": zod.array(zod.array(zod.object({
+  "rowValue": zod.number(),
+  "colValue": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "equityMultiple": zod.number(),
+  "devSpreadBps": zod.number(),
+  "dscr": zod.number()
+})))
+}),
+  "levers": zod.array(zod.object({
+  "title": zod.string(),
+  "detail": zod.string(),
+  "impact": zod.string(),
+  "kind": zod.enum(['upside', 'execution', 'risk'])
+})),
+  "reconciliation": zod.array(zod.object({
+  "field": zod.string(),
+  "omValue": zod.string().nullable(),
+  "rentRollValue": zod.string().nullable(),
+  "t12Value": zod.string().nullable(),
+  "variancePct": zod.number().nullable(),
+  "matches": zod.boolean(),
+  "severity": zod.enum(['pass', 'warning', 'critical', 'missing']),
+  "note": zod.string()
+})),
+  "computationAudit": zod.array(zod.object({
+  "metric": zod.string(),
+  "reportedValue": zod.number(),
+  "recomputedValue": zod.number(),
+  "varianceBps": zod.number(),
+  "passed": zod.boolean()
+})),
+  "verificationItems": zod.array(zod.object({
+  "item": zod.string(),
+  "status": zod.enum(['verified', 'flagged', 'not_performed']),
+  "source": zod.string(),
+  "note": zod.string()
+})),
+  "portfolioChecks": zod.array(zod.object({
+  "dimension": zod.string(),
+  "label": zod.string(),
+  "currentCount": zod.int(),
+  "limitCount": zod.int(),
+  "currentExposureDollars": zod.number(),
+  "limitExposurePct": zod.number(),
+  "withinLimit": zod.boolean(),
+  "note": zod.string()
+})),
+  "rateFreshnessBps": zod.int(),
+  "benchmarkAgencyRatePct": zod.number(),
+  "narrative": zod.array(zod.string())
+}),
+  "documents": zod.array(zod.object({
+  "id": zod.string(),
+  "dealId": zod.string(),
+  "docType": zod.enum(['om', 'rent_roll', 't12']),
+  "fileName": zod.string(),
+  "uploadedAt": zod.string(),
+  "parsedByAi": zod.boolean(),
+  "extractedUnits": zod.int().nullable(),
+  "extractedAskingPrice": zod.number().nullable(),
+  "extractedInPlaceRent": zod.number().nullable(),
+  "extractedMarketRent": zod.number().nullable(),
+  "extractedTrailingNoi": zod.number().nullable(),
+  "extractedOpexRatioPct": zod.number().nullable(),
+  "extractedVacancyPct": zod.number().nullable(),
+  "redFlags": zod.array(zod.string()),
+  "summary": zod.string()
+})),
+  "comps": zod.array(zod.object({
+  "id": zod.string(),
+  "dealId": zod.string(),
+  "address": zod.string(),
+  "distanceMi": zod.number(),
+  "units": zod.int(),
+  "yearBuilt": zod.int(),
+  "pricePerUnit": zod.number(),
+  "capRatePct": zod.number(),
+  "avgRent": zod.number(),
+  "saleDate": zod.string(),
+  "source": zod.string()
+})),
+  "checklist": zod.array(zod.object({
+  "id": zod.string(),
+  "dealId": zod.string(),
+  "category": zod.enum(['financial', 'physical', 'legal', 'environmental', 'market', 'debt']),
+  "title": zod.string(),
+  "status": zod.enum(['open', 'in_progress', 'cleared', 'flagged']),
+  "owner": zod.string(),
+  "dueDate": zod.string().nullable(),
+  "notes": zod.string().nullable()
+})),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}),
+  "box": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "versionTag": zod.string(),
+  "strategy": zod.enum(['value_add', 'ground_up_dev', 'core_plus', 'opportunistic']),
+  "minLeveredIrrPct": zod.number(),
+  "minEquityMultiple": zod.number(),
+  "minDevSpreadBps": zod.int(),
+  "minDscr": zod.number(),
+  "maxLtcPct": zod.number(),
+  "maxMarketConcentrationCount": zod.int(),
+  "maxAssetTypeConcentrationCount": zod.int(),
+  "strongAdvantageScore": zod.int(),
+  "negotiateScore": zod.int(),
+  "isDefault": zod.boolean(),
+  "updatedAt": zod.string()
+}),
+  "checks": zod.array(zod.object({
+  "label": zod.string(),
+  "formula": zod.string(),
+  "expected": zod.number(),
+  "reported": zod.number(),
+  "tolerance": zod.number(),
+  "pass": zod.boolean()
+})),
+  "benchmarks": zod.array(zod.object({
+  "label": zod.string(),
+  "formula": zod.string(),
+  "expected": zod.number(),
+  "reported": zod.number(),
+  "tolerance": zod.number(),
+  "pass": zod.boolean()
+})),
+  "sources": zod.array(zod.object({
+  "label": zod.string(),
+  "status": zod.string(),
+  "source": zod.string(),
+  "value": zod.string()
+})),
+  "blocks": zod.array(zod.string())
+})),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "at": zod.string(),
+  "actor": zod.string(),
+  "action": zod.string(),
+  "role": zod.string(),
+  "note": zod.string(),
+  "revision": zod.string()
+})),
+  "role": zod.string(),
+  "allowed": zod.array(zod.string())
+})
+
+
+export const SignCommitteeParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const signCommitteeBodyNoteMin = 1;
+export const signCommitteeBodyNoteMax = 1500;
+
+
+
+export const SignCommitteeBody = zod.object({
+  "action": zod.enum(['submit', 'review', 'approve', 'return']),
+  "note": zod.string().min(signCommitteeBodyNoteMin).max(signCommitteeBodyNoteMax),
+  "revision": zod.string(),
+  "last": zod.string()
+})
+
+export const SignCommitteeResponse = zod.object({
+  "id": zod.string(),
+  "at": zod.string(),
+  "actor": zod.string(),
+  "action": zod.string(),
+  "role": zod.string(),
+  "note": zod.string(),
+  "revision": zod.string()
+})
+
+
 export const getLearningResponseDealsItemActualsItemYearMin = 1;
 export const getLearningResponseDealsItemActualsItemYearMax = 10;
 

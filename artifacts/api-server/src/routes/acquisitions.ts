@@ -1,3 +1,6 @@
+import {committee,confirmed,closeApproved} from "./committee";
+import {learningTable} from "@workspace/db";
+import {and} from "drizzle-orm";
 import learning from "./learning";
 import risk from "./risk";
 import {resolveBuyBox} from "./buyBox";
@@ -57,6 +60,7 @@ router.use(async (_req, _res, next) => {
 router.use(execution);
 router.use(risk);
 router.use(learning);
+router.use(committee(assembleDealDetail));
 
 function serializeBuyBox(b: BuyBoxRow) {
   return {
@@ -78,8 +82,8 @@ function serializeBuyBox(b: BuyBoxRow) {
   };
 }
 
-async function assembleDealDetail(dealId: string) {
-  const [deal] = await db
+async function assembleDealDetail(dealId: string, store:Pick<typeof db,"select">=db,raw=false) {
+  const [deal] = await store
     .select()
     .from(dealsTable)
     .where(eq(dealsTable.id, dealId));
@@ -87,21 +91,21 @@ async function assembleDealDetail(dealId: string) {
 
   const [allDeals, allBuyBoxes, documents, comps, checklist] =
     await Promise.all([
-      db.select().from(dealsTable),
-      db.select().from(buyBoxesTable),
-      db
+      store.select().from(dealsTable),
+      store.select().from(buyBoxesTable),
+      store
         .select()
         .from(dealDocumentsTable)
         .where(eq(dealDocumentsTable.dealId, dealId))
-        .orderBy(desc(dealDocumentsTable.uploadedAt)),
-      db
+        .orderBy(desc(dealDocumentsTable.uploadedAt),dealDocumentsTable.id),
+      store
         .select()
         .from(dealCompsTable)
-        .where(eq(dealCompsTable.dealId, dealId)),
-      db
+        .where(eq(dealCompsTable.dealId, dealId)).orderBy(dealCompsTable.id),
+      store
         .select()
         .from(ddChecklistItemsTable)
-        .where(eq(ddChecklistItemsTable.dealId, dealId)),
+        .where(eq(ddChecklistItemsTable.dealId, dealId)).orderBy(ddChecklistItemsTable.id),
     ]);
 
   const buyBox = await resolveBuyBox(deal.buyBoxId, deal.strategy, allBuyBoxes);
@@ -121,7 +125,7 @@ async function assembleDealDetail(dealId: string) {
     submarket: deal.submarket,
     assetType: deal.assetType,
     strategy: deal.strategy,
-    stage: deal.stage,
+    stage: !raw && deal.stage==="ic_approved" && !await confirmed(deal.id,assembleDealDetail)?"due_diligence":deal.stage,
     sponsorName: deal.sponsorName,
     brokerName: deal.brokerName,
     buyBoxId: deal.buyBoxId,
@@ -208,7 +212,7 @@ async function buildDealSummaries(deals: DealRow[]) {
         submarket: deal.submarket,
         assetType: deal.assetType,
         strategy: deal.strategy,
-        stage: deal.stage,
+        stage: deal.stage==="ic_approved" && !await confirmed(deal.id,assembleDealDetail)?"due_diligence":deal.stage,
         sponsorName: deal.sponsorName,
         units: deal.assumptions.units,
         askingPrice: deal.assumptions.askingPrice,
@@ -579,6 +583,7 @@ router.post("/deals", async (req, res, next) => {
     }
     const id = `deal-${crypto.randomUUID().slice(0, 8)}`;
     const d = parsed.data;
+    if(d.stage==='ic_approved'||d.stage==='closed'){res.status(403).json({error:'Committee approval required.'});return;}
     const issue = d.assumptions && planError(d.assumptions);
     if(issue){res.status(400).json({error:issue});return;}
     await db.insert(dealsTable).values({
@@ -724,6 +729,12 @@ router.patch("/deals/:id", async (req, res, next) => {
       return;
     }
     const u = parsed.data;
+    if(u.stage==='closed'||u.stage==='ic_approved'){
+      if(u.stage==='closed' && Object.keys(u).length===1 && await closeApproved(req,existing.id,assembleDealDetail)){
+        res.json(await assembleDealDetail(existing.id));return;
+      }
+      res.status(403).json({error:'A current approval and final approver account are required to close.'});return;
+    }
     const issue = u.assumptions && planError(u.assumptions);
     if(issue){res.status(400).json({error:issue});return;}
     await db
@@ -754,16 +765,15 @@ router.patch("/deals/:id", async (req, res, next) => {
 
 router.delete("/deals/:id", async (req, res, next) => {
   try {
-    const [existing] = await db
-      .select()
-      .from(dealsTable)
-      .where(eq(dealsTable.id, req.params.id));
-    if (!existing) {
-      res.status(404).json({ error: "Deal not found" });
-      return;
-    }
-    await db.delete(dealsTable).where(eq(dealsTable.id, req.params.id));
-    res.json({ deleted: true, id: req.params.id });
+    const id=req.params.id;
+    const status=await db.transaction(async tx=>{
+      const [existing]=await tx.select().from(dealsTable).where(eq(dealsTable.id,id)).for('update');
+      if(!existing)return 404;
+      const [signed]=await tx.select({id:learningTable.id}).from(learningTable).where(and(eq(learningTable.kind,'committee'),eq(learningTable.dealId,id))).limit(1);
+      if(signed)return 409;
+      await tx.delete(dealsTable).where(eq(dealsTable.id,id));return 200;
+    });
+    if(status===200)res.json({deleted:true,id});else res.status(status).json({error:status===409?'Committee records are retained. Mark this deal passed instead.':'Deal not found'});
   } catch (err) {
     next(err);
   }

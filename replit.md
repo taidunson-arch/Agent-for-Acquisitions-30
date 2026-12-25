@@ -29,3 +29,11 @@ Institutional real estate development and acquisitions underwriting workbench up
 - `artifacts/ic-deck/` — Investment Committee slide deck for The Veranda at North Hills; figures are a static snapshot of the underwriting report (December 25, 2026) and do not update with the app
 
 - `artifacts/api-server/src/lib/reverseUnderwriting.ts` — maximum whole-dollar bid, based on the active buy box and optional stricter deal minimums. The ACQ/3.0 film and deck are historical snapshots, not current price outputs.
+
+## Investment committee controls
+
+The committee workspace is `/committee`. Previewing current underwriting remains public, like the existing workbench. This is not portfolio-wide access control. Do not publish sensitive data until general read/write access is restricted. Committee actions require verified, separately assigned accounts. Signup grants no privileges. From a trusted server shell in the relevant environment run `node artifacts/api-server/assign-committee.mjs <verified-email> <role>` once per member, using `analyst`, `reviewer`, `approver`, or `remove`. Development and production identities are separate. Never put owner emails in source. Verify three real accounts before go-live. The signed register is app-level attribution, not a legal e-signature service.
+
+The analyst submits a retained snapshot, the reviewer recommends or returns, and an approver approves or returns. Blocked files may be submitted for feedback but cannot advance. Closing requires a fresh approval and an approver session. Committee records prevent deal deletion. Case JSON preserves inputs, policy, computed outputs, and checks, not an executable copy of old software. Bump the model version for material engine changes. Keep prior snapshot shapes readable when changing the API.
+
+Run `pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/lib/committee/verifyWorkbook.ts <absolute-xlsx-path>` against the original A.CRE v2.5 model to verify the frozen cash flows and saved Excel results. The three Excel cases cover return math, not complete workbook equivalence. Two closed-form DCF deals test unfinanced and interest-only financing separately.

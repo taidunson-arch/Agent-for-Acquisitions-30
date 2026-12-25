@@ -235,6 +235,710 @@ export interface TermsReport {
   cases: FinancingCase[];
 }
 
+export interface AuditRow {
+  label: string;
+  formula: string;
+  expected: number;
+  reported: number;
+  tolerance: number;
+  pass: boolean;
+}
+
+export interface SourceRow {
+  label: string;
+  status: string;
+  source: string;
+  value: string;
+}
+
+export type AssetType = typeof AssetType[keyof typeof AssetType];
+
+
+export const AssetType = {
+  multifamily: 'multifamily',
+  mixeduse: 'mixeduse',
+  industrial: 'industrial',
+  retail: 'retail',
+  btr_sfr: 'btr_sfr',
+  land_dev: 'land_dev',
+} as const;
+
+export type DealStrategy = typeof DealStrategy[keyof typeof DealStrategy];
+
+
+export const DealStrategy = {
+  value_add: 'value_add',
+  ground_up_dev: 'ground_up_dev',
+  core_plus: 'core_plus',
+  opportunistic: 'opportunistic',
+} as const;
+
+export type DealStage = typeof DealStage[keyof typeof DealStage];
+
+
+export const DealStage = {
+  intake: 'intake',
+  screening: 'screening',
+  underwriting: 'underwriting',
+  loi: 'loi',
+  due_diligence: 'due_diligence',
+  ic_approved: 'ic_approved',
+  closed: 'closed',
+  passed: 'passed',
+} as const;
+
+export interface PartnershipTerms {
+  /**
+     * @minimum 0
+     * @maximum 90
+     */
+  preferredPct: number;
+  /**
+     * @minimum 0
+     * @maximum 50
+     */
+  couponPct: number;
+  /**
+     * @minimum 0
+     * @maximum 90
+     */
+  catchupPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  residualLpPct: number;
+  /**
+     * @minimum 0
+     * @maximum 10
+     */
+  managementPct: number;
+  /**
+     * @minimum 0
+     * @maximum 9
+     */
+  refiYear: number;
+  /**
+     * @minimum 0
+     * @maximum 90
+     */
+  refiLtvPct: number;
+  /**
+     * @minimum 0
+     * @maximum 40
+     */
+  refiRatePct: number;
+  /**
+     * @minimum 0
+     * @maximum 30
+     */
+  refiCapPct: number;
+  /**
+     * @minimum 0
+     * @maximum 10
+     */
+  refiFeePct: number;
+}
+
+export type OperatingPlanRentRollItem = {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  label: string;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
+  count: number;
+  /**
+     * @minimum 0
+     * @maximum 10000000
+     */
+  rent: number;
+  /**
+     * @maximum 10000000
+     * @exclusiveMinimum 0
+     */
+  market: number;
+  /**
+     * @minimum 1
+     * @maximum 120
+     */
+  start: number;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
+  pace: number;
+  /**
+     * @minimum 0
+     * @maximum 120
+     */
+  downtime: number;
+  /**
+     * @minimum 0
+     * @maximum 100000000
+     */
+  budget: number;
+};
+
+export type OperatingPlanExpensesItem = {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  label: string;
+  /** @minimum 0 */
+  trailing?: number;
+  /** @minimum 0 */
+  broker?: number;
+  /** @minimum 0 */
+  reset?: number;
+  /**
+     * @minimum 0
+     * @maximum 10000000000
+     */
+  annualCost: number;
+  /**
+     * @minimum -100
+     * @maximum 100
+     */
+  growthPct: number;
+};
+
+export interface OperatingPlan {
+  enabled: boolean;
+  /**
+     * @minItems 1
+     * @maxItems 2000
+     */
+  rentRoll: OperatingPlanRentRollItem[];
+  /**
+     * @minItems 1
+     * @maxItems 100
+     */
+  expenses: OperatingPlanExpensesItem[];
+}
+
+export interface DealAssumptions {
+  askingPrice: number;
+  landOrArvValue: number;
+  hardCosts: number;
+  softCostsPct: number;
+  contingencyPct: number;
+  closingCostPct: number;
+  units: number;
+  totalSqft: number;
+  currentRent: number;
+  marketRent: number;
+  vacancyPct: number;
+  concessionsPct: number;
+  opexRatioPct: number;
+  ancillaryPct: number;
+  capexReservePerUnit: number;
+  rentGrowthPct: number;
+  opexGrowthPct: number;
+  holdYears: number;
+  exitCapPct: number;
+  dispositionCostPct: number;
+  ltcPct: number;
+  maxLtvPct: number;
+  ratePct: number;
+  amortYears: number;
+  ioMonths: number;
+  minDscr: number;
+  minDebtYieldPct: number;
+  partnership?: PartnershipTerms;
+  operatingPlan?: OperatingPlan;
+  /**
+     * @minimum 0
+     * @maximum 200
+     */
+  bidIrrPct?: number;
+  /**
+     * @minimum 1
+     * @maximum 100
+     */
+  bidMultiple?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  bidDscr?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  bidDebtYieldPct?: number;
+  lpEquitySplitPct: number;
+  prefReturnPct: number;
+  hurdle1IrrPct: number;
+  hurdle1LpSplitPct: number;
+  hurdle2IrrPct: number;
+  hurdle2LpSplitPct: number;
+}
+
+export type Verdict = typeof Verdict[keyof typeof Verdict];
+
+
+export const Verdict = {
+  STRONG_ADVANTAGE: 'STRONG ADVANTAGE',
+  NEGOTIATE: 'NEGOTIATE',
+  PASS: 'PASS',
+} as const;
+
+export interface MonthlyFlow {
+  month: number;
+  vacant: number;
+  concessions: number;
+  vacancy: number;
+  offline: number;
+  completed: number;
+  renovation: number;
+  pgi: number;
+  vacancyAndConcessions: number;
+  ancillaryIncome: number;
+  egi: number;
+  opex: number;
+  capexReserves: number;
+  noi: number;
+  debtService: number;
+  interest: number;
+  principal: number;
+  balance: number;
+  exitProceedsNet: number;
+  loanPayoff: number;
+  totalLeveredCf: number;
+  totalUnleveredCf: number;
+  lp: number;
+  gp: number;
+}
+
+export type BidAnalysisGatesItem = {
+  name: string;
+  unit: string;
+  threshold: number;
+  /** @nullable */
+  limit: number | null;
+  /** @nullable */
+  atBid: number | null;
+  year: number;
+};
+
+export interface BidAnalysis {
+  binding: string;
+  reason: string;
+  maxLtcPct: number;
+  loan: number;
+  equity: number;
+  gates: BidAnalysisGatesItem[];
+}
+
+export interface ScoreBreakdown {
+  irrScore: number;
+  devSpreadScore: number;
+  dscrScore: number;
+  basisSpreadScore: number;
+  total: number;
+}
+
+export interface UnderwritingMetrics {
+  totalDevelopmentCost: number;
+  closingCosts: number;
+  hardCosts: number;
+  softCosts: number;
+  contingency: number;
+  totalEquity: number;
+  seniorLoan: number;
+  pricePerUnit: number;
+  costPerUnit: number;
+  costPerSqft: number;
+  goingInCapPct: number;
+  stabilizedYocPct: number;
+  exitCapPct: number;
+  devSpreadBps: number;
+  residualLandValue: number;
+  unleveredIrrPct: number;
+  leveredIrrPct: number;
+  equityMultiple: number;
+  avgCocPct: number;
+  year1CocPct: number;
+  year1Dscr: number;
+  stabilizedDscr: number;
+  year1DebtYieldPct: number;
+  breakEvenOccPct: number;
+  rentGapPct: number;
+  year1Noi: number;
+  stabilizedNoi: number;
+  exitValuation: number;
+  supportedOffer: number;
+  ceilingOffer: number;
+  openingOffer: number;
+  targetOffer: number;
+  spreadDollars: number;
+  spreadPct: number;
+}
+
+export interface DebtSizingAnalysis {
+  requestedLoan: number;
+  ltcConstrainedLoan: number;
+  ltvConstrainedLoan: number;
+  dscrConstrainedLoan: number;
+  debtYieldConstrainedLoan: number;
+  bindingLoanAmount: number;
+  bindingConstraint: string;
+  actualLtcPct: number;
+  actualLtvPct: number;
+  year1Dscr: number;
+  stabilizedDscr: number;
+  year1DebtYieldPct: number;
+  stabilizedDebtYieldPct: number;
+  ioAnnualDebtService: number;
+  amortAnnualDebtService: number;
+}
+
+export interface AllocationPeriod {
+  period: number;
+  available: number;
+  preferred: number;
+  accrued: number;
+  outstanding: number;
+  lp: number;
+  gp: number;
+  catchup: number;
+  fees: number;
+  refi: number;
+  service: number;
+  payoff: number;
+}
+
+export interface PartnershipOutcome {
+  preferredCapital: number;
+  preferredPaid: number;
+  preferredIrrPct: number;
+  shortfall: number;
+  fees: number;
+  sponsorProfit: number;
+  catchup: number;
+  refiLoan: number;
+  refiPayoff: number;
+  refiFees: number;
+  refiNet: number;
+  refiYear: number;
+  leveredIrrPct: number;
+  rows: AllocationPeriod[];
+}
+
+export interface WaterfallTier {
+  name: string;
+  lpSharePct: number;
+  gpSharePct: number;
+  lpDollars: number;
+  gpDollars: number;
+  totalDollars: number;
+}
+
+export interface PartnerCashFlow {
+  year: number;
+  lp: number;
+  gp: number;
+}
+
+export interface WaterfallResult {
+  totalEquity: number;
+  lpEquity: number;
+  gpEquity: number;
+  totalDistributions: number;
+  lpDistributions: number;
+  gpDistributions: number;
+  partnership?: PartnershipOutcome;
+  gpPromoteDollars: number;
+  lpIrrPct: number;
+  gpIrrPct: number;
+  lpEquityMultiple: number;
+  gpEquityMultiple: number;
+  tiers: WaterfallTier[];
+  partnerCashFlows: PartnerCashFlow[];
+}
+
+export interface ScenarioSummary {
+  name: string;
+  rentGrowthPct: number;
+  exitCapPct: number;
+  hardCostDeltaPct: number;
+  leveredIrrPct: number;
+  equityMultiple: number;
+  stabilizedYocPct: number;
+  devSpreadBps: number;
+  dscr: number;
+}
+
+export interface SensitivityCell {
+  rowValue: number;
+  colValue: number;
+  leveredIrrPct: number;
+  equityMultiple: number;
+  devSpreadBps: number;
+  dscr: number;
+}
+
+export interface SensitivityMatrix {
+  title: string;
+  rowLabel: string;
+  colLabel: string;
+  rowValues: number[];
+  colValues: number[];
+  cells: SensitivityCell[][];
+}
+
+export type AdvantageLeverKind = typeof AdvantageLeverKind[keyof typeof AdvantageLeverKind];
+
+
+export const AdvantageLeverKind = {
+  upside: 'upside',
+  execution: 'execution',
+  risk: 'risk',
+} as const;
+
+export interface AdvantageLever {
+  title: string;
+  detail: string;
+  impact: string;
+  kind: AdvantageLeverKind;
+}
+
+export type ReconciliationCheckSeverity = typeof ReconciliationCheckSeverity[keyof typeof ReconciliationCheckSeverity];
+
+
+export const ReconciliationCheckSeverity = {
+  pass: 'pass',
+  warning: 'warning',
+  critical: 'critical',
+  missing: 'missing',
+} as const;
+
+export interface ReconciliationCheck {
+  field: string;
+  /** @nullable */
+  omValue: string | null;
+  /** @nullable */
+  rentRollValue: string | null;
+  /** @nullable */
+  t12Value: string | null;
+  /** @nullable */
+  variancePct: number | null;
+  matches: boolean;
+  severity: ReconciliationCheckSeverity;
+  note: string;
+}
+
+export interface ComputationAuditItem {
+  metric: string;
+  reportedValue: number;
+  recomputedValue: number;
+  varianceBps: number;
+  passed: boolean;
+}
+
+export type VerificationItemStatus = typeof VerificationItemStatus[keyof typeof VerificationItemStatus];
+
+
+export const VerificationItemStatus = {
+  verified: 'verified',
+  flagged: 'flagged',
+  not_performed: 'not_performed',
+} as const;
+
+export interface VerificationItem {
+  item: string;
+  status: VerificationItemStatus;
+  source: string;
+  note: string;
+}
+
+export interface PortfolioConcentrationCheck {
+  dimension: string;
+  label: string;
+  currentCount: number;
+  limitCount: number;
+  currentExposureDollars: number;
+  limitExposurePct: number;
+  withinLimit: boolean;
+  note: string;
+}
+
+export interface UnderwritingReport {
+  refNo: string;
+  generatedAt: string;
+  buyBoxVersion: string;
+  buyBoxName: string;
+  verdict: Verdict;
+  verdictLine: string;
+  monthlyFlows?: MonthlyFlow[];
+  bidAnalysis: BidAnalysis;
+  scores: ScoreBreakdown;
+  modelConfidencePct: number;
+  metrics: UnderwritingMetrics;
+  debtSizing: DebtSizingAnalysis;
+  cashFlows: CashFlowYear[];
+  waterfall: WaterfallResult;
+  scenarios: ScenarioSummary[];
+  sensitivityExitVsRent: SensitivityMatrix;
+  sensitivityCapexVsExit: SensitivityMatrix;
+  levers: AdvantageLever[];
+  reconciliation: ReconciliationCheck[];
+  computationAudit: ComputationAuditItem[];
+  verificationItems: VerificationItem[];
+  portfolioChecks: PortfolioConcentrationCheck[];
+  rateFreshnessBps: number;
+  benchmarkAgencyRatePct: number;
+  narrative: string[];
+}
+
+export type DealDocumentDocType = typeof DealDocumentDocType[keyof typeof DealDocumentDocType];
+
+
+export const DealDocumentDocType = {
+  om: 'om',
+  rent_roll: 'rent_roll',
+  t12: 't12',
+} as const;
+
+export interface DealDocument {
+  id: string;
+  dealId: string;
+  docType: DealDocumentDocType;
+  fileName: string;
+  uploadedAt: string;
+  parsedByAi: boolean;
+  /** @nullable */
+  extractedUnits: number | null;
+  /** @nullable */
+  extractedAskingPrice: number | null;
+  /** @nullable */
+  extractedInPlaceRent: number | null;
+  /** @nullable */
+  extractedMarketRent: number | null;
+  /** @nullable */
+  extractedTrailingNoi: number | null;
+  /** @nullable */
+  extractedOpexRatioPct: number | null;
+  /** @nullable */
+  extractedVacancyPct: number | null;
+  redFlags: string[];
+  summary: string;
+}
+
+export interface DealComp {
+  id: string;
+  dealId: string;
+  address: string;
+  distanceMi: number;
+  units: number;
+  yearBuilt: number;
+  pricePerUnit: number;
+  capRatePct: number;
+  avgRent: number;
+  saleDate: string;
+  source: string;
+}
+
+export interface DealDetail {
+  id: string;
+  dealName: string;
+  address: string;
+  market: string;
+  /** @nullable */
+  submarket?: string | null;
+  assetType: AssetType;
+  strategy: DealStrategy;
+  stage: DealStage;
+  /** @nullable */
+  sponsorName?: string | null;
+  /** @nullable */
+  brokerName?: string | null;
+  /** @nullable */
+  buyBoxId?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  assumptions: DealAssumptions;
+  report: UnderwritingReport;
+  documents: DealDocument[];
+  comps: DealComp[];
+  checklist: ChecklistItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BuyBox {
+  id: string;
+  name: string;
+  versionTag: string;
+  strategy: DealStrategy;
+  minLeveredIrrPct: number;
+  minEquityMultiple: number;
+  minDevSpreadBps: number;
+  minDscr: number;
+  maxLtcPct: number;
+  maxMarketConcentrationCount: number;
+  maxAssetTypeConcentrationCount: number;
+  strongAdvantageScore: number;
+  negotiateScore: number;
+  isDefault: boolean;
+  updatedAt: string;
+}
+
+export interface CommitteeCase {
+  version: string;
+  revision: string;
+  deal: DealDetail;
+  box: BuyBox;
+  checks: AuditRow[];
+  benchmarks: AuditRow[];
+  sources: SourceRow[];
+  blocks: string[];
+}
+
+export type CommitteeActionAction = typeof CommitteeActionAction[keyof typeof CommitteeActionAction];
+
+
+export const CommitteeActionAction = {
+  submit: 'submit',
+  review: 'review',
+  approve: 'approve',
+  return: 'return',
+} as const;
+
+export interface CommitteeAction {
+  action: CommitteeActionAction;
+  /**
+     * @minLength 1
+     * @maxLength 1500
+     */
+  note: string;
+  revision: string;
+  last: string;
+}
+
+export interface CommitteeEvent {
+  id: string;
+  at: string;
+  actor: string;
+  action: string;
+  role: string;
+  note: string;
+  revision: string;
+}
+
+export interface CommitteeFile {
+  current: CommitteeCase;
+  archive: CommitteeCase[];
+  events: CommitteeEvent[];
+  role: string;
+  allowed: string[];
+}
+
 export interface CalibrationPoint {
   metric: string;
   label: string;
@@ -287,34 +991,6 @@ export const DecisionRecordAction = {
   Reprice: 'Reprice',
   Reject: 'Reject',
 } as const;
-
-export type DealStrategy = typeof DealStrategy[keyof typeof DealStrategy];
-
-
-export const DealStrategy = {
-  value_add: 'value_add',
-  ground_up_dev: 'ground_up_dev',
-  core_plus: 'core_plus',
-  opportunistic: 'opportunistic',
-} as const;
-
-export interface BuyBox {
-  id: string;
-  name: string;
-  versionTag: string;
-  strategy: DealStrategy;
-  minLeveredIrrPct: number;
-  minEquityMultiple: number;
-  minDevSpreadBps: number;
-  minDscr: number;
-  maxLtcPct: number;
-  maxMarketConcentrationCount: number;
-  maxAssetTypeConcentrationCount: number;
-  strongAdvantageScore: number;
-  negotiateScore: number;
-  isDefault: boolean;
-  updatedAt: string;
-}
 
 export interface DecisionRecord {
   dealId: string;
@@ -811,224 +1487,6 @@ export interface BrokerExtract {
   costs: BrokerExtractCostsItem[];
 }
 
-export type AssetType = typeof AssetType[keyof typeof AssetType];
-
-
-export const AssetType = {
-  multifamily: 'multifamily',
-  mixeduse: 'mixeduse',
-  industrial: 'industrial',
-  retail: 'retail',
-  btr_sfr: 'btr_sfr',
-  land_dev: 'land_dev',
-} as const;
-
-export type DealStage = typeof DealStage[keyof typeof DealStage];
-
-
-export const DealStage = {
-  intake: 'intake',
-  screening: 'screening',
-  underwriting: 'underwriting',
-  loi: 'loi',
-  due_diligence: 'due_diligence',
-  ic_approved: 'ic_approved',
-  closed: 'closed',
-  passed: 'passed',
-} as const;
-
-export interface PartnershipTerms {
-  /**
-     * @minimum 0
-     * @maximum 90
-     */
-  preferredPct: number;
-  /**
-     * @minimum 0
-     * @maximum 50
-     */
-  couponPct: number;
-  /**
-     * @minimum 0
-     * @maximum 90
-     */
-  catchupPct: number;
-  /**
-     * @minimum 0
-     * @maximum 100
-     */
-  residualLpPct: number;
-  /**
-     * @minimum 0
-     * @maximum 10
-     */
-  managementPct: number;
-  /**
-     * @minimum 0
-     * @maximum 9
-     */
-  refiYear: number;
-  /**
-     * @minimum 0
-     * @maximum 90
-     */
-  refiLtvPct: number;
-  /**
-     * @minimum 0
-     * @maximum 40
-     */
-  refiRatePct: number;
-  /**
-     * @minimum 0
-     * @maximum 30
-     */
-  refiCapPct: number;
-  /**
-     * @minimum 0
-     * @maximum 10
-     */
-  refiFeePct: number;
-}
-
-export type OperatingPlanRentRollItem = {
-  /**
-     * @minLength 1
-     * @maxLength 80
-     */
-  label: string;
-  /**
-     * @minimum 1
-     * @maximum 100000
-     */
-  count: number;
-  /**
-     * @minimum 0
-     * @maximum 10000000
-     */
-  rent: number;
-  /**
-     * @maximum 10000000
-     * @exclusiveMinimum 0
-     */
-  market: number;
-  /**
-     * @minimum 1
-     * @maximum 120
-     */
-  start: number;
-  /**
-     * @minimum 1
-     * @maximum 100000
-     */
-  pace: number;
-  /**
-     * @minimum 0
-     * @maximum 120
-     */
-  downtime: number;
-  /**
-     * @minimum 0
-     * @maximum 100000000
-     */
-  budget: number;
-};
-
-export type OperatingPlanExpensesItem = {
-  /**
-     * @minLength 1
-     * @maxLength 80
-     */
-  label: string;
-  /** @minimum 0 */
-  trailing?: number;
-  /** @minimum 0 */
-  broker?: number;
-  /** @minimum 0 */
-  reset?: number;
-  /**
-     * @minimum 0
-     * @maximum 10000000000
-     */
-  annualCost: number;
-  /**
-     * @minimum -100
-     * @maximum 100
-     */
-  growthPct: number;
-};
-
-export interface OperatingPlan {
-  enabled: boolean;
-  /**
-     * @minItems 1
-     * @maxItems 2000
-     */
-  rentRoll: OperatingPlanRentRollItem[];
-  /**
-     * @minItems 1
-     * @maxItems 100
-     */
-  expenses: OperatingPlanExpensesItem[];
-}
-
-export interface DealAssumptions {
-  askingPrice: number;
-  landOrArvValue: number;
-  hardCosts: number;
-  softCostsPct: number;
-  contingencyPct: number;
-  closingCostPct: number;
-  units: number;
-  totalSqft: number;
-  currentRent: number;
-  marketRent: number;
-  vacancyPct: number;
-  concessionsPct: number;
-  opexRatioPct: number;
-  ancillaryPct: number;
-  capexReservePerUnit: number;
-  rentGrowthPct: number;
-  opexGrowthPct: number;
-  holdYears: number;
-  exitCapPct: number;
-  dispositionCostPct: number;
-  ltcPct: number;
-  maxLtvPct: number;
-  ratePct: number;
-  amortYears: number;
-  ioMonths: number;
-  minDscr: number;
-  minDebtYieldPct: number;
-  partnership?: PartnershipTerms;
-  operatingPlan?: OperatingPlan;
-  /**
-     * @minimum 0
-     * @maximum 200
-     */
-  bidIrrPct?: number;
-  /**
-     * @minimum 1
-     * @maximum 100
-     */
-  bidMultiple?: number;
-  /**
-     * @minimum 0
-     * @maximum 100
-     */
-  bidDscr?: number;
-  /**
-     * @minimum 0
-     * @maximum 100
-     */
-  bidDebtYieldPct?: number;
-  lpEquitySplitPct: number;
-  prefReturnPct: number;
-  hurdle1IrrPct: number;
-  hurdle1LpSplitPct: number;
-  hurdle2IrrPct: number;
-  hurdle2LpSplitPct: number;
-}
-
 export interface DealCreateInput {
   /** @minLength 1 */
   dealName: string;
@@ -1128,74 +1586,6 @@ export interface DeleteResult {
   id: string;
 }
 
-export type Verdict = typeof Verdict[keyof typeof Verdict];
-
-
-export const Verdict = {
-  STRONG_ADVANTAGE: 'STRONG ADVANTAGE',
-  NEGOTIATE: 'NEGOTIATE',
-  PASS: 'PASS',
-} as const;
-
-export interface AllocationPeriod {
-  period: number;
-  available: number;
-  preferred: number;
-  accrued: number;
-  outstanding: number;
-  lp: number;
-  gp: number;
-  catchup: number;
-  fees: number;
-  refi: number;
-  service: number;
-  payoff: number;
-}
-
-export interface PartnershipOutcome {
-  preferredCapital: number;
-  preferredPaid: number;
-  preferredIrrPct: number;
-  shortfall: number;
-  fees: number;
-  sponsorProfit: number;
-  catchup: number;
-  refiLoan: number;
-  refiPayoff: number;
-  refiFees: number;
-  refiNet: number;
-  refiYear: number;
-  leveredIrrPct: number;
-  rows: AllocationPeriod[];
-}
-
-export interface MonthlyFlow {
-  month: number;
-  vacant: number;
-  concessions: number;
-  vacancy: number;
-  offline: number;
-  completed: number;
-  renovation: number;
-  pgi: number;
-  vacancyAndConcessions: number;
-  ancillaryIncome: number;
-  egi: number;
-  opex: number;
-  capexReserves: number;
-  noi: number;
-  debtService: number;
-  interest: number;
-  principal: number;
-  balance: number;
-  exitProceedsNet: number;
-  loanPayoff: number;
-  totalLeveredCf: number;
-  totalUnleveredCf: number;
-  lp: number;
-  gp: number;
-}
-
 export interface DealUpdateInput {
   dealName?: string;
   address?: string;
@@ -1219,289 +1609,6 @@ export interface DealUpdateInput {
 export interface UnderwriteScenarioInput {
   buyBoxId?: string;
   assumptionsOverride?: DealAssumptions;
-}
-
-export interface DebtSizingAnalysis {
-  requestedLoan: number;
-  ltcConstrainedLoan: number;
-  ltvConstrainedLoan: number;
-  dscrConstrainedLoan: number;
-  debtYieldConstrainedLoan: number;
-  bindingLoanAmount: number;
-  bindingConstraint: string;
-  actualLtcPct: number;
-  actualLtvPct: number;
-  year1Dscr: number;
-  stabilizedDscr: number;
-  year1DebtYieldPct: number;
-  stabilizedDebtYieldPct: number;
-  ioAnnualDebtService: number;
-  amortAnnualDebtService: number;
-}
-
-export interface WaterfallTier {
-  name: string;
-  lpSharePct: number;
-  gpSharePct: number;
-  lpDollars: number;
-  gpDollars: number;
-  totalDollars: number;
-}
-
-export interface PartnerCashFlow {
-  year: number;
-  lp: number;
-  gp: number;
-}
-
-export interface WaterfallResult {
-  totalEquity: number;
-  lpEquity: number;
-  gpEquity: number;
-  totalDistributions: number;
-  lpDistributions: number;
-  gpDistributions: number;
-  partnership?: PartnershipOutcome;
-  gpPromoteDollars: number;
-  lpIrrPct: number;
-  gpIrrPct: number;
-  lpEquityMultiple: number;
-  gpEquityMultiple: number;
-  tiers: WaterfallTier[];
-  partnerCashFlows: PartnerCashFlow[];
-}
-
-export interface ScenarioSummary {
-  name: string;
-  rentGrowthPct: number;
-  exitCapPct: number;
-  hardCostDeltaPct: number;
-  leveredIrrPct: number;
-  equityMultiple: number;
-  stabilizedYocPct: number;
-  devSpreadBps: number;
-  dscr: number;
-}
-
-export interface SensitivityCell {
-  rowValue: number;
-  colValue: number;
-  leveredIrrPct: number;
-  equityMultiple: number;
-  devSpreadBps: number;
-  dscr: number;
-}
-
-export interface SensitivityMatrix {
-  title: string;
-  rowLabel: string;
-  colLabel: string;
-  rowValues: number[];
-  colValues: number[];
-  cells: SensitivityCell[][];
-}
-
-export type ReconciliationCheckSeverity = typeof ReconciliationCheckSeverity[keyof typeof ReconciliationCheckSeverity];
-
-
-export const ReconciliationCheckSeverity = {
-  pass: 'pass',
-  warning: 'warning',
-  critical: 'critical',
-  missing: 'missing',
-} as const;
-
-export interface ReconciliationCheck {
-  field: string;
-  /** @nullable */
-  omValue: string | null;
-  /** @nullable */
-  rentRollValue: string | null;
-  /** @nullable */
-  t12Value: string | null;
-  /** @nullable */
-  variancePct: number | null;
-  matches: boolean;
-  severity: ReconciliationCheckSeverity;
-  note: string;
-}
-
-export interface ComputationAuditItem {
-  metric: string;
-  reportedValue: number;
-  recomputedValue: number;
-  varianceBps: number;
-  passed: boolean;
-}
-
-export type VerificationItemStatus = typeof VerificationItemStatus[keyof typeof VerificationItemStatus];
-
-
-export const VerificationItemStatus = {
-  verified: 'verified',
-  flagged: 'flagged',
-  not_performed: 'not_performed',
-} as const;
-
-export interface VerificationItem {
-  item: string;
-  status: VerificationItemStatus;
-  source: string;
-  note: string;
-}
-
-export type AdvantageLeverKind = typeof AdvantageLeverKind[keyof typeof AdvantageLeverKind];
-
-
-export const AdvantageLeverKind = {
-  upside: 'upside',
-  execution: 'execution',
-  risk: 'risk',
-} as const;
-
-export interface AdvantageLever {
-  title: string;
-  detail: string;
-  impact: string;
-  kind: AdvantageLeverKind;
-}
-
-export interface PortfolioConcentrationCheck {
-  dimension: string;
-  label: string;
-  currentCount: number;
-  limitCount: number;
-  currentExposureDollars: number;
-  limitExposurePct: number;
-  withinLimit: boolean;
-  note: string;
-}
-
-export interface UnderwritingMetrics {
-  totalDevelopmentCost: number;
-  closingCosts: number;
-  hardCosts: number;
-  softCosts: number;
-  contingency: number;
-  totalEquity: number;
-  seniorLoan: number;
-  pricePerUnit: number;
-  costPerUnit: number;
-  costPerSqft: number;
-  goingInCapPct: number;
-  stabilizedYocPct: number;
-  exitCapPct: number;
-  devSpreadBps: number;
-  residualLandValue: number;
-  unleveredIrrPct: number;
-  leveredIrrPct: number;
-  equityMultiple: number;
-  avgCocPct: number;
-  year1CocPct: number;
-  year1Dscr: number;
-  stabilizedDscr: number;
-  year1DebtYieldPct: number;
-  breakEvenOccPct: number;
-  rentGapPct: number;
-  year1Noi: number;
-  stabilizedNoi: number;
-  exitValuation: number;
-  supportedOffer: number;
-  ceilingOffer: number;
-  openingOffer: number;
-  targetOffer: number;
-  spreadDollars: number;
-  spreadPct: number;
-}
-
-export interface ScoreBreakdown {
-  irrScore: number;
-  devSpreadScore: number;
-  dscrScore: number;
-  basisSpreadScore: number;
-  total: number;
-}
-
-export type BidAnalysisGatesItem = {
-  name: string;
-  unit: string;
-  threshold: number;
-  /** @nullable */
-  limit: number | null;
-  /** @nullable */
-  atBid: number | null;
-  year: number;
-};
-
-export interface BidAnalysis {
-  binding: string;
-  reason: string;
-  maxLtcPct: number;
-  loan: number;
-  equity: number;
-  gates: BidAnalysisGatesItem[];
-}
-
-export interface UnderwritingReport {
-  refNo: string;
-  generatedAt: string;
-  buyBoxVersion: string;
-  buyBoxName: string;
-  verdict: Verdict;
-  verdictLine: string;
-  monthlyFlows?: MonthlyFlow[];
-  bidAnalysis: BidAnalysis;
-  scores: ScoreBreakdown;
-  modelConfidencePct: number;
-  metrics: UnderwritingMetrics;
-  debtSizing: DebtSizingAnalysis;
-  cashFlows: CashFlowYear[];
-  waterfall: WaterfallResult;
-  scenarios: ScenarioSummary[];
-  sensitivityExitVsRent: SensitivityMatrix;
-  sensitivityCapexVsExit: SensitivityMatrix;
-  levers: AdvantageLever[];
-  reconciliation: ReconciliationCheck[];
-  computationAudit: ComputationAuditItem[];
-  verificationItems: VerificationItem[];
-  portfolioChecks: PortfolioConcentrationCheck[];
-  rateFreshnessBps: number;
-  benchmarkAgencyRatePct: number;
-  narrative: string[];
-}
-
-export type DealDocumentDocType = typeof DealDocumentDocType[keyof typeof DealDocumentDocType];
-
-
-export const DealDocumentDocType = {
-  om: 'om',
-  rent_roll: 'rent_roll',
-  t12: 't12',
-} as const;
-
-export interface DealDocument {
-  id: string;
-  dealId: string;
-  docType: DealDocumentDocType;
-  fileName: string;
-  uploadedAt: string;
-  parsedByAi: boolean;
-  /** @nullable */
-  extractedUnits: number | null;
-  /** @nullable */
-  extractedAskingPrice: number | null;
-  /** @nullable */
-  extractedInPlaceRent: number | null;
-  /** @nullable */
-  extractedMarketRent: number | null;
-  /** @nullable */
-  extractedTrailingNoi: number | null;
-  /** @nullable */
-  extractedOpexRatioPct: number | null;
-  /** @nullable */
-  extractedVacancyPct: number | null;
-  redFlags: string[];
-  summary: string;
 }
 
 export type DocumentParseInputDocType = typeof DocumentParseInputDocType[keyof typeof DocumentParseInputDocType];
@@ -1564,20 +1671,6 @@ export interface ChecklistItemUpdate {
   notes?: string | null;
 }
 
-export interface DealComp {
-  id: string;
-  dealId: string;
-  address: string;
-  distanceMi: number;
-  units: number;
-  yearBuilt: number;
-  pricePerUnit: number;
-  capRatePct: number;
-  avgRent: number;
-  saleDate: string;
-  source: string;
-}
-
 export interface DealCompInput {
   /** @minLength 1 */
   address: string;
@@ -1616,33 +1709,6 @@ export interface DealSummary {
   modelConfidencePct: number;
   documentsCount: number;
   openFlagsCount: number;
-  updatedAt: string;
-}
-
-export interface DealDetail {
-  id: string;
-  dealName: string;
-  address: string;
-  market: string;
-  /** @nullable */
-  submarket?: string | null;
-  assetType: AssetType;
-  strategy: DealStrategy;
-  stage: DealStage;
-  /** @nullable */
-  sponsorName?: string | null;
-  /** @nullable */
-  brokerName?: string | null;
-  /** @nullable */
-  buyBoxId?: string | null;
-  /** @nullable */
-  notes?: string | null;
-  assumptions: DealAssumptions;
-  report: UnderwritingReport;
-  documents: DealDocument[];
-  comps: DealComp[];
-  checklist: ChecklistItem[];
-  createdAt: string;
   updatedAt: string;
 }
 

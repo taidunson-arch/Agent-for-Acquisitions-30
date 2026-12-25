@@ -1,3 +1,5 @@
+import {Session,Login,Register} from "./committee/session";
+import Committee from "./pages/committee";
 import Learning from "./pages/learning";
 import Risk from "./pages/risk";
 import Execution from "./pages/execution";
@@ -27,6 +29,9 @@ function Router() {
         <Switch>
           <Route path="/" component={Dashboard} />
           <Route path="/execution/:id" component={Execution} />
+          <Route path="/sign-in/*?"><Session><Login/></Session></Route>
+          <Route path="/sign-up/*?"><Session><Register/></Session></Route>
+          <Route path="/committee/:id?"><Session><Committee/></Session></Route>
           <Route path="/learning/:id?" component={Learning} />
           <Route path="/risk/:id?" component={Risk} />
           <Route path="/strategy" component={Strategy} />

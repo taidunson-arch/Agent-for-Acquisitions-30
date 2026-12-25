@@ -37,6 +37,9 @@ import type {
   ChecklistItem,
   ChecklistItemInput,
   ChecklistItemUpdate,
+  CommitteeAction,
+  CommitteeEvent,
+  CommitteeFile,
   CompareDealsInput,
   DealComp,
   DealCompInput,
@@ -117,6 +120,169 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getReadCommitteeUrl = (id: string,) => {
+
+
+
+
+  return `/api/committee/${id}`
+}
+
+export const readCommittee = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<CommitteeFile> => {
+
+  return customFetch<CommitteeFile>(getReadCommitteeUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadCommitteeQueryKey = (id: string,) => {
+    return [
+    `/api/committee/${id}`
+    ] as const;
+    }
+
+
+export const getReadCommitteeQueryOptions = <TData = Awaited<ReturnType<typeof readCommittee>>, TError = ErrorType<void>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readCommittee>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadCommitteeQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readCommittee>>> = ({ signal }) => readCommittee(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readCommittee>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReadCommitteeQueryResult = NonNullable<Awaited<ReturnType<typeof readCommittee>>>
+export type ReadCommitteeQueryError = ErrorType<void>
+
+
+export function useReadCommittee<TData = Awaited<ReturnType<typeof readCommittee>>, TError = ErrorType<void>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readCommittee>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readCommittee>>,
+          TError,
+          Awaited<ReturnType<typeof readCommittee>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReadCommittee<TData = Awaited<ReturnType<typeof readCommittee>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readCommittee>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readCommittee>>,
+          TError,
+          Awaited<ReturnType<typeof readCommittee>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReadCommittee<TData = Awaited<ReturnType<typeof readCommittee>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readCommittee>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReadCommittee<TData = Awaited<ReturnType<typeof readCommittee>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readCommittee>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReadCommitteeQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSignCommitteeUrl = (id: string,) => {
+
+
+
+
+  return `/api/committee/${id}`
+}
+
+export const signCommittee = async (id: string,
+    committeeAction: CommitteeAction, options?: Parameters<typeof customFetch>[1]): Promise<CommitteeEvent> => {
+
+  return customFetch<CommitteeEvent>(getSignCommitteeUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(committeeAction)
+  }
+);}
+
+
+
+
+
+export const getSignCommitteeMutationKey = () => ['signCommittee'] as const;
+
+export const getSignCommitteeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof signCommittee>>, TError,SignCommitteeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof signCommittee>>, TError,SignCommitteeMutationVariables, TContext> => {
+
+const mutationKey = getSignCommitteeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof signCommittee>>, SignCommitteeMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  signCommittee(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SignCommitteeMutationResult = NonNullable<Awaited<ReturnType<typeof signCommittee>>>
+    export type SignCommitteeMutationBody = BodyType<CommitteeAction>
+    export type SignCommitteeMutationError = ErrorType<void>
+    export type SignCommitteeMutationVariables = {id: string;data: BodyType<CommitteeAction>}
+
+    export const useSignCommittee = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof signCommittee>>, TError,SignCommitteeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof signCommittee>>,
+        TError,
+        SignCommitteeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSignCommitteeMutationOptions(options), queryClient);
+    }
 
 export const getGetLearningUrl = () => {
 

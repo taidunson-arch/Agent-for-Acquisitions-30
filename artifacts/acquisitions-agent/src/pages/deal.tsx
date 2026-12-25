@@ -80,11 +80,12 @@ export default function DealPage() {
         </div>
         <div className="flex max-w-full flex-wrap items-center gap-2">
           <select data-testid="select-stage" className="field !w-auto max-w-full font-mono text-xs" value={deal.stage} disabled={busy || dirty} onChange={(e) => patch({ stage: e.target.value as DealStage }, `Moved to ${STAGE_LABEL[e.target.value]}`)}>
-            {STAGES.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}
+            {STAGES.map((s) => <option disabled={s==="ic_approved"||(s==="closed"&&deal.stage!=="ic_approved")} key={s} value={s}>{STAGE_LABEL[s]}</option>)}
           </select>
           <select data-testid="select-buybox" className="field !w-auto max-w-full font-mono text-xs" value={deal.buyBoxId ?? ""} disabled={busy || dirty} onChange={(e) => patch({ buyBoxId: e.target.value || null }, "Buy box applied · re-underwritten")}>
             <option value="">Default buy box</option>{boxes?.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.versionTag})</option>)}
           </select>
+          <Btn variant="ink" disabled={busy||dirty} onClick={()=>navigate(`/committee/${id}`)}>IC review</Btn>
           <Btn variant="line" disabled={busy||dirty} onClick={()=>navigate(`/learning/${id}?decision=1`)}>Record decision</Btn>
           <Btn variant="line" disabled={busy||dirty} onClick={()=>navigate(`/risk/${id}`)}>Monte Carlo</Btn>
           <Btn disabled={busy||dirty} onClick={()=>navigate(`/execution/${id}`)}>Execution</Btn>

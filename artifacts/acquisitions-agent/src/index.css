@@ -1,5 +1,7 @@
+@layer theme, base, clerk, components, utilities;
 @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 @import 'tailwindcss';
+@import "@clerk/themes/shadcn.css";
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
 
@@ -289,4 +291,15 @@
   .hover-elevate:hover:not(.no-default-hover-elevate)::after, .active-elevate:active:not(.no-default-active-elevate)::after { background-color: var(--elevate-1); }
   .hover-elevate-2:hover:not(.no-default-hover-elevate)::after, .active-elevate-2:active:not(.no-default-active-elevate)::after { background-color: var(--elevate-2); }
   .border.hover-elevate::after, .border.active-elevate::after, .border.hover-elevate-2::after, .border.active-elevate-2::after { inset: -1px; }
+}
+.ic-print{display:none}
+@media print {
+ body:has(.ic-print)>:not(.ic-print){display:none!important}
+ body:has(.ic-print),html:has(.ic-print){background:white!important;height:auto!important;overflow:visible!important}
+ .ic-print{display:block;color:#171511;font:10pt/1.45 Arial;overflow-wrap:anywhere}
+ .ic-print h4{border-bottom:2px solid;padding-bottom:8pt;letter-spacing:.14em}
+ .ic-print h1{font-size:25pt;font-weight:bold}.ic-print h2{font-size:16pt;font-weight:bold;break-before:page}.ic-print h2:first-of-type{break-before:auto}
+ .ic-print h3{font-weight:bold;margin:14pt 0 4pt}.ic-print :is(h2,h3){break-after:avoid}.ic-print p{margin:6pt 0}
+ .ic-print div{overflow:visible}.ic-print .dt :is(th,td){font-size:8pt!important;padding:4pt!important;white-space:normal!important;color:#151515!important;background:white!important;border-bottom:1px solid #bbb}
+ .ic-print tr{break-inside:avoid}
 }

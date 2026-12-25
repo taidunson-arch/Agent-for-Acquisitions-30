@@ -450,6 +450,10 @@ export function projectDcf(
     cashFlows, unleveredSeries, leveredSeries, totalOperatingCf, exitValuation };
 }
 
+export function equityRatio(flows:number[]){
+ const contributed=flows.reduce((n,x)=>n-Math.min(x,0),0);
+ return round2(flows.slice(1).reduce((n,x)=>n+Math.max(x,0),0)/contributed);
+}
 export function runCoreDcf(
   a: DealAssumptionsRecord,
   strategy: string,
@@ -470,7 +474,7 @@ export function runCoreDcf(
   const totalDistributions = leveredSeries
     .slice(1)
     .reduce((acc, v) => acc + Math.max(0, v), 0);
-  const equityMultiple = round2(totalDistributions / leveredSeries.reduce((cost,cf)=>cost-Math.min(0,cf),0));
+  const equityMultiple = equityRatio(leveredSeries);
   const avgCocPct = round2((totalOperatingCf / holdYears / totalEquity) * 100);
   const year1CocPct = round2(
     ((cashFlows[0]?.cashFlowBeforeTax ?? 0) / totalEquity) * 100,

@@ -1,0 +1,285 @@
+import { Router, type Request } from "express";
+import { getAuth, clerkClient } from "@clerk/express";
+import { db, buyBoxesTable, learningTable, dealsTable } from "@workspace/db";
+import { eq, desc } from "drizzle-orm";
+import {
+  GetDealResponse,
+  ReadCommitteeResponse,
+  SignCommitteeBody,
+  PublishPolicyVersionResponse,
+  type CommitteeCase,
+  type CommitteeEvent,
+  type EvidenceRecord,
+} from "@workspace/api-zod";
+import { randomUUID } from "node:crypto";
+import { audit, benchmarks, sources } from "../lib/committee/audit";
+import { version, fingerprint, allowed } from "../lib/committee/workflow";
+import { resolveBuyBox } from "./buyBox";
+import type { SavedDeal } from "./acquisitions";
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type Loader = (
+  id: string,
+  store: Tx,
+  raw: boolean,
+) => Promise<SavedDeal | null>;
+type Entry = { event: CommitteeEvent; snapshot?: CommitteeCase };
+async function identity(req: Request) {
+  const { userId } = getAuth(req);
+  if (!userId) return { actor: "", role: "guest" };
+  const u = await clerkClient.users.getUser(userId);
+  const role = u.publicMetadata.icRole;
+  return {
+    actor: userId,
+    role:
+      typeof role === "string" &&
+      ["analyst", "reviewer", "approver"].includes(role) &&
+      u.primaryEmailAddress?.verification?.status === "verified"
+        ? role
+        : "unassigned",
+  };
+}
+async function load(tx: Tx, id: string, loader: Loader) {
+  const detail = await loader(id, tx, true);
+  if (!detail) return null;
+  const deal = GetDealResponse.parse(detail);
+  const b = await resolveBuyBox(
+    deal.buyBoxId,
+    deal.strategy,
+    await tx.select().from(buyBoxesTable),
+  );
+  const box = PublishPolicyVersionResponse.parse({
+    ...b,
+    updatedAt:
+      b.id === "bb-fallback"
+        ? "1970-01-01T00:00:00.000Z"
+        : b.updatedAt.toISOString(),
+  });
+  const records = await tx
+    .select()
+    .from(learningTable)
+    .where(eq(learningTable.dealId, id))
+    .orderBy(desc(learningTable.at));
+  const history = records
+    .filter((r) => r.kind === "committee")
+    .map((r) => r.record as Entry);
+  const evidence = records
+    .filter((r) => r.kind === "evidence")
+    .map((r) => r.record as EvidenceRecord);
+  const checks = audit(deal),
+    gold = benchmarks(),
+    rows = sources(deal, evidence),
+    blocks: string[] = [];
+  if ([...checks, ...gold].some((x) => !x.pass))
+    blocks.push("Resolve failed financial checks.");
+  if (
+    deal.assumptions.askingPrice > deal.report.metrics.ceilingOffer ||
+    !deal.report.metrics.ceilingOffer
+  )
+    blocks.push("Underwrite a price within the permitted ceiling.");
+  if (deal.report.verdict === "PASS")
+    blocks.push("The investment screen recommends passing.");
+  if (deal.checklist.some((x) => x.status === "flagged"))
+    blocks.push("Resolve flagged diligence items.");
+  if (
+    rows.some(
+      (x) => x.status === "Missing" && x.source === "Document not supplied",
+    )
+  )
+    blocks.push("Supply the OM, rent roll and T-12.");
+  for (const x of deal.report.reconciliation.filter(
+    (x) => x.severity === "critical",
+  )) {
+    const metric = (
+      {
+        "Trailing NOI": "NOI",
+        Units: "Units",
+        "In-Place Rent": "Rent",
+      } as Record<string, string>
+    )[x.field];
+    if (
+      !metric ||
+      !evidence.some(
+        (e) =>
+          e.metric === metric &&
+          deal.documents.some((doc) => doc.id === e.docId),
+      )
+    )
+      blocks.push(`Resolve critical discrepancy: ${x.field}.`);
+  }
+  const file = {
+    version,
+    deal,
+    box,
+    checks,
+    benchmarks: gold,
+    sources: rows,
+    blocks,
+  };
+  const current = { ...file, revision: fingerprint(file) };
+  return {
+    current,
+    events: history.map((h) => h.event),
+    archive: history.flatMap((h) => (h.snapshot ? [h.snapshot] : [])),
+  };
+}
+export async function confirmed(id: string, loader: Loader) {
+  return db.transaction(
+    async (tx) => {
+      const f = await load(tx, id, loader);
+      return (
+        !!f &&
+        f.events[0]?.action === "approve" &&
+        f.events[0].revision === f.current.revision
+      );
+    },
+    { isolationLevel: "repeatable read" },
+  );
+}
+export async function closeApproved(req: Request, id: string, loader: Loader) {
+  if ((await identity(req)).role !== "approver") return false;
+  return db.transaction(
+    async (tx) => {
+      const [row] = await tx
+        .select()
+        .from(dealsTable)
+        .where(eq(dealsTable.id, id))
+        .for("update");
+      if (row?.stage !== "ic_approved") return false;
+      const f = await load(tx, id, loader);
+      if (
+        !f ||
+        f.events[0]?.action !== "approve" ||
+        f.events[0].revision !== f.current.revision
+      )
+        return false;
+      await tx
+        .update(dealsTable)
+        .set({ stage: "closed" })
+        .where(eq(dealsTable.id, id));
+      return true;
+    },
+    { isolationLevel: "serializable" },
+  );
+}
+export function committee(loader: Loader) {
+  const router = Router();
+  router.get("/committee/:id", async (req, res) => {
+    const { actor, role } = await identity(req);
+    const f = await db.transaction((tx) => load(tx, req.params.id, loader), {
+      isolationLevel: "repeatable read",
+    });
+    if (!f) {
+      res.status(404).json({ error: "Missing case" });
+      return;
+    }
+    res.set("Cache-Control", "no-store");
+    res.json(
+      ReadCommitteeResponse.parse({
+        ...f,
+        ...(["guest", "unassigned"].includes(role)
+          ? {
+              archive: [],
+              events: f.events.map((e) => ({
+                ...e,
+                actor: "Restricted",
+                note: "Sign in with an assigned role to read the record.",
+              })),
+            }
+          : {}),
+        role,
+        allowed: ["closed", "passed"].includes(f.current.deal.stage)
+          ? []
+          : allowed(
+              f.events,
+              f.current.revision,
+              actor,
+              role,
+              !!f.current.blocks.length,
+            ),
+      }),
+    );
+  });
+  router.post("/committee/:id", async (req, res) => {
+    const { actor, role } = await identity(req);
+    if (!actor || role === "unassigned") {
+      res.status(403).json({ error: "A verified committee role is required." });
+      return;
+    }
+    const input = SignCommitteeBody.safeParse(req.body);
+    if (!input.success || !input.data.note.trim()) {
+      res.status(400).json({ error: "Explain this decision." });
+      return;
+    }
+    const { action, revision, last, note } = input.data;
+    const id = req.params.id;
+    const result = await db
+      .transaction(
+        async (tx) => {
+          const [row] = await tx
+            .select()
+            .from(dealsTable)
+            .where(eq(dealsTable.id, id))
+            .for("update");
+          if (!row || ["closed", "passed"].includes(row.stage)) return null;
+          const f = await load(tx, id, loader);
+          if (
+            !f ||
+            f.current.revision !== revision ||
+            (f.events[0]?.id ?? "") !== last
+          )
+            return null;
+          if (
+            !allowed(
+              f.events,
+              revision,
+              actor,
+              role,
+              !!f.current.blocks.length,
+            ).includes(action)
+          )
+            return false;
+          const at = new Date(),
+            event = {
+              action,
+              id: randomUUID(),
+              revision,
+              role,
+              actor,
+              note: note.trim(),
+              at: at.toISOString(),
+            };
+          const entry: Entry = {
+            event,
+            snapshot: action === "submit" ? f.current : undefined,
+          };
+          await tx.insert(learningTable).values({
+            id: event.id,
+            kind: "committee",
+            record: entry,
+            dealId: id,
+            at,
+          });
+          await tx
+            .update(dealsTable)
+            .set({
+              stage: action === "approve" ? "ic_approved" : "due_diligence",
+            })
+            .where(eq(dealsTable.id, id));
+          return event;
+        },
+        { isolationLevel: "serializable" },
+      )
+      .catch((e) => {
+        if ((e.cause ?? e).code === "40001") return null;
+        throw e;
+      });
+    if (result === null)
+      res
+        .status(409)
+        .json({ error: "The case changed. Refresh before signing." });
+    else if (!result)
+      res.status(403).json({ error: "Not eligible for this step." });
+    else res.json(result);
+  });
+  return router;
+}
