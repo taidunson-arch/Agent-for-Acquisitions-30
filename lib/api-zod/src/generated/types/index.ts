@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.3.0
  */
 
+export * from './actualYear';
 export * from './advantageLever';
 export * from './advantageLeverKind';
 export * from './allocationPeriod';
@@ -34,6 +35,7 @@ export * from './checklistItemInputCategory';
 export * from './checklistItemStatus';
 export * from './checklistItemUpdate';
 export * from './checklistItemUpdateStatus';
+export * from './closingStep';
 export * from './compareDealsInput';
 export * from './computationAuditItem';
 export * from './dealAssumptions';
@@ -53,6 +55,10 @@ export * from './deleteResult';
 export * from './documentParseInput';
 export * from './documentParseInputDocType';
 export * from './errorResponse';
+export * from './executionEdit';
+export * from './executionFile';
+export * from './executionPlan';
+export * from './financingCase';
 export * from './healthStatus';
 export * from './icMemoExport';
 export * from './listDealsParams';
@@ -63,6 +69,9 @@ export * from './marketProspect';
 export * from './marketSale';
 export * from './marketSignal';
 export * from './monthlyFlow';
+export * from './offerRound';
+export * from './offerRoundSide';
+export * from './offerTerms';
 export * from './operatingPlan';
 export * from './operatingPlanExpensesItem';
 export * from './operatingPlanRentRollItem';
@@ -81,6 +90,7 @@ export * from './sensitivityMatrix';
 export * from './stageCount';
 export * from './strategyCandidate';
 export * from './strategyProjection';
+export * from './termsReport';
 export * from './underwriteScenarioInput';
 export * from './underwritingMetrics';
 export * from './underwritingReport';

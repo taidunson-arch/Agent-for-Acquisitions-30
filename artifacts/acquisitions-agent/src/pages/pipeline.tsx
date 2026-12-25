@@ -79,6 +79,7 @@ export default function Pipeline() {
                         <div className="flex items-center gap-3">
                           <input type="checkbox" data-testid={`checkbox-select-${d.id}`} checked={on} onChange={() => toggle(d.id)} className="accent-[hsl(var(--signal))] h-3.5 w-3.5" />
                           <div><Link href={`/deals/${d.id}`} className="font-sans text-[13px] font-medium hover:text-signal" data-testid={`link-deal-${d.id}`}>{d.dealName}</Link>
+                          <Link href={`/execution/${d.id}`} className="ml-2 text-xs underline">Execution</Link>
                             <div className="text-[10px] text-muted-foreground font-sans">{d.market}{d.submarket ? ` / ${d.submarket}` : ""} · {ASSET_LABEL[d.assetType]} · {STRATEGY_LABEL[d.strategy]}</div></div>
                         </div>
                       </td>

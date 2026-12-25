@@ -18,6 +18,78 @@ tags:
   - name: buyboxes
     description: Versioned Buy Box investment criteria
 paths:
+  /deals/{id}/execution:
+    get:
+      operationId: getExecution
+      tags: [deals]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Deal execution
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExecutionFile' }
+        '400':
+          description: Invalid inputs
+        '404':
+          description: Deal missing
+        '409':
+          description: Stale revision
+    put:
+      operationId: saveExecution
+      tags: [deals]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExecutionEdit' }
+      responses:
+        '200':
+          description: Deal execution
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExecutionFile' }
+        '400':
+          description: Invalid inputs
+        '404':
+          description: Deal missing
+        '409':
+          description: Stale revision
+  /deals/{id}/terms:
+    post:
+      operationId: compareTerms
+      tags: [deals]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OfferTerms' }
+      responses:
+        '200':
+          description: Deal execution
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TermsReport' }
+        '400':
+          description: Invalid inputs
+        '404':
+          description: Deal missing
+        '409':
+          description: Stale revision
   /portfolio/stress:
     post:
       operationId: stressPortfolio
@@ -528,6 +600,97 @@ paths:
 
 components:
   schemas:
+    OfferTerms:
+      type: object
+      required: [price, credit, carry, assumed, preferred, carryRate, assumedRate, prefRate, carryYears, assumedYears, amortYears]
+      properties:
+        price: { type: number, minimum: 0, maximum: 1000000000000 }
+        credit: { type: number, minimum: 0, maximum: 1000000000000 }
+        carry: { type: number, minimum: 0, maximum: 1000000000000 }
+        assumed: { type: number, minimum: 0, maximum: 1000000000000 }
+        preferred: { type: number, minimum: 0, maximum: 1000000000000 }
+        carryRate: { type: number, minimum: 0, maximum: 100 }
+        assumedRate: { type: number, minimum: 0, maximum: 100 }
+        prefRate: { type: number, minimum: 0, maximum: 100 }
+        carryYears: { type: integer, minimum: 1, maximum: 50 }
+        assumedYears: { type: integer, minimum: 1, maximum: 50 }
+        amortYears: { type: integer, minimum: 1, maximum: 50 }
+    OfferRound:
+      type: object
+      required: [side, date, terms, note]
+      properties:
+        side: { type: string, enum: [Buyer, Seller] }
+        date: { type: string, maxLength: 10 }
+        terms: { $ref: "#/components/schemas/OfferTerms" }
+        note: { type: string, maxLength: 1500 }
+    ClosingStep:
+      type: object
+      required: [title, owner, due, done, dependency]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 250 }
+        owner: { type: string, maxLength: 150 }
+        due: { type: string, maxLength: 10 }
+        done: { type: boolean }
+        dependency: { type: string, maxLength: 150 }
+    ActualYear:
+      type: object
+      required: [year, income, expenses, reserves, service]
+      properties:
+        year: { type: integer, minimum: 1, maximum: 10 }
+        income: { type: number, minimum: 0, maximum: 1000000000000 }
+        expenses: { type: number, minimum: 0, maximum: 1000000000000 }
+        reserves: { type: number, minimum: 0, maximum: 1000000000000 }
+        service: { type: number, minimum: 0, maximum: 1000000000000 }
+    ExecutionPlan:
+      type: object
+      required: [terms, rounds, deposit, steps, actuals, draft]
+      properties:
+        terms: { $ref: "#/components/schemas/OfferTerms" }
+        rounds: { type: array, maxItems: 500, items: { $ref: "#/components/schemas/OfferRound" } }
+        deposit: { type: number, minimum: 0, maximum: 1000000000000 }
+        steps: { type: array, maxItems: 500, items: { $ref: "#/components/schemas/ClosingStep" } }
+        actuals: { type: array, maxItems: 500, items: { $ref: "#/components/schemas/ActualYear" } }
+        draft: { type: string, maxLength: 30000 }
+    ExecutionFile:
+      type: object
+      required: [revision, plan, checklist, baseline, lockedAt]
+      properties:
+        revision: { type: string }
+        plan: { $ref: "#/components/schemas/ExecutionPlan" }
+        checklist: { type: array, maxItems: 500, items: { $ref: "#/components/schemas/ChecklistItem" } }
+        baseline: { type: array, maxItems: 500, items: { $ref: "#/components/schemas/CashFlowYear" } }
+        lockedAt: { type: string }
+    ExecutionEdit:
+      type: object
+      required: [revision, plan, checklist, lock]
+      properties:
+        revision: { type: string }
+        plan: { $ref: "#/components/schemas/ExecutionPlan" }
+        checklist: { type: array, maxItems: 500, items: { $ref: "#/components/schemas/ChecklistItem" } }
+        lock: { type: boolean }
+    TermsReport:
+      type: object
+      required: [cases]
+      properties:
+        cases: { type: array, maxItems: 500, items: { $ref: "#/components/schemas/FinancingCase" } }
+    FinancingCase:
+      type: object
+      required: [label, senior, carry, preferred, equity, minDscr, irr, multiple, firstCash, balloon, calls, basis, prefShortfall, warnings]
+      properties:
+        label: { type: string }
+        senior: { type: number }
+        carry: { type: number }
+        preferred: { type: number }
+        equity: { type: number }
+        minDscr: { type: number }
+        irr: { type: number }
+        multiple: { type: number }
+        firstCash: { type: number }
+        balloon: { type: number }
+        calls: { type: number }
+        basis: { type: number }
+        prefShortfall: { type: number }
+        warnings: { type: array, maxItems: 500, items: { type: string } }
     PortfolioScenario:
       type: object
       required: [rate, rent, delay, exit, discount]

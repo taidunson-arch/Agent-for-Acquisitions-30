@@ -8,6 +8,654 @@
 import * as zod from 'zod';
 
 
+export const GetExecutionParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const getExecutionResponsePlanTermsPriceMin = 0;
+export const getExecutionResponsePlanTermsPriceMax = 1000000000000;
+
+export const getExecutionResponsePlanTermsCreditMin = 0;
+export const getExecutionResponsePlanTermsCreditMax = 1000000000000;
+
+export const getExecutionResponsePlanTermsCarryMin = 0;
+export const getExecutionResponsePlanTermsCarryMax = 1000000000000;
+
+export const getExecutionResponsePlanTermsAssumedMin = 0;
+export const getExecutionResponsePlanTermsAssumedMax = 1000000000000;
+
+export const getExecutionResponsePlanTermsPreferredMin = 0;
+export const getExecutionResponsePlanTermsPreferredMax = 1000000000000;
+
+export const getExecutionResponsePlanTermsCarryRateMin = 0;
+export const getExecutionResponsePlanTermsCarryRateMax = 100;
+
+export const getExecutionResponsePlanTermsAssumedRateMin = 0;
+export const getExecutionResponsePlanTermsAssumedRateMax = 100;
+
+export const getExecutionResponsePlanTermsPrefRateMin = 0;
+export const getExecutionResponsePlanTermsPrefRateMax = 100;
+
+export const getExecutionResponsePlanTermsCarryYearsMin = 1;
+export const getExecutionResponsePlanTermsCarryYearsMax = 50;
+
+export const getExecutionResponsePlanTermsAssumedYearsMin = 1;
+export const getExecutionResponsePlanTermsAssumedYearsMax = 50;
+
+export const getExecutionResponsePlanTermsAmortYearsMin = 1;
+export const getExecutionResponsePlanTermsAmortYearsMax = 50;
+
+export const getExecutionResponsePlanRoundsItemDateMax = 10;
+
+export const getExecutionResponsePlanRoundsItemTermsPriceMin = 0;
+export const getExecutionResponsePlanRoundsItemTermsPriceMax = 1000000000000;
+
+export const getExecutionResponsePlanRoundsItemTermsCreditMin = 0;
+export const getExecutionResponsePlanRoundsItemTermsCreditMax = 1000000000000;
+
+export const getExecutionResponsePlanRoundsItemTermsCarryMin = 0;
+export const getExecutionResponsePlanRoundsItemTermsCarryMax = 1000000000000;
+
+export const getExecutionResponsePlanRoundsItemTermsAssumedMin = 0;
+export const getExecutionResponsePlanRoundsItemTermsAssumedMax = 1000000000000;
+
+export const getExecutionResponsePlanRoundsItemTermsPreferredMin = 0;
+export const getExecutionResponsePlanRoundsItemTermsPreferredMax = 1000000000000;
+
+export const getExecutionResponsePlanRoundsItemTermsCarryRateMin = 0;
+export const getExecutionResponsePlanRoundsItemTermsCarryRateMax = 100;
+
+export const getExecutionResponsePlanRoundsItemTermsAssumedRateMin = 0;
+export const getExecutionResponsePlanRoundsItemTermsAssumedRateMax = 100;
+
+export const getExecutionResponsePlanRoundsItemTermsPrefRateMin = 0;
+export const getExecutionResponsePlanRoundsItemTermsPrefRateMax = 100;
+
+export const getExecutionResponsePlanRoundsItemTermsCarryYearsMin = 1;
+export const getExecutionResponsePlanRoundsItemTermsCarryYearsMax = 50;
+
+export const getExecutionResponsePlanRoundsItemTermsAssumedYearsMin = 1;
+export const getExecutionResponsePlanRoundsItemTermsAssumedYearsMax = 50;
+
+export const getExecutionResponsePlanRoundsItemTermsAmortYearsMin = 1;
+export const getExecutionResponsePlanRoundsItemTermsAmortYearsMax = 50;
+
+export const getExecutionResponsePlanRoundsItemNoteMax = 1500;
+
+export const getExecutionResponsePlanRoundsMax = 500;
+
+export const getExecutionResponsePlanDepositMin = 0;
+export const getExecutionResponsePlanDepositMax = 1000000000000;
+
+export const getExecutionResponsePlanStepsItemTitleMin = 1;
+export const getExecutionResponsePlanStepsItemTitleMax = 250;
+
+export const getExecutionResponsePlanStepsItemOwnerMax = 150;
+
+export const getExecutionResponsePlanStepsItemDueMax = 10;
+
+export const getExecutionResponsePlanStepsItemDependencyMax = 150;
+
+export const getExecutionResponsePlanStepsMax = 500;
+
+export const getExecutionResponsePlanActualsItemYearMin = 1;
+export const getExecutionResponsePlanActualsItemYearMax = 10;
+
+export const getExecutionResponsePlanActualsItemIncomeMin = 0;
+export const getExecutionResponsePlanActualsItemIncomeMax = 1000000000000;
+
+export const getExecutionResponsePlanActualsItemExpensesMin = 0;
+export const getExecutionResponsePlanActualsItemExpensesMax = 1000000000000;
+
+export const getExecutionResponsePlanActualsItemReservesMin = 0;
+export const getExecutionResponsePlanActualsItemReservesMax = 1000000000000;
+
+export const getExecutionResponsePlanActualsItemServiceMin = 0;
+export const getExecutionResponsePlanActualsItemServiceMax = 1000000000000;
+
+export const getExecutionResponsePlanActualsMax = 500;
+
+export const getExecutionResponsePlanDraftMax = 30000;
+
+export const getExecutionResponseChecklistMax = 500;
+
+export const getExecutionResponseBaselineMax = 500;
+
+
+
+export const GetExecutionResponse = zod.object({
+  "revision": zod.string(),
+  "plan": zod.object({
+  "terms": zod.object({
+  "price": zod.number().min(getExecutionResponsePlanTermsPriceMin).max(getExecutionResponsePlanTermsPriceMax),
+  "credit": zod.number().min(getExecutionResponsePlanTermsCreditMin).max(getExecutionResponsePlanTermsCreditMax),
+  "carry": zod.number().min(getExecutionResponsePlanTermsCarryMin).max(getExecutionResponsePlanTermsCarryMax),
+  "assumed": zod.number().min(getExecutionResponsePlanTermsAssumedMin).max(getExecutionResponsePlanTermsAssumedMax),
+  "preferred": zod.number().min(getExecutionResponsePlanTermsPreferredMin).max(getExecutionResponsePlanTermsPreferredMax),
+  "carryRate": zod.number().min(getExecutionResponsePlanTermsCarryRateMin).max(getExecutionResponsePlanTermsCarryRateMax),
+  "assumedRate": zod.number().min(getExecutionResponsePlanTermsAssumedRateMin).max(getExecutionResponsePlanTermsAssumedRateMax),
+  "prefRate": zod.number().min(getExecutionResponsePlanTermsPrefRateMin).max(getExecutionResponsePlanTermsPrefRateMax),
+  "carryYears": zod.int().min(getExecutionResponsePlanTermsCarryYearsMin).max(getExecutionResponsePlanTermsCarryYearsMax),
+  "assumedYears": zod.int().min(getExecutionResponsePlanTermsAssumedYearsMin).max(getExecutionResponsePlanTermsAssumedYearsMax),
+  "amortYears": zod.int().min(getExecutionResponsePlanTermsAmortYearsMin).max(getExecutionResponsePlanTermsAmortYearsMax)
+}),
+  "rounds": zod.array(zod.object({
+  "side": zod.enum(['Buyer', 'Seller']),
+  "date": zod.string().max(getExecutionResponsePlanRoundsItemDateMax),
+  "terms": zod.object({
+  "price": zod.number().min(getExecutionResponsePlanRoundsItemTermsPriceMin).max(getExecutionResponsePlanRoundsItemTermsPriceMax),
+  "credit": zod.number().min(getExecutionResponsePlanRoundsItemTermsCreditMin).max(getExecutionResponsePlanRoundsItemTermsCreditMax),
+  "carry": zod.number().min(getExecutionResponsePlanRoundsItemTermsCarryMin).max(getExecutionResponsePlanRoundsItemTermsCarryMax),
+  "assumed": zod.number().min(getExecutionResponsePlanRoundsItemTermsAssumedMin).max(getExecutionResponsePlanRoundsItemTermsAssumedMax),
+  "preferred": zod.number().min(getExecutionResponsePlanRoundsItemTermsPreferredMin).max(getExecutionResponsePlanRoundsItemTermsPreferredMax),
+  "carryRate": zod.number().min(getExecutionResponsePlanRoundsItemTermsCarryRateMin).max(getExecutionResponsePlanRoundsItemTermsCarryRateMax),
+  "assumedRate": zod.number().min(getExecutionResponsePlanRoundsItemTermsAssumedRateMin).max(getExecutionResponsePlanRoundsItemTermsAssumedRateMax),
+  "prefRate": zod.number().min(getExecutionResponsePlanRoundsItemTermsPrefRateMin).max(getExecutionResponsePlanRoundsItemTermsPrefRateMax),
+  "carryYears": zod.int().min(getExecutionResponsePlanRoundsItemTermsCarryYearsMin).max(getExecutionResponsePlanRoundsItemTermsCarryYearsMax),
+  "assumedYears": zod.int().min(getExecutionResponsePlanRoundsItemTermsAssumedYearsMin).max(getExecutionResponsePlanRoundsItemTermsAssumedYearsMax),
+  "amortYears": zod.int().min(getExecutionResponsePlanRoundsItemTermsAmortYearsMin).max(getExecutionResponsePlanRoundsItemTermsAmortYearsMax)
+}),
+  "note": zod.string().max(getExecutionResponsePlanRoundsItemNoteMax)
+})).max(getExecutionResponsePlanRoundsMax),
+  "deposit": zod.number().min(getExecutionResponsePlanDepositMin).max(getExecutionResponsePlanDepositMax),
+  "steps": zod.array(zod.object({
+  "title": zod.string().min(getExecutionResponsePlanStepsItemTitleMin).max(getExecutionResponsePlanStepsItemTitleMax),
+  "owner": zod.string().max(getExecutionResponsePlanStepsItemOwnerMax),
+  "due": zod.string().max(getExecutionResponsePlanStepsItemDueMax),
+  "done": zod.boolean(),
+  "dependency": zod.string().max(getExecutionResponsePlanStepsItemDependencyMax)
+})).max(getExecutionResponsePlanStepsMax),
+  "actuals": zod.array(zod.object({
+  "year": zod.int().min(getExecutionResponsePlanActualsItemYearMin).max(getExecutionResponsePlanActualsItemYearMax),
+  "income": zod.number().min(getExecutionResponsePlanActualsItemIncomeMin).max(getExecutionResponsePlanActualsItemIncomeMax),
+  "expenses": zod.number().min(getExecutionResponsePlanActualsItemExpensesMin).max(getExecutionResponsePlanActualsItemExpensesMax),
+  "reserves": zod.number().min(getExecutionResponsePlanActualsItemReservesMin).max(getExecutionResponsePlanActualsItemReservesMax),
+  "service": zod.number().min(getExecutionResponsePlanActualsItemServiceMin).max(getExecutionResponsePlanActualsItemServiceMax)
+})).max(getExecutionResponsePlanActualsMax),
+  "draft": zod.string().max(getExecutionResponsePlanDraftMax)
+}),
+  "checklist": zod.array(zod.object({
+  "id": zod.string(),
+  "dealId": zod.string(),
+  "category": zod.enum(['financial', 'physical', 'legal', 'environmental', 'market', 'debt']),
+  "title": zod.string(),
+  "status": zod.enum(['open', 'in_progress', 'cleared', 'flagged']),
+  "owner": zod.string(),
+  "dueDate": zod.string().nullable(),
+  "notes": zod.string().nullable()
+})).max(getExecutionResponseChecklistMax),
+  "baseline": zod.array(zod.object({
+  "year": zod.int(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "cashFlowBeforeTax": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "dscr": zod.number(),
+  "debtYieldPct": zod.number()
+})).max(getExecutionResponseBaselineMax),
+  "lockedAt": zod.string()
+})
+
+
+export const SaveExecutionParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const saveExecutionBodyPlanTermsPriceMin = 0;
+export const saveExecutionBodyPlanTermsPriceMax = 1000000000000;
+
+export const saveExecutionBodyPlanTermsCreditMin = 0;
+export const saveExecutionBodyPlanTermsCreditMax = 1000000000000;
+
+export const saveExecutionBodyPlanTermsCarryMin = 0;
+export const saveExecutionBodyPlanTermsCarryMax = 1000000000000;
+
+export const saveExecutionBodyPlanTermsAssumedMin = 0;
+export const saveExecutionBodyPlanTermsAssumedMax = 1000000000000;
+
+export const saveExecutionBodyPlanTermsPreferredMin = 0;
+export const saveExecutionBodyPlanTermsPreferredMax = 1000000000000;
+
+export const saveExecutionBodyPlanTermsCarryRateMin = 0;
+export const saveExecutionBodyPlanTermsCarryRateMax = 100;
+
+export const saveExecutionBodyPlanTermsAssumedRateMin = 0;
+export const saveExecutionBodyPlanTermsAssumedRateMax = 100;
+
+export const saveExecutionBodyPlanTermsPrefRateMin = 0;
+export const saveExecutionBodyPlanTermsPrefRateMax = 100;
+
+export const saveExecutionBodyPlanTermsCarryYearsMin = 1;
+export const saveExecutionBodyPlanTermsCarryYearsMax = 50;
+
+export const saveExecutionBodyPlanTermsAssumedYearsMin = 1;
+export const saveExecutionBodyPlanTermsAssumedYearsMax = 50;
+
+export const saveExecutionBodyPlanTermsAmortYearsMin = 1;
+export const saveExecutionBodyPlanTermsAmortYearsMax = 50;
+
+export const saveExecutionBodyPlanRoundsItemDateMax = 10;
+
+export const saveExecutionBodyPlanRoundsItemTermsPriceMin = 0;
+export const saveExecutionBodyPlanRoundsItemTermsPriceMax = 1000000000000;
+
+export const saveExecutionBodyPlanRoundsItemTermsCreditMin = 0;
+export const saveExecutionBodyPlanRoundsItemTermsCreditMax = 1000000000000;
+
+export const saveExecutionBodyPlanRoundsItemTermsCarryMin = 0;
+export const saveExecutionBodyPlanRoundsItemTermsCarryMax = 1000000000000;
+
+export const saveExecutionBodyPlanRoundsItemTermsAssumedMin = 0;
+export const saveExecutionBodyPlanRoundsItemTermsAssumedMax = 1000000000000;
+
+export const saveExecutionBodyPlanRoundsItemTermsPreferredMin = 0;
+export const saveExecutionBodyPlanRoundsItemTermsPreferredMax = 1000000000000;
+
+export const saveExecutionBodyPlanRoundsItemTermsCarryRateMin = 0;
+export const saveExecutionBodyPlanRoundsItemTermsCarryRateMax = 100;
+
+export const saveExecutionBodyPlanRoundsItemTermsAssumedRateMin = 0;
+export const saveExecutionBodyPlanRoundsItemTermsAssumedRateMax = 100;
+
+export const saveExecutionBodyPlanRoundsItemTermsPrefRateMin = 0;
+export const saveExecutionBodyPlanRoundsItemTermsPrefRateMax = 100;
+
+export const saveExecutionBodyPlanRoundsItemTermsCarryYearsMin = 1;
+export const saveExecutionBodyPlanRoundsItemTermsCarryYearsMax = 50;
+
+export const saveExecutionBodyPlanRoundsItemTermsAssumedYearsMin = 1;
+export const saveExecutionBodyPlanRoundsItemTermsAssumedYearsMax = 50;
+
+export const saveExecutionBodyPlanRoundsItemTermsAmortYearsMin = 1;
+export const saveExecutionBodyPlanRoundsItemTermsAmortYearsMax = 50;
+
+export const saveExecutionBodyPlanRoundsItemNoteMax = 1500;
+
+export const saveExecutionBodyPlanRoundsMax = 500;
+
+export const saveExecutionBodyPlanDepositMin = 0;
+export const saveExecutionBodyPlanDepositMax = 1000000000000;
+
+export const saveExecutionBodyPlanStepsItemTitleMin = 1;
+export const saveExecutionBodyPlanStepsItemTitleMax = 250;
+
+export const saveExecutionBodyPlanStepsItemOwnerMax = 150;
+
+export const saveExecutionBodyPlanStepsItemDueMax = 10;
+
+export const saveExecutionBodyPlanStepsItemDependencyMax = 150;
+
+export const saveExecutionBodyPlanStepsMax = 500;
+
+export const saveExecutionBodyPlanActualsItemYearMin = 1;
+export const saveExecutionBodyPlanActualsItemYearMax = 10;
+
+export const saveExecutionBodyPlanActualsItemIncomeMin = 0;
+export const saveExecutionBodyPlanActualsItemIncomeMax = 1000000000000;
+
+export const saveExecutionBodyPlanActualsItemExpensesMin = 0;
+export const saveExecutionBodyPlanActualsItemExpensesMax = 1000000000000;
+
+export const saveExecutionBodyPlanActualsItemReservesMin = 0;
+export const saveExecutionBodyPlanActualsItemReservesMax = 1000000000000;
+
+export const saveExecutionBodyPlanActualsItemServiceMin = 0;
+export const saveExecutionBodyPlanActualsItemServiceMax = 1000000000000;
+
+export const saveExecutionBodyPlanActualsMax = 500;
+
+export const saveExecutionBodyPlanDraftMax = 30000;
+
+export const saveExecutionBodyChecklistMax = 500;
+
+
+
+export const SaveExecutionBody = zod.object({
+  "revision": zod.string(),
+  "plan": zod.object({
+  "terms": zod.object({
+  "price": zod.number().min(saveExecutionBodyPlanTermsPriceMin).max(saveExecutionBodyPlanTermsPriceMax),
+  "credit": zod.number().min(saveExecutionBodyPlanTermsCreditMin).max(saveExecutionBodyPlanTermsCreditMax),
+  "carry": zod.number().min(saveExecutionBodyPlanTermsCarryMin).max(saveExecutionBodyPlanTermsCarryMax),
+  "assumed": zod.number().min(saveExecutionBodyPlanTermsAssumedMin).max(saveExecutionBodyPlanTermsAssumedMax),
+  "preferred": zod.number().min(saveExecutionBodyPlanTermsPreferredMin).max(saveExecutionBodyPlanTermsPreferredMax),
+  "carryRate": zod.number().min(saveExecutionBodyPlanTermsCarryRateMin).max(saveExecutionBodyPlanTermsCarryRateMax),
+  "assumedRate": zod.number().min(saveExecutionBodyPlanTermsAssumedRateMin).max(saveExecutionBodyPlanTermsAssumedRateMax),
+  "prefRate": zod.number().min(saveExecutionBodyPlanTermsPrefRateMin).max(saveExecutionBodyPlanTermsPrefRateMax),
+  "carryYears": zod.int().min(saveExecutionBodyPlanTermsCarryYearsMin).max(saveExecutionBodyPlanTermsCarryYearsMax),
+  "assumedYears": zod.int().min(saveExecutionBodyPlanTermsAssumedYearsMin).max(saveExecutionBodyPlanTermsAssumedYearsMax),
+  "amortYears": zod.int().min(saveExecutionBodyPlanTermsAmortYearsMin).max(saveExecutionBodyPlanTermsAmortYearsMax)
+}),
+  "rounds": zod.array(zod.object({
+  "side": zod.enum(['Buyer', 'Seller']),
+  "date": zod.string().max(saveExecutionBodyPlanRoundsItemDateMax),
+  "terms": zod.object({
+  "price": zod.number().min(saveExecutionBodyPlanRoundsItemTermsPriceMin).max(saveExecutionBodyPlanRoundsItemTermsPriceMax),
+  "credit": zod.number().min(saveExecutionBodyPlanRoundsItemTermsCreditMin).max(saveExecutionBodyPlanRoundsItemTermsCreditMax),
+  "carry": zod.number().min(saveExecutionBodyPlanRoundsItemTermsCarryMin).max(saveExecutionBodyPlanRoundsItemTermsCarryMax),
+  "assumed": zod.number().min(saveExecutionBodyPlanRoundsItemTermsAssumedMin).max(saveExecutionBodyPlanRoundsItemTermsAssumedMax),
+  "preferred": zod.number().min(saveExecutionBodyPlanRoundsItemTermsPreferredMin).max(saveExecutionBodyPlanRoundsItemTermsPreferredMax),
+  "carryRate": zod.number().min(saveExecutionBodyPlanRoundsItemTermsCarryRateMin).max(saveExecutionBodyPlanRoundsItemTermsCarryRateMax),
+  "assumedRate": zod.number().min(saveExecutionBodyPlanRoundsItemTermsAssumedRateMin).max(saveExecutionBodyPlanRoundsItemTermsAssumedRateMax),
+  "prefRate": zod.number().min(saveExecutionBodyPlanRoundsItemTermsPrefRateMin).max(saveExecutionBodyPlanRoundsItemTermsPrefRateMax),
+  "carryYears": zod.int().min(saveExecutionBodyPlanRoundsItemTermsCarryYearsMin).max(saveExecutionBodyPlanRoundsItemTermsCarryYearsMax),
+  "assumedYears": zod.int().min(saveExecutionBodyPlanRoundsItemTermsAssumedYearsMin).max(saveExecutionBodyPlanRoundsItemTermsAssumedYearsMax),
+  "amortYears": zod.int().min(saveExecutionBodyPlanRoundsItemTermsAmortYearsMin).max(saveExecutionBodyPlanRoundsItemTermsAmortYearsMax)
+}),
+  "note": zod.string().max(saveExecutionBodyPlanRoundsItemNoteMax)
+})).max(saveExecutionBodyPlanRoundsMax),
+  "deposit": zod.number().min(saveExecutionBodyPlanDepositMin).max(saveExecutionBodyPlanDepositMax),
+  "steps": zod.array(zod.object({
+  "title": zod.string().min(saveExecutionBodyPlanStepsItemTitleMin).max(saveExecutionBodyPlanStepsItemTitleMax),
+  "owner": zod.string().max(saveExecutionBodyPlanStepsItemOwnerMax),
+  "due": zod.string().max(saveExecutionBodyPlanStepsItemDueMax),
+  "done": zod.boolean(),
+  "dependency": zod.string().max(saveExecutionBodyPlanStepsItemDependencyMax)
+})).max(saveExecutionBodyPlanStepsMax),
+  "actuals": zod.array(zod.object({
+  "year": zod.int().min(saveExecutionBodyPlanActualsItemYearMin).max(saveExecutionBodyPlanActualsItemYearMax),
+  "income": zod.number().min(saveExecutionBodyPlanActualsItemIncomeMin).max(saveExecutionBodyPlanActualsItemIncomeMax),
+  "expenses": zod.number().min(saveExecutionBodyPlanActualsItemExpensesMin).max(saveExecutionBodyPlanActualsItemExpensesMax),
+  "reserves": zod.number().min(saveExecutionBodyPlanActualsItemReservesMin).max(saveExecutionBodyPlanActualsItemReservesMax),
+  "service": zod.number().min(saveExecutionBodyPlanActualsItemServiceMin).max(saveExecutionBodyPlanActualsItemServiceMax)
+})).max(saveExecutionBodyPlanActualsMax),
+  "draft": zod.string().max(saveExecutionBodyPlanDraftMax)
+}),
+  "checklist": zod.array(zod.object({
+  "id": zod.string(),
+  "dealId": zod.string(),
+  "category": zod.enum(['financial', 'physical', 'legal', 'environmental', 'market', 'debt']),
+  "title": zod.string(),
+  "status": zod.enum(['open', 'in_progress', 'cleared', 'flagged']),
+  "owner": zod.string(),
+  "dueDate": zod.string().nullable(),
+  "notes": zod.string().nullable()
+})).max(saveExecutionBodyChecklistMax),
+  "lock": zod.boolean()
+})
+
+export const saveExecutionResponsePlanTermsPriceMin = 0;
+export const saveExecutionResponsePlanTermsPriceMax = 1000000000000;
+
+export const saveExecutionResponsePlanTermsCreditMin = 0;
+export const saveExecutionResponsePlanTermsCreditMax = 1000000000000;
+
+export const saveExecutionResponsePlanTermsCarryMin = 0;
+export const saveExecutionResponsePlanTermsCarryMax = 1000000000000;
+
+export const saveExecutionResponsePlanTermsAssumedMin = 0;
+export const saveExecutionResponsePlanTermsAssumedMax = 1000000000000;
+
+export const saveExecutionResponsePlanTermsPreferredMin = 0;
+export const saveExecutionResponsePlanTermsPreferredMax = 1000000000000;
+
+export const saveExecutionResponsePlanTermsCarryRateMin = 0;
+export const saveExecutionResponsePlanTermsCarryRateMax = 100;
+
+export const saveExecutionResponsePlanTermsAssumedRateMin = 0;
+export const saveExecutionResponsePlanTermsAssumedRateMax = 100;
+
+export const saveExecutionResponsePlanTermsPrefRateMin = 0;
+export const saveExecutionResponsePlanTermsPrefRateMax = 100;
+
+export const saveExecutionResponsePlanTermsCarryYearsMin = 1;
+export const saveExecutionResponsePlanTermsCarryYearsMax = 50;
+
+export const saveExecutionResponsePlanTermsAssumedYearsMin = 1;
+export const saveExecutionResponsePlanTermsAssumedYearsMax = 50;
+
+export const saveExecutionResponsePlanTermsAmortYearsMin = 1;
+export const saveExecutionResponsePlanTermsAmortYearsMax = 50;
+
+export const saveExecutionResponsePlanRoundsItemDateMax = 10;
+
+export const saveExecutionResponsePlanRoundsItemTermsPriceMin = 0;
+export const saveExecutionResponsePlanRoundsItemTermsPriceMax = 1000000000000;
+
+export const saveExecutionResponsePlanRoundsItemTermsCreditMin = 0;
+export const saveExecutionResponsePlanRoundsItemTermsCreditMax = 1000000000000;
+
+export const saveExecutionResponsePlanRoundsItemTermsCarryMin = 0;
+export const saveExecutionResponsePlanRoundsItemTermsCarryMax = 1000000000000;
+
+export const saveExecutionResponsePlanRoundsItemTermsAssumedMin = 0;
+export const saveExecutionResponsePlanRoundsItemTermsAssumedMax = 1000000000000;
+
+export const saveExecutionResponsePlanRoundsItemTermsPreferredMin = 0;
+export const saveExecutionResponsePlanRoundsItemTermsPreferredMax = 1000000000000;
+
+export const saveExecutionResponsePlanRoundsItemTermsCarryRateMin = 0;
+export const saveExecutionResponsePlanRoundsItemTermsCarryRateMax = 100;
+
+export const saveExecutionResponsePlanRoundsItemTermsAssumedRateMin = 0;
+export const saveExecutionResponsePlanRoundsItemTermsAssumedRateMax = 100;
+
+export const saveExecutionResponsePlanRoundsItemTermsPrefRateMin = 0;
+export const saveExecutionResponsePlanRoundsItemTermsPrefRateMax = 100;
+
+export const saveExecutionResponsePlanRoundsItemTermsCarryYearsMin = 1;
+export const saveExecutionResponsePlanRoundsItemTermsCarryYearsMax = 50;
+
+export const saveExecutionResponsePlanRoundsItemTermsAssumedYearsMin = 1;
+export const saveExecutionResponsePlanRoundsItemTermsAssumedYearsMax = 50;
+
+export const saveExecutionResponsePlanRoundsItemTermsAmortYearsMin = 1;
+export const saveExecutionResponsePlanRoundsItemTermsAmortYearsMax = 50;
+
+export const saveExecutionResponsePlanRoundsItemNoteMax = 1500;
+
+export const saveExecutionResponsePlanRoundsMax = 500;
+
+export const saveExecutionResponsePlanDepositMin = 0;
+export const saveExecutionResponsePlanDepositMax = 1000000000000;
+
+export const saveExecutionResponsePlanStepsItemTitleMin = 1;
+export const saveExecutionResponsePlanStepsItemTitleMax = 250;
+
+export const saveExecutionResponsePlanStepsItemOwnerMax = 150;
+
+export const saveExecutionResponsePlanStepsItemDueMax = 10;
+
+export const saveExecutionResponsePlanStepsItemDependencyMax = 150;
+
+export const saveExecutionResponsePlanStepsMax = 500;
+
+export const saveExecutionResponsePlanActualsItemYearMin = 1;
+export const saveExecutionResponsePlanActualsItemYearMax = 10;
+
+export const saveExecutionResponsePlanActualsItemIncomeMin = 0;
+export const saveExecutionResponsePlanActualsItemIncomeMax = 1000000000000;
+
+export const saveExecutionResponsePlanActualsItemExpensesMin = 0;
+export const saveExecutionResponsePlanActualsItemExpensesMax = 1000000000000;
+
+export const saveExecutionResponsePlanActualsItemReservesMin = 0;
+export const saveExecutionResponsePlanActualsItemReservesMax = 1000000000000;
+
+export const saveExecutionResponsePlanActualsItemServiceMin = 0;
+export const saveExecutionResponsePlanActualsItemServiceMax = 1000000000000;
+
+export const saveExecutionResponsePlanActualsMax = 500;
+
+export const saveExecutionResponsePlanDraftMax = 30000;
+
+export const saveExecutionResponseChecklistMax = 500;
+
+export const saveExecutionResponseBaselineMax = 500;
+
+
+
+export const SaveExecutionResponse = zod.object({
+  "revision": zod.string(),
+  "plan": zod.object({
+  "terms": zod.object({
+  "price": zod.number().min(saveExecutionResponsePlanTermsPriceMin).max(saveExecutionResponsePlanTermsPriceMax),
+  "credit": zod.number().min(saveExecutionResponsePlanTermsCreditMin).max(saveExecutionResponsePlanTermsCreditMax),
+  "carry": zod.number().min(saveExecutionResponsePlanTermsCarryMin).max(saveExecutionResponsePlanTermsCarryMax),
+  "assumed": zod.number().min(saveExecutionResponsePlanTermsAssumedMin).max(saveExecutionResponsePlanTermsAssumedMax),
+  "preferred": zod.number().min(saveExecutionResponsePlanTermsPreferredMin).max(saveExecutionResponsePlanTermsPreferredMax),
+  "carryRate": zod.number().min(saveExecutionResponsePlanTermsCarryRateMin).max(saveExecutionResponsePlanTermsCarryRateMax),
+  "assumedRate": zod.number().min(saveExecutionResponsePlanTermsAssumedRateMin).max(saveExecutionResponsePlanTermsAssumedRateMax),
+  "prefRate": zod.number().min(saveExecutionResponsePlanTermsPrefRateMin).max(saveExecutionResponsePlanTermsPrefRateMax),
+  "carryYears": zod.int().min(saveExecutionResponsePlanTermsCarryYearsMin).max(saveExecutionResponsePlanTermsCarryYearsMax),
+  "assumedYears": zod.int().min(saveExecutionResponsePlanTermsAssumedYearsMin).max(saveExecutionResponsePlanTermsAssumedYearsMax),
+  "amortYears": zod.int().min(saveExecutionResponsePlanTermsAmortYearsMin).max(saveExecutionResponsePlanTermsAmortYearsMax)
+}),
+  "rounds": zod.array(zod.object({
+  "side": zod.enum(['Buyer', 'Seller']),
+  "date": zod.string().max(saveExecutionResponsePlanRoundsItemDateMax),
+  "terms": zod.object({
+  "price": zod.number().min(saveExecutionResponsePlanRoundsItemTermsPriceMin).max(saveExecutionResponsePlanRoundsItemTermsPriceMax),
+  "credit": zod.number().min(saveExecutionResponsePlanRoundsItemTermsCreditMin).max(saveExecutionResponsePlanRoundsItemTermsCreditMax),
+  "carry": zod.number().min(saveExecutionResponsePlanRoundsItemTermsCarryMin).max(saveExecutionResponsePlanRoundsItemTermsCarryMax),
+  "assumed": zod.number().min(saveExecutionResponsePlanRoundsItemTermsAssumedMin).max(saveExecutionResponsePlanRoundsItemTermsAssumedMax),
+  "preferred": zod.number().min(saveExecutionResponsePlanRoundsItemTermsPreferredMin).max(saveExecutionResponsePlanRoundsItemTermsPreferredMax),
+  "carryRate": zod.number().min(saveExecutionResponsePlanRoundsItemTermsCarryRateMin).max(saveExecutionResponsePlanRoundsItemTermsCarryRateMax),
+  "assumedRate": zod.number().min(saveExecutionResponsePlanRoundsItemTermsAssumedRateMin).max(saveExecutionResponsePlanRoundsItemTermsAssumedRateMax),
+  "prefRate": zod.number().min(saveExecutionResponsePlanRoundsItemTermsPrefRateMin).max(saveExecutionResponsePlanRoundsItemTermsPrefRateMax),
+  "carryYears": zod.int().min(saveExecutionResponsePlanRoundsItemTermsCarryYearsMin).max(saveExecutionResponsePlanRoundsItemTermsCarryYearsMax),
+  "assumedYears": zod.int().min(saveExecutionResponsePlanRoundsItemTermsAssumedYearsMin).max(saveExecutionResponsePlanRoundsItemTermsAssumedYearsMax),
+  "amortYears": zod.int().min(saveExecutionResponsePlanRoundsItemTermsAmortYearsMin).max(saveExecutionResponsePlanRoundsItemTermsAmortYearsMax)
+}),
+  "note": zod.string().max(saveExecutionResponsePlanRoundsItemNoteMax)
+})).max(saveExecutionResponsePlanRoundsMax),
+  "deposit": zod.number().min(saveExecutionResponsePlanDepositMin).max(saveExecutionResponsePlanDepositMax),
+  "steps": zod.array(zod.object({
+  "title": zod.string().min(saveExecutionResponsePlanStepsItemTitleMin).max(saveExecutionResponsePlanStepsItemTitleMax),
+  "owner": zod.string().max(saveExecutionResponsePlanStepsItemOwnerMax),
+  "due": zod.string().max(saveExecutionResponsePlanStepsItemDueMax),
+  "done": zod.boolean(),
+  "dependency": zod.string().max(saveExecutionResponsePlanStepsItemDependencyMax)
+})).max(saveExecutionResponsePlanStepsMax),
+  "actuals": zod.array(zod.object({
+  "year": zod.int().min(saveExecutionResponsePlanActualsItemYearMin).max(saveExecutionResponsePlanActualsItemYearMax),
+  "income": zod.number().min(saveExecutionResponsePlanActualsItemIncomeMin).max(saveExecutionResponsePlanActualsItemIncomeMax),
+  "expenses": zod.number().min(saveExecutionResponsePlanActualsItemExpensesMin).max(saveExecutionResponsePlanActualsItemExpensesMax),
+  "reserves": zod.number().min(saveExecutionResponsePlanActualsItemReservesMin).max(saveExecutionResponsePlanActualsItemReservesMax),
+  "service": zod.number().min(saveExecutionResponsePlanActualsItemServiceMin).max(saveExecutionResponsePlanActualsItemServiceMax)
+})).max(saveExecutionResponsePlanActualsMax),
+  "draft": zod.string().max(saveExecutionResponsePlanDraftMax)
+}),
+  "checklist": zod.array(zod.object({
+  "id": zod.string(),
+  "dealId": zod.string(),
+  "category": zod.enum(['financial', 'physical', 'legal', 'environmental', 'market', 'debt']),
+  "title": zod.string(),
+  "status": zod.enum(['open', 'in_progress', 'cleared', 'flagged']),
+  "owner": zod.string(),
+  "dueDate": zod.string().nullable(),
+  "notes": zod.string().nullable()
+})).max(saveExecutionResponseChecklistMax),
+  "baseline": zod.array(zod.object({
+  "year": zod.int(),
+  "pgi": zod.number(),
+  "vacancyAndConcessions": zod.number(),
+  "ancillaryIncome": zod.number(),
+  "egi": zod.number(),
+  "opex": zod.number(),
+  "capexReserves": zod.number(),
+  "noi": zod.number(),
+  "debtService": zod.number(),
+  "cashFlowBeforeTax": zod.number(),
+  "exitProceedsNet": zod.number(),
+  "loanPayoff": zod.number(),
+  "totalUnleveredCf": zod.number(),
+  "totalLeveredCf": zod.number(),
+  "dscr": zod.number(),
+  "debtYieldPct": zod.number()
+})).max(saveExecutionResponseBaselineMax),
+  "lockedAt": zod.string()
+})
+
+
+export const CompareTermsParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const compareTermsBodyPriceMin = 0;
+export const compareTermsBodyPriceMax = 1000000000000;
+
+export const compareTermsBodyCreditMin = 0;
+export const compareTermsBodyCreditMax = 1000000000000;
+
+export const compareTermsBodyCarryMin = 0;
+export const compareTermsBodyCarryMax = 1000000000000;
+
+export const compareTermsBodyAssumedMin = 0;
+export const compareTermsBodyAssumedMax = 1000000000000;
+
+export const compareTermsBodyPreferredMin = 0;
+export const compareTermsBodyPreferredMax = 1000000000000;
+
+export const compareTermsBodyCarryRateMin = 0;
+export const compareTermsBodyCarryRateMax = 100;
+
+export const compareTermsBodyAssumedRateMin = 0;
+export const compareTermsBodyAssumedRateMax = 100;
+
+export const compareTermsBodyPrefRateMin = 0;
+export const compareTermsBodyPrefRateMax = 100;
+
+export const compareTermsBodyCarryYearsMin = 1;
+export const compareTermsBodyCarryYearsMax = 50;
+
+export const compareTermsBodyAssumedYearsMin = 1;
+export const compareTermsBodyAssumedYearsMax = 50;
+
+export const compareTermsBodyAmortYearsMin = 1;
+export const compareTermsBodyAmortYearsMax = 50;
+
+
+
+export const CompareTermsBody = zod.object({
+  "price": zod.number().min(compareTermsBodyPriceMin).max(compareTermsBodyPriceMax),
+  "credit": zod.number().min(compareTermsBodyCreditMin).max(compareTermsBodyCreditMax),
+  "carry": zod.number().min(compareTermsBodyCarryMin).max(compareTermsBodyCarryMax),
+  "assumed": zod.number().min(compareTermsBodyAssumedMin).max(compareTermsBodyAssumedMax),
+  "preferred": zod.number().min(compareTermsBodyPreferredMin).max(compareTermsBodyPreferredMax),
+  "carryRate": zod.number().min(compareTermsBodyCarryRateMin).max(compareTermsBodyCarryRateMax),
+  "assumedRate": zod.number().min(compareTermsBodyAssumedRateMin).max(compareTermsBodyAssumedRateMax),
+  "prefRate": zod.number().min(compareTermsBodyPrefRateMin).max(compareTermsBodyPrefRateMax),
+  "carryYears": zod.int().min(compareTermsBodyCarryYearsMin).max(compareTermsBodyCarryYearsMax),
+  "assumedYears": zod.int().min(compareTermsBodyAssumedYearsMin).max(compareTermsBodyAssumedYearsMax),
+  "amortYears": zod.int().min(compareTermsBodyAmortYearsMin).max(compareTermsBodyAmortYearsMax)
+})
+
+export const compareTermsResponseCasesItemWarningsMax = 500;
+
+export const compareTermsResponseCasesMax = 500;
+
+
+
+export const CompareTermsResponse = zod.object({
+  "cases": zod.array(zod.object({
+  "label": zod.string(),
+  "senior": zod.number(),
+  "carry": zod.number(),
+  "preferred": zod.number(),
+  "equity": zod.number(),
+  "minDscr": zod.number(),
+  "irr": zod.number(),
+  "multiple": zod.number(),
+  "firstCash": zod.number(),
+  "balloon": zod.number(),
+  "calls": zod.number(),
+  "basis": zod.number(),
+  "prefShortfall": zod.number(),
+  "warnings": zod.array(zod.string()).max(compareTermsResponseCasesItemWarningsMax)
+})).max(compareTermsResponseCasesMax)
+})
+
+
 export const stressPortfolioBodyRateMin = 0;
 export const stressPortfolioBodyRateMax = 500;
 

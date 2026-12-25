@@ -307,3 +307,21 @@ test('combined stress extends unit downtime without overwriting leases or chargi
  const extended={...a,operatingPlan:{...a.operatingPlan,rentRoll:a.operatingPlan.rentRoll.map(r=>({...r,downtime:3}))}};
  assert.deepEqual(scenarioProjection(a,'value_add',15,{rate:0,exit:0,delay:2,rent:0,discount:0}),scenarioProjection(extended,'value_add',15));
 });
+
+import {compare,validTerms} from './terms';
+const proposal={price:base.askingPrice,credit:0,carry:0,assumed:0,preferred:0,carryRate:5,carryYears:5,assumedRate:4,assumedYears:5,amortYears:25,prefRate:9};
+test('seller note reduces common funding and charges coupon plus principal once',()=>{
+ const [loan,note]=compare(deal,buyBox,{...proposal,carry:1000000});
+ assert.equal(loan.irr,report().metrics.leveredIrrPct);
+ assert.equal(loan.equity-note.equity,1000000);
+ assert.equal(loan.firstCash-note.firstCash,50000);
+ assert.equal(note.balloon-loan.balloon,1000000);
+});
+test('loan assumption replaces senior debt and early maturity requires capital',()=>{
+ const [,assumption]=compare(deal,buyBox,{...proposal,assumed:17000000,assumedYears:2,assumedRate:0});
+ assert.equal(assumption.senior,17000000);assert.ok(assumption.calls>10000000);assert.ok(Math.abs(assumption.balloon-17000000*23/25)<.01);
+ assert.equal(validTerms({...proposal,assumed:100000,assumedYears:26}),false);
+});
+test('credit, preferred contribution and coupon do not reprice underwriting',()=>{
+ const [loan,pref]=compare(deal,buyBox,{...proposal,credit:100000,preferred:1000000});assert.equal(pref.basis,report().metrics.totalDevelopmentCost-100000);assert.equal(pref.equity,loan.equity-1000000);assert.equal(loan.firstCash-pref.firstCash,90000);assert.equal(pref.prefShortfall,0);assert.throws(()=>compare(deal,buyBox,{...proposal,preferred:30000000}));
+});

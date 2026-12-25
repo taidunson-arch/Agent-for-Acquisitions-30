@@ -47,13 +47,17 @@ import type {
   DeleteResult,
   DocumentParseInput,
   ErrorResponse,
+  ExecutionEdit,
+  ExecutionFile,
   HealthStatus,
   IcMemoExport,
   ListDealsParams,
   MarketIntel,
+  OfferTerms,
   PortfolioScenario,
   PortfolioSummary,
   StrategyCandidate,
+  TermsReport,
   UnderwriteScenarioInput,
   UnderwritingReport
 } from './api.schemas';
@@ -104,6 +108,238 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetExecutionUrl = (id: string,) => {
+
+
+
+
+  return `/api/deals/${id}/execution`
+}
+
+export const getExecution = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ExecutionFile> => {
+
+  return customFetch<ExecutionFile>(getGetExecutionUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetExecutionQueryKey = (id: string,) => {
+    return [
+    `/api/deals/${id}/execution`
+    ] as const;
+    }
+
+
+export const getGetExecutionQueryOptions = <TData = Awaited<ReturnType<typeof getExecution>>, TError = ErrorType<void>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExecution>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetExecutionQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getExecution>>> = ({ signal }) => getExecution(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getExecution>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetExecutionQueryResult = NonNullable<Awaited<ReturnType<typeof getExecution>>>
+export type GetExecutionQueryError = ErrorType<void>
+
+
+export function useGetExecution<TData = Awaited<ReturnType<typeof getExecution>>, TError = ErrorType<void>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExecution>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExecution>>,
+          TError,
+          Awaited<ReturnType<typeof getExecution>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExecution<TData = Awaited<ReturnType<typeof getExecution>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExecution>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExecution>>,
+          TError,
+          Awaited<ReturnType<typeof getExecution>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExecution<TData = Awaited<ReturnType<typeof getExecution>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExecution>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExecution<TData = Awaited<ReturnType<typeof getExecution>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExecution>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetExecutionQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveExecutionUrl = (id: string,) => {
+
+
+
+
+  return `/api/deals/${id}/execution`
+}
+
+export const saveExecution = async (id: string,
+    executionEdit: ExecutionEdit, options?: Parameters<typeof customFetch>[1]): Promise<ExecutionFile> => {
+
+  return customFetch<ExecutionFile>(getSaveExecutionUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(executionEdit)
+  }
+);}
+
+
+
+
+
+export const getSaveExecutionMutationKey = () => ['saveExecution'] as const;
+
+export const getSaveExecutionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveExecution>>, TError,SaveExecutionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveExecution>>, TError,SaveExecutionMutationVariables, TContext> => {
+
+const mutationKey = getSaveExecutionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveExecution>>, SaveExecutionMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  saveExecution(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveExecutionMutationResult = NonNullable<Awaited<ReturnType<typeof saveExecution>>>
+    export type SaveExecutionMutationBody = BodyType<ExecutionEdit>
+    export type SaveExecutionMutationError = ErrorType<void>
+    export type SaveExecutionMutationVariables = {id: string;data: BodyType<ExecutionEdit>}
+
+    export const useSaveExecution = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveExecution>>, TError,SaveExecutionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveExecution>>,
+        TError,
+        SaveExecutionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveExecutionMutationOptions(options), queryClient);
+    }
+
+export const getCompareTermsUrl = (id: string,) => {
+
+
+
+
+  return `/api/deals/${id}/terms`
+}
+
+export const compareTerms = async (id: string,
+    offerTerms: OfferTerms, options?: Parameters<typeof customFetch>[1]): Promise<TermsReport> => {
+
+  return customFetch<TermsReport>(getCompareTermsUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(offerTerms)
+  }
+);}
+
+
+
+
+
+export const getCompareTermsMutationKey = () => ['compareTerms'] as const;
+
+export const getCompareTermsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof compareTerms>>, TError,CompareTermsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof compareTerms>>, TError,CompareTermsMutationVariables, TContext> => {
+
+const mutationKey = getCompareTermsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof compareTerms>>, CompareTermsMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  compareTerms(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CompareTermsMutationResult = NonNullable<Awaited<ReturnType<typeof compareTerms>>>
+    export type CompareTermsMutationBody = BodyType<OfferTerms>
+    export type CompareTermsMutationError = ErrorType<void>
+    export type CompareTermsMutationVariables = {id: string;data: BodyType<OfferTerms>}
+
+    export const useCompareTerms = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof compareTerms>>, TError,CompareTermsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof compareTerms>>,
+        TError,
+        CompareTermsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCompareTermsMutationOptions(options), queryClient);
+    }
 
 export const getStressPortfolioUrl = () => {
 

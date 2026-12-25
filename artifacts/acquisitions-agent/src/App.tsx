@@ -1,3 +1,4 @@
+import Execution from "./pages/execution";
 import Strategy from "./pages/strategy";
 import Markets from "./pages/markets";
 import Intake from "@/pages/intake";
@@ -23,6 +24,7 @@ function Router() {
       <RoutedErrorBoundary>
         <Switch>
           <Route path="/" component={Dashboard} />
+          <Route path="/execution/:id" component={Execution} />
           <Route path="/strategy" component={Strategy} />
           <Route path="/markets/:city?" component={Markets} />
           <Route path="/intake/:id?" component={Intake} />

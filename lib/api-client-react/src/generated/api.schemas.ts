@@ -5,6 +5,236 @@
  * Agent for Acquisitions 3.0 — Institutional Real Estate Acquisitions & Development Underwriting API
  * OpenAPI spec version: 0.3.0
  */
+export interface OfferTerms {
+  /**
+     * @minimum 0
+     * @maximum 1000000000000
+     */
+  price: number;
+  /**
+     * @minimum 0
+     * @maximum 1000000000000
+     */
+  credit: number;
+  /**
+     * @minimum 0
+     * @maximum 1000000000000
+     */
+  carry: number;
+  /**
+     * @minimum 0
+     * @maximum 1000000000000
+     */
+  assumed: number;
+  /**
+     * @minimum 0
+     * @maximum 1000000000000
+     */
+  preferred: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  carryRate: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  assumedRate: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  prefRate: number;
+  /**
+     * @minimum 1
+     * @maximum 50
+     */
+  carryYears: number;
+  /**
+     * @minimum 1
+     * @maximum 50
+     */
+  assumedYears: number;
+  /**
+     * @minimum 1
+     * @maximum 50
+     */
+  amortYears: number;
+}
+
+export type OfferRoundSide = typeof OfferRoundSide[keyof typeof OfferRoundSide];
+
+
+export const OfferRoundSide = {
+  Buyer: 'Buyer',
+  Seller: 'Seller',
+} as const;
+
+export interface OfferRound {
+  side: OfferRoundSide;
+  /** @maxLength 10 */
+  date: string;
+  terms: OfferTerms;
+  /** @maxLength 1500 */
+  note: string;
+}
+
+export interface ClosingStep {
+  /**
+     * @minLength 1
+     * @maxLength 250
+     */
+  title: string;
+  /** @maxLength 150 */
+  owner: string;
+  /** @maxLength 10 */
+  due: string;
+  done: boolean;
+  /** @maxLength 150 */
+  dependency: string;
+}
+
+export interface ActualYear {
+  /**
+     * @minimum 1
+     * @maximum 10
+     */
+  year: number;
+  /**
+     * @minimum 0
+     * @maximum 1000000000000
+     */
+  income: number;
+  /**
+     * @minimum 0
+     * @maximum 1000000000000
+     */
+  expenses: number;
+  /**
+     * @minimum 0
+     * @maximum 1000000000000
+     */
+  reserves: number;
+  /**
+     * @minimum 0
+     * @maximum 1000000000000
+     */
+  service: number;
+}
+
+export interface ExecutionPlan {
+  terms: OfferTerms;
+  /** @maxItems 500 */
+  rounds: OfferRound[];
+  /**
+     * @minimum 0
+     * @maximum 1000000000000
+     */
+  deposit: number;
+  /** @maxItems 500 */
+  steps: ClosingStep[];
+  /** @maxItems 500 */
+  actuals: ActualYear[];
+  /** @maxLength 30000 */
+  draft: string;
+}
+
+export type ChecklistItemCategory = typeof ChecklistItemCategory[keyof typeof ChecklistItemCategory];
+
+
+export const ChecklistItemCategory = {
+  financial: 'financial',
+  physical: 'physical',
+  legal: 'legal',
+  environmental: 'environmental',
+  market: 'market',
+  debt: 'debt',
+} as const;
+
+export type ChecklistItemStatus = typeof ChecklistItemStatus[keyof typeof ChecklistItemStatus];
+
+
+export const ChecklistItemStatus = {
+  open: 'open',
+  in_progress: 'in_progress',
+  cleared: 'cleared',
+  flagged: 'flagged',
+} as const;
+
+export interface ChecklistItem {
+  id: string;
+  dealId: string;
+  category: ChecklistItemCategory;
+  title: string;
+  status: ChecklistItemStatus;
+  owner: string;
+  /** @nullable */
+  dueDate: string | null;
+  /** @nullable */
+  notes: string | null;
+}
+
+export interface CashFlowYear {
+  year: number;
+  pgi: number;
+  vacancyAndConcessions: number;
+  ancillaryIncome: number;
+  egi: number;
+  opex: number;
+  capexReserves: number;
+  noi: number;
+  debtService: number;
+  cashFlowBeforeTax: number;
+  exitProceedsNet: number;
+  loanPayoff: number;
+  totalUnleveredCf: number;
+  totalLeveredCf: number;
+  dscr: number;
+  debtYieldPct: number;
+}
+
+export interface ExecutionFile {
+  revision: string;
+  plan: ExecutionPlan;
+  /** @maxItems 500 */
+  checklist: ChecklistItem[];
+  /** @maxItems 500 */
+  baseline: CashFlowYear[];
+  lockedAt: string;
+}
+
+export interface ExecutionEdit {
+  revision: string;
+  plan: ExecutionPlan;
+  /** @maxItems 500 */
+  checklist: ChecklistItem[];
+  lock: boolean;
+}
+
+export interface FinancingCase {
+  label: string;
+  senior: number;
+  carry: number;
+  preferred: number;
+  equity: number;
+  minDscr: number;
+  irr: number;
+  multiple: number;
+  firstCash: number;
+  balloon: number;
+  calls: number;
+  basis: number;
+  prefShortfall: number;
+  /** @maxItems 500 */
+  warnings: string[];
+}
+
+export interface TermsReport {
+  /** @maxItems 500 */
+  cases: FinancingCase[];
+}
+
 export interface PortfolioScenario {
   /**
      * @minimum 0
@@ -649,25 +879,6 @@ export interface UnderwriteScenarioInput {
   assumptionsOverride?: DealAssumptions;
 }
 
-export interface CashFlowYear {
-  year: number;
-  pgi: number;
-  vacancyAndConcessions: number;
-  ancillaryIncome: number;
-  egi: number;
-  opex: number;
-  capexReserves: number;
-  noi: number;
-  debtService: number;
-  cashFlowBeforeTax: number;
-  exitProceedsNet: number;
-  loanPayoff: number;
-  totalUnleveredCf: number;
-  totalLeveredCf: number;
-  dscr: number;
-  debtYieldPct: number;
-}
-
 export interface DebtSizingAnalysis {
   requestedLoan: number;
   ltcConstrainedLoan: number;
@@ -967,41 +1178,6 @@ export interface DocumentParseInput {
   /** @minLength 10 */
   rawContent: string;
   applyToAssumptions?: boolean;
-}
-
-export type ChecklistItemCategory = typeof ChecklistItemCategory[keyof typeof ChecklistItemCategory];
-
-
-export const ChecklistItemCategory = {
-  financial: 'financial',
-  physical: 'physical',
-  legal: 'legal',
-  environmental: 'environmental',
-  market: 'market',
-  debt: 'debt',
-} as const;
-
-export type ChecklistItemStatus = typeof ChecklistItemStatus[keyof typeof ChecklistItemStatus];
-
-
-export const ChecklistItemStatus = {
-  open: 'open',
-  in_progress: 'in_progress',
-  cleared: 'cleared',
-  flagged: 'flagged',
-} as const;
-
-export interface ChecklistItem {
-  id: string;
-  dealId: string;
-  category: ChecklistItemCategory;
-  title: string;
-  status: ChecklistItemStatus;
-  owner: string;
-  /** @nullable */
-  dueDate: string | null;
-  /** @nullable */
-  notes: string | null;
 }
 
 export type ChecklistItemInputCategory = typeof ChecklistItemInputCategory[keyof typeof ChecklistItemInputCategory];
