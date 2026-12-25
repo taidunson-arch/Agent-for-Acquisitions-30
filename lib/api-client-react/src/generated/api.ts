@@ -25,6 +25,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AnalystInput,
+  AnalystReview,
   BuyBox,
   BuyBoxInput,
   BuyBoxUpdate,
@@ -795,6 +797,79 @@ export const useDeleteDeal = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getDeleteDealMutationOptions(options), queryClient);
+    }
+
+export const getReviewDealUrl = (id: string,) => {
+
+
+
+
+  return `/api/deals/${id}/review`
+}
+
+/**
+ * @summary Read-only analyst review of a saved deal
+ */
+export const reviewDeal = async (id: string,
+    analystInput: AnalystInput, options?: Parameters<typeof customFetch>[1]): Promise<AnalystReview> => {
+
+  return customFetch<AnalystReview>(getReviewDealUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(analystInput)
+  }
+);}
+
+
+
+
+
+export const getReviewDealMutationKey = () => ['reviewDeal'] as const;
+
+export const getReviewDealMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewDeal>>, TError,ReviewDealMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewDeal>>, TError,ReviewDealMutationVariables, TContext> => {
+
+const mutationKey = getReviewDealMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewDeal>>, ReviewDealMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reviewDeal(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewDealMutationResult = NonNullable<Awaited<ReturnType<typeof reviewDeal>>>
+    export type ReviewDealMutationBody = BodyType<AnalystInput>
+    export type ReviewDealMutationError = ErrorType<void>
+    export type ReviewDealMutationVariables = {id: string;data: BodyType<AnalystInput>}
+
+    /** @summary Read-only analyst review of a saved deal */
+export const useReviewDeal = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewDeal>>, TError,ReviewDealMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reviewDeal>>,
+        TError,
+        ReviewDealMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewDealMutationOptions(options), queryClient);
     }
 
 export const getRunUnderwritingUrl = (id: string,) => {

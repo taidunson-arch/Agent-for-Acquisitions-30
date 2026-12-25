@@ -1419,6 +1419,54 @@ export const DeleteDealResponse = zod.object({
 
 
 /**
+ * @summary Read-only analyst review of a saved deal
+ */
+export const reviewDealPathIdMin = 1;
+
+
+
+export const ReviewDealParams = zod.object({
+  "id": zod.coerce.string().min(reviewDealPathIdMin)
+})
+
+export const reviewDealBodyQuestionMax = 400;
+
+
+
+export const ReviewDealBody = zod.object({
+  "mode": zod.enum(['committee', 'sources', 'downside']),
+  "question": zod.string().max(reviewDealBodyQuestionMax).optional()
+})
+
+export const reviewDealResponseFindingsItemTitleMin = 1;
+export const reviewDealResponseFindingsItemTitleMax = 120;
+
+export const reviewDealResponseFindingsItemAssessmentMin = 1;
+export const reviewDealResponseFindingsItemAssessmentMax = 700;
+
+export const reviewDealResponseFindingsItemActionMin = 1;
+export const reviewDealResponseFindingsItemActionMax = 400;
+
+export const reviewDealResponseFindingsItemEvidenceMin = 1;
+export const reviewDealResponseFindingsItemEvidenceMax = 5;
+
+export const reviewDealResponseFindingsMin = 1;
+export const reviewDealResponseFindingsMax = 4;
+
+
+
+export const ReviewDealResponse = zod.object({
+  "asOf": zod.string(),
+  "findings": zod.array(zod.object({
+  "title": zod.string().min(reviewDealResponseFindingsItemTitleMin).max(reviewDealResponseFindingsItemTitleMax),
+  "assessment": zod.string().min(reviewDealResponseFindingsItemAssessmentMin).max(reviewDealResponseFindingsItemAssessmentMax),
+  "action": zod.string().min(reviewDealResponseFindingsItemActionMin).max(reviewDealResponseFindingsItemActionMax),
+  "evidence": zod.array(zod.string()).min(reviewDealResponseFindingsItemEvidenceMin).max(reviewDealResponseFindingsItemEvidenceMax)
+})).min(reviewDealResponseFindingsMin).max(reviewDealResponseFindingsMax)
+})
+
+
+/**
  * @summary Run or stress-test underwriting for a deal with optional scenario overrides
  */
 export const RunUnderwritingParams = zod.object({

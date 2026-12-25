@@ -1,3 +1,4 @@
+import { DealAnalyst } from "@/components/deal-analyst";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -121,6 +122,8 @@ export default function DealPage() {
       </div>
 
       <p className="font-editorial text-[19px] italic mb-5 border-l-[3px] border-gold pl-4 text-foreground/90">“{r.verdictLine}”</p>
+
+      <DealAnalyst key={JSON.stringify([id,deal.updatedAt,deal.documents,deal.checklist,deal.report.buyBoxVersion,deal.report.metrics])} id={id} unsaved={dirty || update.isPending} />
 
       <div className="grid lg:grid-cols-[290px_1fr] gap-5 items-start">
         <aside className="panel lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] flex flex-col">

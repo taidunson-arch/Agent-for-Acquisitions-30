@@ -1,3 +1,4 @@
+import { review } from "../lib/analyst";
 import { Router, type IRouter } from "express";
 import crypto from "node:crypto";
 import { eq, desc, inArray } from "drizzle-orm";
@@ -12,6 +13,7 @@ import {
   type DealRow,
 } from "@workspace/db";
 import {
+  ReviewDealParams, ReviewDealBody,
   CreateDealBody,
   UpdateDealBody,
   RunUnderwritingBody,
@@ -508,6 +510,31 @@ router.get("/deals/:id", async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+export type SavedDeal = NonNullable<Awaited<ReturnType<typeof assembleDealDetail>>>;
+const reviews = new Set<string>();
+let starts: number[] = [];
+router.post("/deals/:id/review", async (req, res): Promise<void> => {
+  const params = ReviewDealParams.safeParse(req.params);
+  const input = ReviewDealBody.safeParse(req.body);
+  if (!params.success || !input.success) {
+    res.status(400).json({error:"Invalid review request"}); return;
+  }
+  const deal = await assembleDealDetail(params.data.id);
+  if (!deal) { res.status(404).json({error:"Deal not found"}); return; }
+  starts = starts.filter(t => Date.now()-t < 60000);
+  if (starts.length >= 12 || reviews.has(deal.id)) {
+    res.status(429).json({error:"Review busy. Try again in a minute."}); return;
+  }
+  reviews.add(deal.id);
+  starts.push(Date.now());
+  try {
+    res.json(await review(deal, input.data));
+  } catch (err) {
+    req.log.warn({kind:err instanceof Error ? err.name : 'Unknown'},"Deal review unavailable");
+    res.status(502).json({error:"Could not produce a cited review. Please retry."});
+  } finally { reviews.delete(deal.id); }
 });
 
 router.patch("/deals/:id", async (req, res, next) => {

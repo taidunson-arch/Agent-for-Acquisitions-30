@@ -1,0 +1,1 @@
+- [Deal analyst principles](analyst.md) — preserve the distinction between judgment and financial authority.

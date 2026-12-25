@@ -181,6 +181,29 @@ paths:
               schema:
                 $ref: "#/components/schemas/DeleteResult"
 
+  /deals/{id}/review:
+    post:
+      operationId: reviewDeal
+      tags: [deals]
+      summary: Read-only analyst review of a saved deal
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, minLength: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AnalystInput' }
+      responses:
+        '200':
+          description: Findings with supporting deal records
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnalystReview' }
+        '400': { description: Invalid request }
+        '404': { description: Deal not found }
+        '429': { description: Too many requests }
+        '502': { description: Analysis unavailable }
+
   /deals/{id}/underwrite:
     post:
       operationId: runUnderwriting
@@ -437,6 +460,34 @@ paths:
 
 components:
   schemas:
+    AnalystInput:
+      type: object
+      required: [mode]
+      properties:
+        mode: { type: string, enum: [committee, sources, downside] }
+        question: { type: string, maxLength: 400 }
+    AnalystReview:
+      type: object
+      required: [asOf, findings]
+      properties:
+        asOf: { type: string }
+        findings:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items:
+            type: object
+            required: [title, assessment, action, evidence]
+            properties:
+              title: { type: string, minLength: 1, maxLength: 120 }
+              assessment: { type: string, minLength: 1, maxLength: 700 }
+              action: { type: string, minLength: 1, maxLength: 400 }
+              evidence:
+                type: array
+                minItems: 1
+                maxItems: 5
+                items: { type: string }
+
     HealthStatus:
       type: object
       required: [status]

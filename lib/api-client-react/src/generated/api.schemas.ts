@@ -5,6 +5,53 @@
  * Agent for Acquisitions 3.0 — Institutional Real Estate Acquisitions & Development Underwriting API
  * OpenAPI spec version: 0.3.0
  */
+export type AnalystInputMode = typeof AnalystInputMode[keyof typeof AnalystInputMode];
+
+
+export const AnalystInputMode = {
+  committee: 'committee',
+  sources: 'sources',
+  downside: 'downside',
+} as const;
+
+export interface AnalystInput {
+  mode: AnalystInputMode;
+  /** @maxLength 400 */
+  question?: string;
+}
+
+export type AnalystReviewFindingsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  title: string;
+  /**
+     * @minLength 1
+     * @maxLength 700
+     */
+  assessment: string;
+  /**
+     * @minLength 1
+     * @maxLength 400
+     */
+  action: string;
+  /**
+     * @minItems 1
+     * @maxItems 5
+     */
+  evidence: string[];
+};
+
+export interface AnalystReview {
+  asOf: string;
+  /**
+     * @minItems 1
+     * @maxItems 4
+     */
+  findings: AnalystReviewFindingsItem[];
+}
+
 export interface HealthStatus {
   status: string;
 }
