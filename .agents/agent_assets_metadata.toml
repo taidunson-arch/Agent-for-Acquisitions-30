@@ -50,3 +50,10 @@ mtime_ms = 1798179046165
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:81fba206-80eb-40f9-a6fc-4fc5a61282d2/55221885-7180-4854-a73e-983fd3c002c4/02b16c93-a659-43e3-81c4-266030c774da"
 storage_version_token = "1798179055282525"
 content_type = "text/html"
+
+[[outputs]]
+id = "0z40P16KB5rDHAQEllYOu"
+uri = "file://artifacts/acq4-film/public/audio/bg_music.mp3"
+type = "audio"
+title = "background music"
+description = "Generated music: Instrumental background music for a confident, intelligent brand film about real estate investment. Exactly 100 BPM, 4/4, starts immediately on the downbeat with no fade in. Dry pizz…"

@@ -1,0 +1,29 @@
+kind = "video"
+videoAspectRatio = "16:9"
+previewPath = "/acq4-film/"
+title = "Agent for Acquisitions 4.0 — The Film"
+description = "An animated introduction to ACQ/4.0 for real estate acquisitions teams."
+version = "1.0.0"
+id = "artifacts/acq4-film"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/acq4-film/" ]
+localPort = 18702
+
+[services.development]
+run = "pnpm --filter @workspace/acq4-film run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/acq4-film", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/acq4-film/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18702"
+BASE_PATH = "/acq4-film/"

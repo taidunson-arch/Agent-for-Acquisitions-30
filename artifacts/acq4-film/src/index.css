@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+
+/* The scene grid is 1rem = 1% of frame height, so Tailwind's rem scale is
+   pinned to px here to keep the preview control bar a normal size. */
+@theme {
+  --spacing: 4px;
+  --text-xl: 20px;
+  --radius-lg: 8px;
+}
+
+:root {
+  --ink: hsl(40 18% 8%);
+  --cream: hsl(42 47% 90%);
+  --vellum: hsl(41 36% 82%);
+  --tan: hsl(40 34% 71%);
+  --gold: hsl(41 52% 56%);
+  --gold-deep: hsl(41 50% 40%);
+  --ox: hsl(4 53% 31%);
+  --ox-deep: hsl(4 56% 25%);
+  --ox-lit: hsl(4 54% 36%);
+  --font-display: 'Archivo', sans-serif;
+  --font-serif: 'Newsreader', Georgia, serif;
+}
+
+html { font-size: min(1vh, 0.5625vw); background: var(--cream); }
+body { margin: 0; font-family: var(--font-display); -webkit-font-smoothing: antialiased; font-kerning: normal; }
+
+.frame { position: absolute; left: 50%; top: 50%; width: 177.778rem; height: 100rem; transform: translate(-50%, -50%); overflow: hidden; background: var(--cream); color: var(--ink); }
+.stage, .fill { position: absolute; inset: 0; }
+.stage { overflow: hidden; line-height: 1; }
+.abs { position: absolute; }
+.grain { position: absolute; inset: 0; z-index: 90; pointer-events: none; opacity: .06; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+.wide { font-family: var(--font-display); font-stretch: 125%; font-weight: 800; letter-spacing: -.025em; line-height: 1; white-space: nowrap; }
+.say { font-family: var(--font-serif); font-style: italic; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; }
+.body { font-family: var(--font-display); font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.tag { font-size: 2.5rem; z-index: 40; }
+
+.mask { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em .08em .24em; margin: -.06em -.08em -.24em; }
+.mask > span { display: inline-block; }
+
+/* Figures sit on fixed cells so a running counter never shifts. */
+.fig { display: inline-flex; vertical-align: top; height: 1em; font-family: var(--font-display); font-stretch: 125%; font-weight: 800; line-height: 1; white-space: nowrap; }
+.fig .c { display: inline-flex; justify-content: center; width: .7em; height: 1em; }
+.fig .p { width: .3em; }
+.fig .u { width: .98em; }
+
+.brand { display: inline-flex; align-items: center; gap: .32em; }
+.brand i { width: .46em; height: .46em; border: .07em solid var(--ox); background: hsl(4 53% 31% / .2); transform: rotate(45deg); }
+.brand em { font-style: normal; color: var(--ox); }
+.ribbon { width: 100%; height: 100%; overflow: visible; }
+.ribbon path { stroke-dasharray: 1; }
+
+.model { position: absolute; transform-origin: 50% 50%; }
+.model img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.model::before { content: ''; position: absolute; left: 8%; right: -4%; top: 66%; height: 17%; background: radial-gradient(closest-side, hsl(36 34% 26% / .5), hsl(36 34% 30% / 0)); }
+
+/* Shot 2: nested years */
+.year { position: absolute; left: 2.889rem; top: 2rem; width: 172rem; height: 96rem; transform-origin: 50% 50%; will-change: transform; box-shadow: 0 1.4rem 4rem hsl(36 40% 12% / .3), inset 0 .15rem 0 hsl(42 70% 96% / .6); }
+.year .row { position: absolute; left: 4.5rem; right: 4.5rem; top: 3rem; display: flex; justify-content: space-between; align-items: center; }
+
+/* Shot 3: price limits */
+.limit { position: absolute; left: 8rem; width: 161.778rem; height: .28rem; background: hsl(42 47% 90% / .5); transform-origin: 0 50%; }
+
+/* Shot 4: card towers built from stacked sheets */
+.tower { position: absolute; bottom: 0; width: 38rem; }
+.sheets { background-image: repeating-linear-gradient(180deg, hsl(36 30% 20% / .17) 0 .12rem, transparent .12rem .95rem), linear-gradient(90deg, hsl(42 60% 97% / .45), transparent 30%, hsl(36 30% 20% / .16)); }
+
+.hit.sheets { background-image: repeating-linear-gradient(180deg, hsl(4 60% 14% / .3) 0 .12rem, transparent .12rem .95rem); }
+
+/* Shot 5: proportional tiers */
+.tier { position: absolute; left: 0; width: 100%; overflow: hidden; }
+.lp, .gp { position: absolute; top: 0; bottom: .35rem; display: flex; align-items: center; }
+.lp { left: 0; right: 0; background: var(--cream); }
+.gp { right: 0; background: var(--gold); border-left: .35rem solid var(--ink); }
+
+/* Shot 6: source sheets */
+.sheet { position: absolute; top: 25rem; width: 54rem; height: 82rem; background: var(--cream); color: var(--ink); box-shadow: 0 2rem 5rem hsl(40 40% 3% / .55); }
+.sheet::after { content: ''; position: absolute; left: 4rem; right: 4rem; top: 56rem; bottom: 0; background: repeating-linear-gradient(180deg, hsl(40 16% 10% / .16) 0 .25rem, transparent .25rem 4rem); }
+.hole { position: absolute; width: 1.5rem; height: 3.6rem; border-radius: 50%; background: var(--ink); }
+
+/* Shot 7 */
+.seal { position: absolute; width: 66rem; height: 66rem; }
+.seal img { width: 100%; height: 100%; }
+.seal i { position: absolute; left: 50%; top: 50%; width: 17rem; height: 17rem; margin: -8.5rem; transform: rotate(45deg); border: 1.1rem solid hsl(4 62% 14%); box-shadow: .3rem .3rem .4rem hsl(4 60% 50% / .5), inset .3rem .3rem .4rem hsl(4 60% 50% / .5); }
+
+.photo { position: absolute; left: 18rem; top: -38.889rem; width: 177.778rem; height: 177.778rem; background-size: cover; -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%); mask-image: linear-gradient(90deg, transparent, #000 26%); }
