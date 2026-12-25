@@ -1,0 +1,79 @@
+@import 'tailwindcss';
+
+/* The scene grid is 1rem = 1% of frame height, so Tailwind's rem scale is
+   pinned to px here to keep the preview control bar a normal size. */
+@theme {
+  --spacing: 4px;
+  --text-xl: 20px;
+  --radius-lg: 8px;
+}
+
+:root {
+  --ink: hsl(40 18% 7%);
+  --ink-2: hsl(40 14% 13%);
+  --cream: hsl(42 33% 92%);
+  --vellum: hsl(41 28% 87%);
+  --stone: hsl(40 12% 62%);
+  --muted: hsl(40 12% 34%);
+  --gold: hsl(41 50% 50%);
+  --gold-deep: hsl(41 47% 40%);
+  --ox: hsl(4 51% 33%);
+  --font-display: 'Archivo', sans-serif;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+html { font-size: min(1vh, 0.5625vw); background: var(--ink); }
+body { margin: 0; font-family: var(--font-display); -webkit-font-smoothing: antialiased; font-kerning: normal; }
+
+/* Frame and type */
+.frame { position: absolute; left: 50%; top: 50%; width: 177.778rem; height: 100rem; transform: translate(-50%, -50%); overflow: hidden; background: var(--ink); color: var(--cream); }
+.stage, .fill { position: absolute; inset: 0; }
+.stage { overflow: hidden; }
+.abs { position: absolute; }
+.grain { position: absolute; inset: 0; z-index: 90; pointer-events: none; opacity: .055; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.ink { background: var(--ink); }
+.cream { background: var(--cream); color: var(--ink); }
+.gold { background: var(--gold); }
+.wide { font-family: var(--font-display); font-stretch: 125%; font-weight: 800; letter-spacing: -.025em; line-height: 1; white-space: nowrap; }
+.say { font-family: var(--font-serif); font-style: italic; line-height: 1.15; letter-spacing: -.01em; white-space: nowrap; }
+.body { font-family: var(--font-display); font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.mono { font-family: var(--font-mono); font-weight: 500; line-height: 1.2; white-space: nowrap; }
+
+.mask { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em .08em .2em; margin: -.06em -.08em -.2em; }
+.mask > span { display: inline-block; }
+
+/* Figures sit on fixed cells so the same number aligns from shot to shot. */
+.fig { display: inline-flex; height: 1em; font-family: var(--font-display); font-stretch: 125%; font-weight: 800; line-height: 1; white-space: nowrap; }
+.fig .c { display: inline-flex; justify-content: center; width: .7em; height: 1em; }
+.fig .p { width: .3em; }
+.fig .u { width: .98em; }
+.fig .roll { overflow: hidden; align-items: flex-start; }
+.fig .strip { display: flex; flex-direction: column; }
+.fig .strip b { font-weight: inherit; height: 1em; }
+
+.dia { transform: rotate(45deg); background: var(--gold); }
+.brand { display: inline-flex; align-items: center; gap: .32em; }
+.brand i { width: .46em; height: .46em; border: .06em solid var(--gold); background: hsl(41 50% 50% / .28); transform: rotate(45deg); }
+.brand em { font-style: normal; color: var(--gold); }
+.photo { background-size: cover; background-position: center; }
+
+/* Shot 2: the memo */
+.page { width: 66rem; height: 93rem; left: 55.889rem; top: 3.5rem; }
+.page .row { position: absolute; left: 3rem; right: 3rem; height: 8.4rem; border-top: .15rem solid hsl(40 18% 8% / .75); display: flex; align-items: center; justify-content: space-between; padding: 0 1.4rem; }
+.page .row i { position: absolute; inset: 0; background: var(--gold); transform-origin: 0 50%; }
+.page .row span { position: relative; }
+
+/* Shot 6: the analyst panel */
+.panel { left: 8rem; top: 7rem; width: 161.778rem; height: 86rem; }
+.box { position: absolute; border: .15rem solid hsl(40 18% 8% / .5); display: flex; align-items: center; padding: 0 1.8rem; font-size: 2.8rem; }
+.cite { position: absolute; left: 5rem; width: 79rem; height: 7.8rem; border: .15rem solid hsl(40 18% 8% / .3); background: hsl(42 40% 96%); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; }
+.source { position: absolute; left: 104rem; width: 52.5rem; height: 30rem; background: hsl(42 40% 96%); border: .15rem solid hsl(40 18% 8% / .85); }
+.source .row { position: absolute; left: 0; right: 0; height: 7.6rem; border-top: .12rem solid hsl(40 18% 8% / .22); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; font-size: 3.1rem; }
+.source .row i { position: absolute; inset: 0; background: hsl(41 60% 66%); transform-origin: 0 50%; }
+.source .row span { position: relative; }
+
+/* Shot 7: the staircase */
+.world { transform-origin: 50% 50%; }
+.tread { position: absolute; height: .5rem; background: var(--cream); transform-origin: 0 50%; }
+.riser { position: absolute; width: .25rem; background: var(--stone); transform-origin: 50% 0; }

@@ -28,3 +28,10 @@ mtime_ms = 1798160933646
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:81fba206-80eb-40f9-a6fc-4fc5a61282d2/31a0efad-4925-4ef0-b0b3-8a1feb57a062/46002c66-96cd-4b46-8876-f94873b24450"
 storage_version_token = "1798160977962536"
 content_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+
+[[outputs]]
+id = "280Iu1vBq_WADZdP3X0BS"
+uri = "file://artifacts/acq-film/public/audio/bg_music.mp3"
+type = "audio"
+title = "background music"
+description = "Generated music: Restrained cinematic minimal instrumental scoring a premium financial case-study film. Felt piano ostinato, low pizzicato strings, dry clock-like ticking percussion, soft sub pulse, …"

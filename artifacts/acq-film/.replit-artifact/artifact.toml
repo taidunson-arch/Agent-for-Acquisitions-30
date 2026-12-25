@@ -1,0 +1,29 @@
+kind = "video"
+videoAspectRatio = "16:9"
+previewPath = "/acq-film/"
+title = "Agent for Acquisitions 3.0 — The Veranda"
+description = "A 45-second animated case study of the Deal Analyst and the Veranda underwriting decision."
+version = "1.0.0"
+id = "artifacts/acq-film"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/acq-film/" ]
+localPort = 24988
+
+[services.development]
+run = "pnpm --filter @workspace/acq-film run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/acq-film", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/acq-film/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24988"
+BASE_PATH = "/acq-film/"
