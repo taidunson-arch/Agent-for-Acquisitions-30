@@ -7,11 +7,11 @@
  */
 import type { AssetType } from './assetType';
 import type { ChecklistItem } from './checklistItem';
-import type { DealAssumptions } from './dealAssumptions';
 import type { DealComp } from './dealComp';
 import type { DealDocument } from './dealDocument';
 import type { DealStage } from './dealStage';
 import type { DealStrategy } from './dealStrategy';
+import type { StoredAssumptions } from './storedAssumptions';
 import type { UnderwritingReport } from './underwritingReport';
 
 export interface DealDetail {
@@ -32,7 +32,7 @@ export interface DealDetail {
   buyBoxId?: string | null;
   /** @nullable */
   notes?: string | null;
-  assumptions: DealAssumptions;
+  assumptions: StoredAssumptions;
   report: UnderwritingReport;
   documents: DealDocument[];
   comps: DealComp[];

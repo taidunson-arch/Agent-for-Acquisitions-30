@@ -501,7 +501,7 @@ export interface OperatingPlan {
   expenses: OperatingPlanExpensesItem[];
 }
 
-export interface DealAssumptions {
+export interface StoredAssumptions {
   askingPrice: number;
   landOrArvValue: number;
   hardCosts: number;
@@ -942,7 +942,7 @@ export interface DealDetail {
   buyBoxId?: string | null;
   /** @nullable */
   notes?: string | null;
-  assumptions: DealAssumptions;
+  assumptions: StoredAssumptions;
   report: UnderwritingReport;
   documents: DealDocument[];
   comps: DealComp[];
@@ -1537,19 +1537,35 @@ export interface BrokerExtract {
   dealName?: string;
   address?: string;
   market?: string;
-  /** @minimum 1 */
+  /**
+     * @minimum 1
+     * @maximum 10000000000
+     */
   totalSqft?: number;
   /**
      * @minimum 1
      * @maximum 100000
      */
   extractedUnits?: number;
-  /** @minimum 1 */
+  /**
+     * @minimum 1
+     * @maximum 10000000000000
+     */
   extractedAskingPrice?: number;
-  /** @minimum 0 */
+  /**
+     * @minimum 0
+     * @maximum 10000000
+     */
   extractedInPlaceRent?: number;
-  /** @minimum 1 */
+  /**
+     * @minimum 1
+     * @maximum 10000000
+     */
   extractedMarketRent?: number;
+  /**
+     * @minimum -10000000000000
+     * @maximum 10000000000000
+     */
   extractedTrailingNoi?: number;
   /**
      * @minimum 0
@@ -1565,6 +1581,196 @@ export interface BrokerExtract {
   leases: BrokerExtractLeasesItem[];
   /** @maxItems 100 */
   costs: BrokerExtractCostsItem[];
+}
+
+export interface DealAssumptions {
+  /**
+     * @minimum 1
+     * @maximum 10000000000000
+     */
+  askingPrice: number;
+  /**
+     * @minimum 0
+     * @maximum 10000000000000
+     */
+  landOrArvValue: number;
+  /**
+     * @minimum 0
+     * @maximum 10000000000000
+     */
+  hardCosts: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  softCostsPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  contingencyPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  closingCostPct: number;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
+  units: number;
+  /**
+     * @minimum 1
+     * @maximum 10000000000
+     */
+  totalSqft: number;
+  /**
+     * @minimum 0
+     * @maximum 10000000
+     */
+  currentRent: number;
+  /**
+     * @minimum 1
+     * @maximum 10000000
+     */
+  marketRent: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  vacancyPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  concessionsPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  opexRatioPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  ancillaryPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100000000
+     */
+  capexReservePerUnit: number;
+  /**
+     * @minimum -99.99
+     * @maximum 100
+     */
+  rentGrowthPct: number;
+  /**
+     * @minimum -99.99
+     * @maximum 100
+     */
+  opexGrowthPct: number;
+  /**
+     * @minimum 3
+     * @maximum 10
+     */
+  holdYears: number;
+  /**
+     * @minimum 3
+     * @maximum 100
+     */
+  exitCapPct: number;
+  /**
+     * @minimum 0
+     * @exclusiveMaximum 100
+     */
+  dispositionCostPct: number;
+  /**
+     * @minimum 0
+     * @exclusiveMaximum 100
+     */
+  ltcPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  maxLtvPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  ratePct: number;
+  /**
+     * @minimum 1
+     * @maximum 100
+     */
+  amortYears: number;
+  /**
+     * @minimum 0
+     * @maximum 1200
+     */
+  ioMonths: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minDscr: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minDebtYieldPct: number;
+  partnership?: PartnershipTerms;
+  operatingPlan?: OperatingPlan;
+  /**
+     * @minimum 0
+     * @maximum 200
+     */
+  bidIrrPct?: number;
+  /**
+     * @minimum 1
+     * @maximum 100
+     */
+  bidMultiple?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  bidDscr?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  bidDebtYieldPct?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  lpEquitySplitPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  prefReturnPct: number;
+  /**
+     * @minimum 0
+     * @maximum 200
+     */
+  hurdle1IrrPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  hurdle1LpSplitPct: number;
+  /**
+     * @minimum 0
+     * @maximum 200
+     */
+  hurdle2IrrPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  hurdle2LpSplitPct: number;
 }
 
 export interface DealCreateInput {
@@ -1704,7 +1910,10 @@ export interface DocumentParseInput {
   docType: DocumentParseInputDocType;
   /** @minLength 1 */
   fileName: string;
-  /** @minLength 10 */
+  /**
+     * @minLength 10
+     * @maxLength 1500000
+     */
   rawContent: string;
   applyToAssumptions?: boolean;
 }

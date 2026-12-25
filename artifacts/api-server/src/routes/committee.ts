@@ -4,6 +4,7 @@ import { Router, type Request } from "express";
 import { db, buyBoxesTable, learningTable, dealsTable } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
 import {
+  CreateDealBody,
   GetDealResponse,
   ReadCommitteeResponse,
   SignCommitteeBody,
@@ -56,7 +57,12 @@ async function load(tx: Tx, id: string, loader: Loader) {
     gold = benchmarks(),
     rows = sources(deal, evidence),
     blocks: string[] = [];
-  if ([...checks, ...gold].some((x) => !x.pass))
+  if (!CreateDealBody.shape.assumptions.safeParse(deal.assumptions).success ||
+      deal.assumptions.vacancyPct + deal.assumptions.concessionsPct > 100)
+    blocks.push("Correct invalid underwriting assumptions.");
+  for (const check of deal.report.portfolioChecks)
+    if (check.currentCount > check.limitCount) blocks.push(`${check.dimension}: exceeds buy box deal count.`);
+  if (deal.report.computationAudit.some(x=>!x.passed) || [...checks, ...gold].some((x) => !x.pass))
     blocks.push("Resolve failed financial checks.");
   if (
     deal.assumptions.askingPrice > deal.report.metrics.ceilingOffer ||
@@ -114,7 +120,7 @@ export async function confirmed(id: string, loader: Loader) {
     async (tx) => {
       const f = await load(tx, id, loader);
       return (
-        !!f &&
+        !!f && !f.current.blocks.length &&
         f.events[0]?.action === "approve" &&
         f.events[0].revision === f.current.revision
       );
@@ -134,7 +140,7 @@ export async function closeApproved(req: Request, id: string, loader: Loader) {
       if (row?.stage !== "ic_approved") return false;
       const f = await load(tx, id, loader);
       if (
-        !f ||
+        !f || f.current.blocks.length > 0 ||
         f.events[0]?.action !== "approve" ||
         f.events[0].revision !== f.current.revision
       )

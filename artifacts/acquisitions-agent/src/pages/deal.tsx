@@ -1,3 +1,4 @@
+import {validationMessage} from "@/lib/validation";
 import {marketKey} from "@/lib/market";
 import {Partnership,partnershipIssue} from "@/components/partnership";
 import {MonthlyPlan,monthlyIssue} from "@/components/monthly-plan";
@@ -52,14 +53,14 @@ export default function DealPage() {
   const m = r.metrics;
   const dirty = JSON.stringify(a) !== JSON.stringify(deal.assumptions);
   const after = (msg: string) => { qc.invalidateQueries({ queryKey: getGetDealQueryKey(id) }); qc.invalidateQueries({ queryKey: getListDealsQueryKey() }); qc.invalidateQueries({ queryKey: getGetPortfolioSummaryQueryKey() }); setPulse((p) => p + 1); toast({ title: msg }); };
-  const patch = (data: Parameters<typeof update.mutate>[0]["data"], msg: string) => update.mutate({ id, data }, { onSuccess: (d) => { qc.setQueryData(getGetDealQueryKey(id), d); setPreview(null); setA(d.assumptions); after(msg); }, onError: () => toast({ title: "Save failed", variant: "destructive" }) });
+  const patch = (data: Parameters<typeof update.mutate>[0]["data"], msg: string) => update.mutate({ id, data }, { onSuccess: (d) => { qc.setQueryData(getGetDealQueryKey(id), d); setPreview(null); setA(d.assumptions); after(msg); }, onError: e => toast({ title: "Save failed", description: validationMessage(e), variant: "destructive" }) });
   const busy = run.isPending || update.isPending;
   const reset = () => { setA(deal.assumptions); setPreview(null); };
   const change = (next:DealAssumptions) => { setPreview(null); setA(next); };
   const issue = partnershipIssue(a)||monthlyIssue(a);
   const warn = () => toast({title:"Check deal assumptions",description:issue,variant:"destructive"});
   const save = () => issue ? warn() : patch({ assumptions: a }, "Saved · re-underwritten");
-  const runPreview = () => issue ? warn() : run.mutate({ id, data: { assumptionsOverride: a, buyBoxId: deal.buyBoxId ?? undefined } }, { onError: () => toast({title:"Could not calculate bid. Check the assumptions.",variant:"destructive"}), onSuccess: (rep) => { setPreview(rep); setPulse((p) => p + 1); toast({ title: "Scenario run", description: `${rep.verdict} · IRR ${pct(rep.metrics.leveredIrrPct)} (unsaved)` }); } });
+  const runPreview = () => issue ? warn() : run.mutate({ id, data: { assumptionsOverride: a, buyBoxId: deal.buyBoxId ?? undefined } }, { onError: e => toast({title:"Could not calculate bid",description:validationMessage(e),variant:"destructive"}), onSuccess: (rep) => { setPreview(rep); setPulse((p) => p + 1); toast({ title: "Scenario run", description: `${rep.verdict} · IRR ${pct(rep.metrics.leveredIrrPct)} (unsaved)` }); } });
   const excel = async () => {
     try {
       const res = await fetch(`${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/deals/${id}/export/excel`, { credentials: "include" });
@@ -178,7 +179,7 @@ export default function DealPage() {
             {tab === "dcf" && <DcfPanel r={r} />}
             {tab === "waterfall" && <WaterfallPanel r={r} />}
             {tab === "scenarios" && <ScenarioPanel r={r} />}
-            {tab === "docs" && <DocsPanel key={String(!!deal.assumptions.operatingPlan?.enabled)} deal={deal} locked={dirty}/>}
+            {tab === "docs" && <DocsPanel key={String(!!deal.assumptions.operatingPlan?.enabled)} deal={deal} locked={dirty || busy} onApplied={d=>{qc.setQueryData(getGetDealQueryKey(id),d); setA(current=>current===a?d.assumptions:current); setPreview(null); qc.invalidateQueries({queryKey:getGetPortfolioSummaryQueryKey()});}}/>}
             {tab === "comps" && <CompsPanel deal={deal} />}
             {tab === "checklist" && <ChecklistPanel deal={deal} />}
           </div>

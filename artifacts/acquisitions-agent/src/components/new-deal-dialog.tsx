@@ -1,3 +1,4 @@
+import {validationMessage} from "@/lib/validation";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -42,7 +43,7 @@ export function NewDealDialog({ open, onOpenChange }: { open: boolean; onOpenCha
           onOpenChange(false);
           nav(`/deals/${d.id}`);
         },
-        onError: () => toast({ title: "Intake failed", description: "Check required fields and retry.", variant: "destructive" }),
+        onError: e => toast({ title: "Intake failed", description: validationMessage(e), variant: "destructive" }),
       },
     );
   };

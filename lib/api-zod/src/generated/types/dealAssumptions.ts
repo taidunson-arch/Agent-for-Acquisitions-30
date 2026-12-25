@@ -9,32 +9,140 @@ import type { OperatingPlan } from './operatingPlan';
 import type { PartnershipTerms } from './partnershipTerms';
 
 export interface DealAssumptions {
+  /**
+     * @minimum 1
+     * @maximum 10000000000000
+     */
   askingPrice: number;
+  /**
+     * @minimum 0
+     * @maximum 10000000000000
+     */
   landOrArvValue: number;
+  /**
+     * @minimum 0
+     * @maximum 10000000000000
+     */
   hardCosts: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   softCostsPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   contingencyPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   closingCostPct: number;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
   units: number;
+  /**
+     * @minimum 1
+     * @maximum 10000000000
+     */
   totalSqft: number;
+  /**
+     * @minimum 0
+     * @maximum 10000000
+     */
   currentRent: number;
+  /**
+     * @minimum 1
+     * @maximum 10000000
+     */
   marketRent: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   vacancyPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   concessionsPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   opexRatioPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   ancillaryPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100000000
+     */
   capexReservePerUnit: number;
+  /**
+     * @minimum -99.99
+     * @maximum 100
+     */
   rentGrowthPct: number;
+  /**
+     * @minimum -99.99
+     * @maximum 100
+     */
   opexGrowthPct: number;
+  /**
+     * @minimum 3
+     * @maximum 10
+     */
   holdYears: number;
+  /**
+     * @minimum 3
+     * @maximum 100
+     */
   exitCapPct: number;
+  /**
+     * @minimum 0
+     * @exclusiveMaximum 100
+     */
   dispositionCostPct: number;
+  /**
+     * @minimum 0
+     * @exclusiveMaximum 100
+     */
   ltcPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   maxLtvPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   ratePct: number;
+  /**
+     * @minimum 1
+     * @maximum 100
+     */
   amortYears: number;
+  /**
+     * @minimum 0
+     * @maximum 1200
+     */
   ioMonths: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   minDscr: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   minDebtYieldPct: number;
   partnership?: PartnershipTerms;
   operatingPlan?: OperatingPlan;
@@ -58,10 +166,34 @@ export interface DealAssumptions {
      * @maximum 100
      */
   bidDebtYieldPct?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   lpEquitySplitPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   prefReturnPct: number;
+  /**
+     * @minimum 0
+     * @maximum 200
+     */
   hurdle1IrrPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   hurdle1LpSplitPct: number;
+  /**
+     * @minimum 0
+     * @maximum 200
+     */
   hurdle2IrrPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   hurdle2LpSplitPct: number;
 }

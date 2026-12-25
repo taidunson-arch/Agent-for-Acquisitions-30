@@ -1,3 +1,4 @@
+import {validationMessage} from "@/lib/validation";
 import {MonthlyLedger} from "./monthly-plan";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -212,7 +213,7 @@ export function ScenarioPanel({ r }: { r: UnderwritingReport }) {
 
 /* ---------------- Documents & verification ---------------- */
 const SEV: Record<string, string> = { pass: "text-gain", warning: "text-warn", critical: "text-signal", missing: "text-muted-foreground" };
-export function DocsPanel({ deal,locked }: { deal: DealDetail;locked:boolean }) {
+export function DocsPanel({ deal,locked,onApplied }: { deal: DealDetail;locked:boolean;onApplied:(d:DealDetail)=>void }) {
   const r = deal.report;
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -226,8 +227,8 @@ export function DocsPanel({ deal,locked }: { deal: DealDetail;locked:boolean }) 
   const inv = () => { qc.invalidateQueries({ queryKey: getGetDealQueryKey(deal.id) }); qc.invalidateQueries({ queryKey: getListDealsQueryKey() }); };
   const onFile = async (f?: File) => { if (!f) return; setFileName(f.name); setRaw(await f.text()); };
   const submit = () => parse.mutate({ id: deal.id, data: { docType, fileName: fileName || `${docType}-paste.txt`, rawContent: raw, applyToAssumptions: apply && !manual } }, {
-    onSuccess: (d) => { inv(); setRaw(""); setFileName(""); toast({ title: "Document ingested", description: `${d.documents.length} documents on file · ${d.report.verdict}` }); },
-    onError: () => toast({ title: "Parse failed", description: "Content must be at least 10 characters.", variant: "destructive" }),
+    onSuccess: (d, variables) => { if (variables.data.applyToAssumptions) onApplied(d); inv(); setRaw(""); setFileName(""); toast({ title: "Document ingested", description: `${d.documents.length} documents on file · ${d.report.verdict}` }); },
+    onError: e => toast({ title: "Parse failed", description: validationMessage(e), variant: "destructive" }),
   });
   return (
     <div className="grid xl:grid-cols-12 gap-5">
@@ -265,7 +266,7 @@ export function DocsPanel({ deal,locked }: { deal: DealDetail;locked:boolean }) 
           <tbody>{r.reconciliation.map((c) => <tr key={c.field}><td className="!pl-4 font-sans text-[12px]">{c.field}</td><td>{c.omValue ?? "—"}</td><td>{c.rentRollValue ?? "—"}</td><td>{c.t12Value ?? "—"}</td><td>{c.variancePct == null ? "—" : pct(c.variancePct)}</td>
             <td className={cn("uppercase text-[10px] font-semibold", SEV[c.severity])}>{c.severity}</td><td className="!text-left font-sans text-[12px] text-muted-foreground whitespace-normal min-w-[220px]">{c.note}</td></tr>)}</tbody></table></div>
       </Section>
-      <Section title="Computational audit" kicker="Recomputed independently" className="xl:col-span-6">
+      <Section title="Computational audit" kicker="Cash flow reconciliation" className="xl:col-span-6">
         <table className="dt w-full"><thead><tr><th className="!pl-4">Metric</th><th>Reported</th><th>Recomputed</th><th>Δ bps</th><th></th></tr></thead>
           <tbody>{r.computationAudit.map((a) => <tr key={a.metric}><td className="!pl-4 font-sans text-[12px]">{a.metric}</td><td>{num(a.reportedValue, 2)}</td><td>{num(a.recomputedValue, 2)}</td><td>{num(a.varianceBps, 1)}</td><td>{a.passed ? <Check className="h-3.5 w-3.5 text-gain inline" /> : <X className="h-3.5 w-3.5 text-signal inline" />}</td></tr>)}</tbody></table>
         <div className="border-t border-border divide-y divide-dashed divide-border">{r.verificationItems.map((v) => (
@@ -274,7 +275,7 @@ export function DocsPanel({ deal,locked }: { deal: DealDetail;locked:boolean }) 
       </Section>
       <Section title="Portfolio concentration" kicker="Limits vs current book" className="xl:col-span-6">
         <div className="divide-y divide-dashed divide-border">{r.portfolioChecks.map((p, i) => (
-          <div key={i} className="p-4"><div className="flex justify-between items-baseline"><span className="text-[13px] font-medium">{p.dimension}: {p.label}</span><span className={cn("font-mono text-[10px] uppercase", p.withinLimit ? "text-gain" : "text-signal")}>{p.withinLimit ? "Within limit" : "Breach"}</span></div>
+          <div key={i} className="p-4"><div className="flex justify-between items-baseline"><span className="text-[13px] font-medium">{p.dimension}: {p.label}</span><span className={cn("font-mono text-[10px] uppercase", p.withinLimit ? "text-gain" : "text-signal")}>{p.withinLimit ? "Within limit" : p.currentCount > p.limitCount ? "Policy breach" : "Exposure warning"}</span></div>
             <div className="my-2"><Bar value={p.currentCount} max={p.limitCount} tone={p.withinLimit ? "ink" : "signal"} /></div>
             <div className="flex justify-between num text-[11px] text-muted-foreground"><span>{p.currentCount} / {p.limitCount} deals</span><span>{usd(p.currentExposureDollars)} · cap {pct(p.limitExposurePct, 0)}</span></div>
             <p className="text-[12px] text-muted-foreground mt-1">{p.note}</p></div>))}</div>

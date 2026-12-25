@@ -172,6 +172,7 @@ test("monthly turns, annual totals, forward exit and bid reconcile", () => {
     months = r.monthlyFlows!;
   const near = (a: number, b: number, tolerance = 1e-5) =>
     assert.ok(Math.abs(a - b) < tolerance, `${a} vs ${b}`);
+  assert.deepEqual(r.computationAudit.filter(x=>!x.passed),[]);
   assert.equal(months.length, 60);
   assert.equal(months[1].offline, 14);
   assert.equal(months[1].pgi, 154 * 1465);
@@ -332,4 +333,87 @@ test('zero volatility reproduces monthly deal cash flows and bid ceiling without
  const reference=report(assumptions);
  const result=await simulate([{deal:{...deal,market:'Raleigh, NC',assumptions},box:buyBox}],{ids:[deal.id],rate:0,exit:0,expenses:0,rent:0,vacancy:0,target:15,confidence:80,seed:42});
  const row=result.deals[0];assert.equal(result.trials,10000);assert.equal(row.ceiling,reference.metrics.ceilingOffer);assert.equal(row.offer,row.ceiling);assert.ok(Math.abs(row.outcomes.irr[2]-reference.metrics.leveredIrrPct)<.01);assert.equal(row.outcomes.profit[0],row.outcomes.profit[4]);
+});
+
+test('nonpositive acquisition NOI binds enabled income constraints, not stabilized development',()=>{
+  for (const capexReservePerUnit of [0, 15000]) {
+    const a={...base,currentRent:0,capexReservePerUnit};
+    for (const limits of [{minDscr:0},{minDebtYieldPct:0},{}]) {
+      const p=projectDcf({...a,...limits},'value_add');
+      assert.equal(p.seniorLoan,0);
+      assert.ok(p.dscrConstrainedLoan>=0 && p.debtYieldConstrainedLoan>=0);
+    }
+  }
+  assert.ok(projectDcf({...base,currentRent:0},'ground_up_dev').seniorLoan>0);
+  assert.ok(projectDcf({...base,currentRent:0,minDscr:0,minDebtYieldPct:0},'value_add').seniorLoan>0);
+});
+test('seller letter excludes counter and valuation information',()=>{
+  const r=report({askingPrice:5e6});
+  const letter=generateIcMemoAndLoi(deal,r).loiDraftMarkdown;
+  assert.ok(letter.includes(r.metrics.openingOffer.toLocaleString()));
+  assert.doesNotMatch(letter,/target|ceiling|counter|underwritten/i);
+});
+test('duplicate OMs do not earn coverage, reconciliation or confidence; share alerts use actual basis',()=>{
+  const d={...deal,market:'A'};
+  const make=(n:number)=>buildUnderwritingReport({deal:d,buyBox:{...buyBox,maxMarketConcentrationCount:5,maxAssetTypeConcentrationCount:8},documents:Array(n).fill({docType:'om'}),allDeals:[d],compsCount:0});
+  const r=make(5);
+  assert.equal(r.modelConfidencePct,make(1).modelConfidencePct);
+  assert.equal(r.verificationItems[0].source,'1/3 uploaded');
+  assert.equal(r.verificationItems[1].status,'not_performed');
+  assert.ok(r.portfolioChecks.every(c=>!c.withinLimit && c.note.includes('100%')));
+});
+
+test('cash flow reconciliation fails altered published outputs',async()=>{
+  const {financialChecks}=await import('./financialChecks');
+  const {runCoreDcf}=await import('./underwritingEngine');
+  const c=runCoreDcf(base,'value_add');
+  const checks=()=>financialChecks(base,c,Math.round(base.askingPrice/base.units));
+  assert.deepEqual(checks().filter(x=>!x.passed),[]);
+  for (const key of ['year1Noi','year1Dscr','exitValuation','stabilizedYocPct','totalEquity','goingInCapPct','year1DebtYieldPct','year1CocPct'] as const){
+    const saved=c[key];c[key]+=500;
+    assert.ok(checks().some(x=>!x.passed),key);c[key]=saved;
+  }
+  c.cashFlows[1].totalLeveredCf+=500;
+  assert.ok(checks().some(x=>!x.passed));
+});
+
+test('fallback parser preserves dollar suffixes, grouping, negative NOI and zero vacancy',async()=>{
+  const {fallbackDeterministicParse: parse}=await import('./documentParser');
+  for (const text of ['$24.5M','$24.5 million','$24,500,000'])
+    assert.equal(parse('om','Asking Price: '+text).extractedAskingPrice,24500000);
+  assert.equal(parse('t12','T-12 NOI: $1.42M').extractedTrailingNoi,1420000);
+  assert.equal(parse('t12','NOI: 850k').extractedTrailingNoi,850000);
+  assert.equal(parse('t12','NOI: -$12,000').extractedTrailingNoi,-12000);
+  assert.equal(parse('rent_roll','Vacancy 0%').extractedVacancyPct,0);
+});
+
+test('input contract rejects nonfinite data, out-of-range extractions, oversized text but reads historical inputs',async()=>{
+  const {CreateDealBody,GetDealResponse,ExtractBrokerFileResponse,ParseDealDocumentBody}=await import('@workspace/api-zod');
+  const invalid={...base,vacancyPct:250};
+  assert.ok(GetDealResponse.shape.assumptions.safeParse(invalid).success);
+  for(const input of [invalid,{...base,ltcPct:Infinity},{...base,ratePct:NaN},{...base,dispositionCostPct:100}])
+    assert.equal(CreateDealBody.shape.assumptions.safeParse(input).success,false);
+  const doc={fileName:'test.txt',docType:'om',summary:'test',redFlags:[],costs:[],leases:[],parsedByAi:false};
+  assert.ok(ExtractBrokerFileResponse.safeParse({...doc,extractedVacancyPct:0}).success);
+  for (const fields of [{extractedInPlaceRent:-1},{extractedUnits:1.5},{extractedVacancyPct:101}])
+    assert.equal(ExtractBrokerFileResponse.safeParse({...doc,...fields}).success,false);
+  assert.equal(ParseDealDocumentBody.safeParse({...doc,applyToAssumptions:true,rawContent:'x'.repeat(1500001)}).success,false);
+});
+
+test('punctuation cannot become zero or erase unit counts in ordinary prose', async () => {
+  const { fallbackDeterministicParse: parse } = await import('./documentParser');
+  const listing = parse('om', '168 units, Asking Price $28,500,000');
+  assert.equal(listing.extractedUnits, 168);
+  assert.equal(listing.extractedAskingPrice, 28500000);
+  const prose = parse('om', 'current rent, market rent, trailing NOI, and price, to follow');
+  for (const [key, value] of Object.entries(prose)) {
+    if (key.startsWith('extracted')) assert.equal(value, null, key);
+  }
+  for (const dash of ['-', '–', '—']) {
+    assert.equal(parse('om', `Asking Price ${dash} $24,500,000`).extractedAskingPrice, 24500000);
+  }
+  assert.equal(parse('om', 'Vacancy-5%').extractedVacancyPct, 5);
+  assert.equal(parse('om', 'Vacancy 0%').extractedVacancyPct, 0);
+  assert.equal(parse('om', 'Current rent: $0').extractedInPlaceRent, 0);
+  assert.equal(parse('t12', 'Trailing NOI -$12,000').extractedTrailingNoi, -12000);
 });

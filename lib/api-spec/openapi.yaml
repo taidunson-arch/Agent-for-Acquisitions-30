@@ -1343,12 +1343,12 @@ components:
         dealName: { type: string }
         address: { type: string }
         market: { type: string }
-        totalSqft: { type: number, minimum: 1 }
+        totalSqft: { type: number, minimum: 1, maximum: 10000000000 }
         extractedUnits: { type: integer, minimum: 1, maximum: 100000 }
-        extractedAskingPrice: { type: number, minimum: 1 }
-        extractedInPlaceRent: { type: number, minimum: 0 }
-        extractedMarketRent: { type: number, minimum: 1 }
-        extractedTrailingNoi: { type: number }
+        extractedAskingPrice: { type: number, minimum: 1, maximum: 10000000000000 }
+        extractedInPlaceRent: { type: number, minimum: 0, maximum: 10000000 }
+        extractedMarketRent: { type: number, minimum: 1, maximum: 10000000 }
+        extractedTrailingNoi: { type: number, minimum: -10000000000000, maximum: 10000000000000 }
         extractedOpexRatioPct: { type: number, minimum: 0, maximum: 100 }
         extractedVacancyPct: { type: number, minimum: 0, maximum: 100 }
         leases:
@@ -1566,6 +1566,84 @@ components:
         lp: { type: number }
         gp: { type: number }
     DealAssumptions:
+      type: object
+      required:
+        - askingPrice
+        - landOrArvValue
+        - hardCosts
+        - softCostsPct
+        - contingencyPct
+        - closingCostPct
+        - units
+        - totalSqft
+        - currentRent
+        - marketRent
+        - vacancyPct
+        - concessionsPct
+        - opexRatioPct
+        - ancillaryPct
+        - capexReservePerUnit
+        - rentGrowthPct
+        - opexGrowthPct
+        - holdYears
+        - exitCapPct
+        - dispositionCostPct
+        - ltcPct
+        - maxLtvPct
+        - ratePct
+        - amortYears
+        - ioMonths
+        - minDscr
+        - minDebtYieldPct
+        - lpEquitySplitPct
+        - prefReturnPct
+        - hurdle1IrrPct
+        - hurdle1LpSplitPct
+        - hurdle2IrrPct
+        - hurdle2LpSplitPct
+      properties:
+        askingPrice: { type: number, minimum: 1, maximum: 10000000000000 }
+        landOrArvValue: { type: number, minimum: 0, maximum: 10000000000000 }
+        hardCosts: { type: number, minimum: 0, maximum: 10000000000000 }
+        softCostsPct: { type: number, minimum: 0, maximum: 100 }
+        contingencyPct: { type: number, minimum: 0, maximum: 100 }
+        closingCostPct: { type: number, minimum: 0, maximum: 100 }
+        units: { type: integer, minimum: 1, maximum: 100000 }
+        totalSqft: { type: number, minimum: 1, maximum: 10000000000 }
+        currentRent: { type: number, minimum: 0, maximum: 10000000 }
+        marketRent: { type: number, minimum: 1, maximum: 10000000 }
+        vacancyPct: { type: number, minimum: 0, maximum: 100 }
+        concessionsPct: { type: number, minimum: 0, maximum: 100 }
+        opexRatioPct: { type: number, minimum: 0, maximum: 100 }
+        ancillaryPct: { type: number, minimum: 0, maximum: 100 }
+        capexReservePerUnit: { type: number, minimum: 0, maximum: 100000000 }
+        rentGrowthPct: { type: number, minimum: -99.99, maximum: 100 }
+        opexGrowthPct: { type: number, minimum: -99.99, maximum: 100 }
+        holdYears: { type: integer, minimum: 3, maximum: 10 }
+        exitCapPct: { type: number, minimum: 3, maximum: 100 }
+        dispositionCostPct: { type: number, minimum: 0, exclusiveMaximum: 100 }
+        ltcPct: { type: number, minimum: 0, exclusiveMaximum: 100 }
+        maxLtvPct: { type: number, minimum: 0, maximum: 100 }
+        ratePct: { type: number, minimum: 0, maximum: 100 }
+        amortYears: { type: integer, minimum: 1, maximum: 100 }
+        ioMonths: { type: integer, minimum: 0, maximum: 1200 }
+        minDscr: { type: number, minimum: 0, maximum: 100 }
+        minDebtYieldPct: { type: number, minimum: 0, maximum: 100 }
+        partnership: { $ref: "#/components/schemas/PartnershipTerms" }
+        operatingPlan: { $ref: "#/components/schemas/OperatingPlan" }
+        bidIrrPct: { type: number, minimum: 0, maximum: 200 }
+        bidMultiple: { type: number, minimum: 1, maximum: 100 }
+        bidDscr: { type: number, minimum: 0, maximum: 100 }
+        bidDebtYieldPct: { type: number, minimum: 0, maximum: 100 }
+        lpEquitySplitPct: { type: number, minimum: 0, maximum: 100 }
+        prefReturnPct: { type: number, minimum: 0, maximum: 100 }
+        hurdle1IrrPct: { type: number, minimum: 0, maximum: 200 }
+        hurdle1LpSplitPct: { type: number, minimum: 0, maximum: 100 }
+        hurdle2IrrPct: { type: number, minimum: 0, maximum: 200 }
+        hurdle2LpSplitPct: { type: number, minimum: 0, maximum: 100 }
+
+    # Pre-validation snapshots must remain readable; new writes use DealAssumptions.
+    StoredAssumptions:
       type: object
       required:
         - askingPrice
@@ -2121,7 +2199,7 @@ components:
       properties:
         docType: { type: string, enum: [om, rent_roll, t12] }
         fileName: { type: string, minLength: 1 }
-        rawContent: { type: string, minLength: 10 }
+        rawContent: { type: string, minLength: 10, maxLength: 1500000 }
         applyToAssumptions: { type: boolean }
 
     ChecklistItem:
@@ -2264,7 +2342,7 @@ components:
         brokerName: { type: ["string", "null"] }
         buyBoxId: { type: ["string", "null"] }
         notes: { type: ["string", "null"] }
-        assumptions: { $ref: "#/components/schemas/DealAssumptions" }
+        assumptions: { $ref: "#/components/schemas/StoredAssumptions" }
         report: { $ref: "#/components/schemas/UnderwritingReport" }
         documents:
           type: array

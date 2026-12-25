@@ -9,12 +9,12 @@ import execution from "./execution";
 import {candidate} from "../lib/strategy";
 import {StressPortfolioBody, StressPortfolioResponse} from "@workspace/api-zod";
 import {extractBrokerFile} from "../lib/brokerIntake";
-import {ExtractBrokerFileBody,CommitBrokerPackageBody} from "@workspace/api-zod";
+import {ExtractBrokerFileResponse,ExtractBrokerFileBody,CommitBrokerPackageBody} from "@workspace/api-zod";
 import { planError } from "../lib/monthly";
 import { review } from "../lib/analyst";
 import { Router, type IRouter } from "express";
 import crypto from "node:crypto";
-import { eq, desc, inArray } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import {
   db,
   buyBoxesTable,
@@ -45,6 +45,11 @@ import {
 import { parseRealEstateDocument } from "../lib/documentParser";
 import { buildExcelUnderwritingModel } from "../lib/excelExport";
 
+
+function inputError(error: {issues: {path: PropertyKey[]; message: string}[]}) {
+  const issue = error.issues[0];
+  return `${issue.path.map(String).join(".") || "Input"}: ${issue.message}`;
+}
 
 const router: IRouter = Router();
 
@@ -172,7 +177,7 @@ async function assembleDealDetail(dealId: string, store:Pick<typeof db,"select">
 async function buildDealSummaries(deals: DealRow[]) {
   const [allBuyBoxes, allDocs, allComps, allChecklist] = await Promise.all([
     db.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
-    db.select().from(dealDocumentsTable).where(inFirm(dealDocumentsTable)),
+    db.select().from(dealDocumentsTable).where(inFirm(dealDocumentsTable)).orderBy(desc(dealDocumentsTable.uploadedAt),dealDocumentsTable.id),
     db.select().from(dealCompsTable).where(inFirm(dealCompsTable)),
     db.select().from(ddChecklistItemsTable).where(inFirm(ddChecklistItemsTable)),
   ]);
@@ -428,7 +433,7 @@ router.post("/intake/commit", async (req, res, next): Promise<void> => {
     res
       .status(400)
       .json({
-        error: "Invalid package. Review all values and document types.",
+        error: inputError(input.error),
       });
     return;
   }
@@ -570,63 +575,65 @@ router.post("/deals", async (req, res, next) => {
   try {
     const parsed = CreateDealBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json({ error: inputError(parsed.error) });
       return;
     }
-    const id = `deal-${crypto.randomUUID().slice(0, 8)}`;
+    const id = `deal-${crypto.randomUUID()}`;
     const d = parsed.data;
     if(d.stage==='ic_approved'||d.stage==='closed'){res.status(403).json({error:'Committee approval required.'});return;}
     const issue = d.assumptions && planError(d.assumptions);
     if(issue){res.status(400).json({error:issue});return;}
-    await db.insert(dealsTable).values(owned({
-      id,
-      dealName: d.dealName,
-      address: d.address,
-      market: d.market,
-      submarket: d.submarket ?? null,
-      assetType: d.assetType,
-      strategy: d.strategy,
-      stage: d.stage ?? "intake",
-      sponsorName: d.sponsorName ?? null,
-      brokerName: d.brokerName ?? null,
-      buyBoxId: d.buyBoxId ?? null,
-      notes: d.notes ?? null,
-      assumptions: d.assumptions,
-    }));
+    await db.transaction(async (tx) => {
+      await tx.insert(dealsTable).values(owned({
+        id,
+        dealName: d.dealName,
+        address: d.address,
+        market: d.market,
+        submarket: d.submarket ?? null,
+        assetType: d.assetType,
+        strategy: d.strategy,
+        stage: d.stage ?? "intake",
+        sponsorName: d.sponsorName ?? null,
+        brokerName: d.brokerName ?? null,
+        buyBoxId: d.buyBoxId ?? null,
+        notes: d.notes ?? null,
+        assumptions: d.assumptions,
+      }));
 
-    // Auto-seed starter institutional due diligence checklist items
-    await db.insert(ddChecklistItemsTable).values(owned([
-      {
-        id: `dd-${crypto.randomUUID().slice(0, 8)}`,
-        dealId: id,
-        category: "financial",
-        title: "Verify T-12 operating statements vs. OM pro forma",
-        status: "open",
-        owner: "Acquisitions",
-        dueDate: null,
-        notes: null,
-      },
-      {
-        id: `dd-${crypto.randomUUID().slice(0, 8)}`,
-        dealId: id,
-        category: "physical",
-        title: "Complete PCA & hard cost / renovation scope review",
-        status: "open",
-        owner: "Construction",
-        dueDate: null,
-        notes: null,
-      },
-      {
-        id: `dd-${crypto.randomUUID().slice(0, 8)}`,
-        dealId: id,
-        category: "debt",
-        title: "Confirm agency / construction lender term sheet & DSCR sizing",
-        status: "open",
-        owner: "Capital Markets",
-        dueDate: null,
-        notes: null,
-      },
-    ]));
+      // Auto-seed starter institutional due diligence checklist items
+      await tx.insert(ddChecklistItemsTable).values(owned([
+        {
+          id: `dd-${crypto.randomUUID()}`,
+          dealId: id,
+          category: "financial",
+          title: "Verify T-12 operating statements vs. OM pro forma",
+          status: "open",
+          owner: "Acquisitions",
+          dueDate: null,
+          notes: null,
+        },
+        {
+          id: `dd-${crypto.randomUUID()}`,
+          dealId: id,
+          category: "physical",
+          title: "Complete PCA & hard cost / renovation scope review",
+          status: "open",
+          owner: "Construction",
+          dueDate: null,
+          notes: null,
+        },
+        {
+          id: `dd-${crypto.randomUUID()}`,
+          dealId: id,
+          category: "debt",
+          title: "Confirm agency / construction lender term sheet & DSCR sizing",
+          status: "open",
+          owner: "Capital Markets",
+          dueDate: null,
+          notes: null,
+        },
+      ]));
+    });
 
     const detail = await assembleDealDetail(id);
     res.status(201).json(detail);
@@ -639,7 +646,7 @@ router.post("/deals/compare", async (req, res, next) => {
   try {
     const parsed = CompareDealsBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json({ error: inputError(parsed.error) });
       return;
     }
     const details = (
@@ -709,7 +716,7 @@ router.patch("/deals/:id", async (req, res, next) => {
   try {
     const parsed = UpdateDealBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json({ error: inputError(parsed.error) });
       return;
     }
     const [existing] = await db
@@ -775,7 +782,7 @@ router.post("/deals/:id/underwrite", async (req, res, next) => {
   try {
     const parsed = RunUnderwritingBody.safeParse(req.body ?? {});
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json({ error: inputError(parsed.error) });
       return;
     }
     const [deal] = await db
@@ -792,7 +799,7 @@ router.post("/deals/:id/underwrite", async (req, res, next) => {
       db
         .select()
         .from(dealDocumentsTable)
-        .where(inFirm(dealDocumentsTable, eq(dealDocumentsTable.dealId, deal.id))),
+        .where(inFirm(dealDocumentsTable, eq(dealDocumentsTable.dealId, deal.id))).orderBy(desc(dealDocumentsTable.uploadedAt),dealDocumentsTable.id),
       db
         .select()
         .from(dealCompsTable)
@@ -825,7 +832,7 @@ router.post("/deals/:id/documents/parse", async (req, res, next) => {
   try {
     const parsed = ParseDealDocumentBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json({ error: inputError(parsed.error) });
       return;
     }
     const [deal] = await db
@@ -841,49 +848,46 @@ router.post("/deals/:id/documents/parse", async (req, res, next) => {
     if(applyToAssumptions && deal.assumptions.operatingPlan?.enabled){res.status(400).json({error:"Review inputs manually when using the monthly plan."}); return;}
     const extracted = await parseRealEstateDocument(docType, fileName, rawContent);
 
-    const docId = `doc-${crypto.randomUUID().slice(0, 8)}`;
-    await db.insert(dealDocumentsTable).values(owned({
-      id: docId,
-      dealId: deal.id,
-      docType,
-      fileName,
-      rawContent,
-      parsedByAi: extracted.parsedByAi,
-      extractedUnits: extracted.extractedUnits,
-      extractedAskingPrice: extracted.extractedAskingPrice,
-      extractedInPlaceRent: extracted.extractedInPlaceRent,
-      extractedMarketRent: extracted.extractedMarketRent,
-      extractedTrailingNoi: extracted.extractedTrailingNoi,
-      extractedOpexRatioPct: extracted.extractedOpexRatioPct,
-      extractedVacancyPct: extracted.extractedVacancyPct,
-      redFlags: extracted.redFlags,
-      summary: extracted.summary,
-    }));
-
+    // Validate extraction independently from storage. Missing values stay null,
+    // and valid zeroes must not be mistaken for missing fields.
+    const fields = Object.fromEntries(Object.entries(extracted).filter(([,v])=>v!==null));
+    const checked = ExtractBrokerFileResponse.safeParse({ ...fields, docType, fileName, leases:[], costs:[] });
+    if (!checked.success) {
+      res.status(422).json({error: inputError(checked.error)});
+      return;
+    }
+    const a = deal.assumptions;
+    const merged = {
+      ...a,
+      units: extracted.extractedUnits ?? a.units,
+      askingPrice: extracted.extractedAskingPrice ?? a.askingPrice,
+      currentRent: extracted.extractedInPlaceRent ?? a.currentRent,
+      marketRent: extracted.extractedMarketRent ?? a.marketRent,
+      opexRatioPct: extracted.extractedOpexRatioPct ?? a.opexRatioPct,
+      vacancyPct: extracted.extractedVacancyPct ?? a.vacancyPct,
+    };
     if (applyToAssumptions) {
-      const nextAssumptions = { ...deal.assumptions };
-      if (extracted.extractedUnits && extracted.extractedUnits > 0) {
-        nextAssumptions.units = extracted.extractedUnits;
-      }
-      if (extracted.extractedAskingPrice && extracted.extractedAskingPrice > 0) {
-        nextAssumptions.askingPrice = extracted.extractedAskingPrice;
-      }
-      if (extracted.extractedInPlaceRent && extracted.extractedInPlaceRent > 0) {
-        nextAssumptions.currentRent = extracted.extractedInPlaceRent;
-      }
-      if (extracted.extractedMarketRent && extracted.extractedMarketRent > 0) {
-        nextAssumptions.marketRent = extracted.extractedMarketRent;
-      }
-      if (extracted.extractedOpexRatioPct && extracted.extractedOpexRatioPct > 0) {
-        nextAssumptions.opexRatioPct = extracted.extractedOpexRatioPct;
-      }
-      if (extracted.extractedVacancyPct != null && extracted.extractedVacancyPct >= 0) {
-        nextAssumptions.vacancyPct = extracted.extractedVacancyPct;
-      }
-      await db
-        .update(dealsTable)
-        .set({ assumptions: nextAssumptions, updatedAt: new Date() })
+      const validation = CreateDealBody.shape.assumptions.safeParse(merged);
+      const issue = validation.success ? planError(merged) : inputError(validation.error);
+      if (issue) { res.status(422).json({error:issue}); return; }
+    }
+    // AI latency occurs outside the transaction. Never overwrite an intervening edit.
+    const saved = await db.transaction(async (tx) => {
+      const [current] = await tx.select().from(dealsTable)
+        .where(inFirm(dealsTable, eq(dealsTable.id, deal.id))).for("update");
+      if (!current || (applyToAssumptions && (current.updatedAt.getTime() !== deal.updatedAt.getTime() ||
+          JSON.stringify(current.assumptions) !== JSON.stringify(a)))) return false;
+      await tx.insert(dealDocumentsTable).values(owned({
+        id: `doc-${crypto.randomUUID()}`, dealId: deal.id, docType, fileName, rawContent, ...extracted,
+      }));
+      if (applyToAssumptions) await tx.update(dealsTable)
+        .set({ assumptions: merged, updatedAt: new Date() })
         .where(inFirm(dealsTable, eq(dealsTable.id, deal.id)));
+      return true;
+    });
+    if (!saved) {
+      res.status(409).json({error:"Deal changed during extraction. Reload and review before applying values."});
+      return;
     }
 
     const detail = await assembleDealDetail(deal.id);
@@ -914,10 +918,10 @@ router.post("/deals/:id/checklist", async (req, res, next) => {
   try {
     const parsed = CreateChecklistItemBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json({ error: inputError(parsed.error) });
       return;
     }
-    const id = `dd-${crypto.randomUUID().slice(0, 8)}`;
+    const id = `dd-${crypto.randomUUID()}`;
     const [inserted] = await db
       .insert(ddChecklistItemsTable)
       .values(owned({
@@ -942,7 +946,7 @@ router.patch("/deals/:id/checklist/:itemId", async (req, res, next) => {
   try {
     const parsed = UpdateChecklistItemBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json({ error: inputError(parsed.error) });
       return;
     }
     const u = parsed.data;
@@ -972,10 +976,10 @@ router.post("/deals/:id/comps", async (req, res, next) => {
   try {
     const parsed = AddDealCompBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json({ error: inputError(parsed.error) });
       return;
     }
-    const id = `comp-${crypto.randomUUID().slice(0, 8)}`;
+    const id = `comp-${crypto.randomUUID()}`;
     const [inserted] = await db
       .insert(dealCompsTable)
       .values(owned({
@@ -1071,38 +1075,35 @@ router.get("/buy-boxes", async (_req, res, next) => {
   }
 });
 
+// A transaction-scoped lock also serializes the first two inserts into an empty firm.
+async function lockDefaults(tx: Pick<typeof db, "execute">) {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${principal().firm}, 23))`);
+}
+
 router.post("/buy-boxes", async (req, res, next) => {
   try {
     const parsed = CreateBuyBoxBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json({ error: inputError(parsed.error) });
       return;
     }
     const b = parsed.data;
-    const id = `bb-${crypto.randomUUID().slice(0, 8)}`;
-    if (b.isDefault) {
-      await db.update(buyBoxesTable).set({ isDefault: false }).where(inFirm(buyBoxesTable));
-    }
-    const [inserted] = await db
-      .insert(buyBoxesTable)
-      .values(owned({
-        id,
-        name: b.name,
-        versionTag: b.versionTag,
-        strategy: b.strategy,
-        minLeveredIrrPct: b.minLeveredIrrPct,
-        minEquityMultiple: b.minEquityMultiple,
-        minDevSpreadBps: b.minDevSpreadBps,
-        minDscr: b.minDscr,
-        maxLtcPct: b.maxLtcPct,
-        maxMarketConcentrationCount: b.maxMarketConcentrationCount ?? 5,
-        maxAssetTypeConcentrationCount: b.maxAssetTypeConcentrationCount ?? 8,
-        strongAdvantageScore: b.strongAdvantageScore ?? 72,
-        negotiateScore: b.negotiateScore ?? 52,
-        isDefault: b.isDefault ?? false,
-      }))
-      .returning();
-
+    const id = `bb-${crypto.randomUUID()}`;
+    const inserted = await db.transaction(async tx => {
+      if (b.isDefault) {
+        await lockDefaults(tx);
+        await tx.update(buyBoxesTable).set({ isDefault: false })
+          .where(inFirm(buyBoxesTable, eq(buyBoxesTable.isDefault,true)));
+      }
+      const [row] = await tx.insert(buyBoxesTable).values(owned({id,...b,
+        maxMarketConcentrationCount:b.maxMarketConcentrationCount ?? 5,
+        maxAssetTypeConcentrationCount:b.maxAssetTypeConcentrationCount ?? 8,
+        strongAdvantageScore:b.strongAdvantageScore ?? 72,
+        negotiateScore:b.negotiateScore ?? 52,
+        isDefault:b.isDefault ?? false,
+      })).returning();
+      return row;
+    });
     res.status(201).json(serializeBuyBox(inserted));
   } catch (err) {
     next(err);
@@ -1114,48 +1115,22 @@ router.patch("/buy-boxes/:id", async (req, res, next) => {
     if (req.params.id.startsWith("policy-")) { res.status(409).json({error:"Create a new policy version in Learning."}); return; }
     const parsed = UpdateBuyBoxBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json({ error: inputError(parsed.error) });
       return;
     }
     const u = parsed.data;
-    if (u.isDefault) {
-      await db.update(buyBoxesTable).set({ isDefault: false }).where(inFirm(buyBoxesTable));
-    }
-    const [updated] = await db
-      .update(buyBoxesTable)
-      .set({
-        ...(u.name !== undefined ? { name: u.name } : {}),
-        ...(u.versionTag !== undefined ? { versionTag: u.versionTag } : {}),
-        ...(u.strategy !== undefined ? { strategy: u.strategy } : {}),
-        ...(u.minLeveredIrrPct !== undefined
-          ? { minLeveredIrrPct: u.minLeveredIrrPct }
-          : {}),
-        ...(u.minEquityMultiple !== undefined
-          ? { minEquityMultiple: u.minEquityMultiple }
-          : {}),
-        ...(u.minDevSpreadBps !== undefined
-          ? { minDevSpreadBps: u.minDevSpreadBps }
-          : {}),
-        ...(u.minDscr !== undefined ? { minDscr: u.minDscr } : {}),
-        ...(u.maxLtcPct !== undefined ? { maxLtcPct: u.maxLtcPct } : {}),
-        ...(u.maxMarketConcentrationCount !== undefined
-          ? { maxMarketConcentrationCount: u.maxMarketConcentrationCount }
-          : {}),
-        ...(u.maxAssetTypeConcentrationCount !== undefined
-          ? { maxAssetTypeConcentrationCount: u.maxAssetTypeConcentrationCount }
-          : {}),
-        ...(u.strongAdvantageScore !== undefined
-          ? { strongAdvantageScore: u.strongAdvantageScore }
-          : {}),
-        ...(u.negotiateScore !== undefined
-          ? { negotiateScore: u.negotiateScore }
-          : {}),
-        ...(u.isDefault !== undefined ? { isDefault: u.isDefault } : {}),
-        updatedAt: new Date(),
-      })
-      .where(inFirm(buyBoxesTable, eq(buyBoxesTable.id, req.params.id)))
-      .returning();
-
+    const target = inFirm(buyBoxesTable, eq(buyBoxesTable.id, req.params.id));
+    const updated = await db.transaction(async tx => {
+      if (u.isDefault !== undefined) await lockDefaults(tx);
+      const [existing] = await tx.select().from(buyBoxesTable).where(target).for("update");
+      if (!existing) return undefined;
+      if (u.isDefault) await tx.update(buyBoxesTable).set({isDefault:false})
+        .where(inFirm(buyBoxesTable, eq(buyBoxesTable.isDefault,true)));
+      const [row] = await tx.update(buyBoxesTable).set({...u, updatedAt:new Date()})
+        .where(target).returning();
+      if (!row) throw new Error("Buy box update failed");
+      return row;
+    });
     if (!updated) {
       res.status(404).json({ error: "Buy box not found" });
       return;
@@ -1166,7 +1141,5 @@ router.patch("/buy-boxes/:id", async (req, res, next) => {
   }
 });
 
-// Keep unused import clean
-void inArray;
 
 export default router;

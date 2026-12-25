@@ -2,6 +2,7 @@ import {partnershipIssue} from "./partnership";
 import type { DealAssumptionsRecord as Assumptions } from "@workspace/db";
 
 export function planError(a: Assumptions) {
+  if (a.vacancyPct + a.concessionsPct > 100) return "Vacancy and concessions cannot total more than 100%.";
   const issue=partnershipIssue(a);
   if(issue)return issue;
   const plan = a.operatingPlan;

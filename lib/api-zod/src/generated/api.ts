@@ -2411,15 +2411,22 @@ export const extractBrokerFileResponseRedFlagsItemMax = 400;
 export const extractBrokerFileResponseRedFlagsMax = 30;
 
 export const extractBrokerFileResponseTotalSqftMin = 1;
+export const extractBrokerFileResponseTotalSqftMax = 10000000000;
 
 export const extractBrokerFileResponseExtractedUnitsMin = 1;
 export const extractBrokerFileResponseExtractedUnitsMax = 100000;
 
 export const extractBrokerFileResponseExtractedAskingPriceMin = 1;
+export const extractBrokerFileResponseExtractedAskingPriceMax = 10000000000000;
 
 export const extractBrokerFileResponseExtractedInPlaceRentMin = 0;
+export const extractBrokerFileResponseExtractedInPlaceRentMax = 10000000;
 
 export const extractBrokerFileResponseExtractedMarketRentMin = 1;
+export const extractBrokerFileResponseExtractedMarketRentMax = 10000000;
+
+export const extractBrokerFileResponseExtractedTrailingNoiMin = -10000000000000;
+export const extractBrokerFileResponseExtractedTrailingNoiMax = 10000000000000;
 
 export const extractBrokerFileResponseExtractedOpexRatioPctMin = 0;
 export const extractBrokerFileResponseExtractedOpexRatioPctMax = 100;
@@ -2463,12 +2470,12 @@ export const ExtractBrokerFileResponse = zod.object({
   "dealName": zod.string().optional(),
   "address": zod.string().optional(),
   "market": zod.string().optional(),
-  "totalSqft": zod.number().min(extractBrokerFileResponseTotalSqftMin).optional(),
+  "totalSqft": zod.number().min(extractBrokerFileResponseTotalSqftMin).max(extractBrokerFileResponseTotalSqftMax).optional(),
   "extractedUnits": zod.int().min(extractBrokerFileResponseExtractedUnitsMin).max(extractBrokerFileResponseExtractedUnitsMax).optional(),
-  "extractedAskingPrice": zod.number().min(extractBrokerFileResponseExtractedAskingPriceMin).optional(),
-  "extractedInPlaceRent": zod.number().min(extractBrokerFileResponseExtractedInPlaceRentMin).optional(),
-  "extractedMarketRent": zod.number().min(extractBrokerFileResponseExtractedMarketRentMin).optional(),
-  "extractedTrailingNoi": zod.number().optional(),
+  "extractedAskingPrice": zod.number().min(extractBrokerFileResponseExtractedAskingPriceMin).max(extractBrokerFileResponseExtractedAskingPriceMax).optional(),
+  "extractedInPlaceRent": zod.number().min(extractBrokerFileResponseExtractedInPlaceRentMin).max(extractBrokerFileResponseExtractedInPlaceRentMax).optional(),
+  "extractedMarketRent": zod.number().min(extractBrokerFileResponseExtractedMarketRentMin).max(extractBrokerFileResponseExtractedMarketRentMax).optional(),
+  "extractedTrailingNoi": zod.number().min(extractBrokerFileResponseExtractedTrailingNoiMin).max(extractBrokerFileResponseExtractedTrailingNoiMax).optional(),
   "extractedOpexRatioPct": zod.number().min(extractBrokerFileResponseExtractedOpexRatioPctMin).max(extractBrokerFileResponseExtractedOpexRatioPctMax).optional(),
   "extractedVacancyPct": zod.number().min(extractBrokerFileResponseExtractedVacancyPctMin).max(extractBrokerFileResponseExtractedVacancyPctMax).optional(),
   "leases": zod.array(zod.object({
@@ -2492,6 +2499,87 @@ export const commitBrokerPackageBodyDealDealNameMin = 1;
 export const commitBrokerPackageBodyDealAddressMin = 1;
 
 export const commitBrokerPackageBodyDealMarketMin = 1;
+
+export const commitBrokerPackageBodyDealAssumptionsAskingPriceMin = 1;
+export const commitBrokerPackageBodyDealAssumptionsAskingPriceMax = 10000000000000;
+
+export const commitBrokerPackageBodyDealAssumptionsLandOrArvValueMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsLandOrArvValueMax = 10000000000000;
+
+export const commitBrokerPackageBodyDealAssumptionsHardCostsMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsHardCostsMax = 10000000000000;
+
+export const commitBrokerPackageBodyDealAssumptionsSoftCostsPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsSoftCostsPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsContingencyPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsContingencyPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsClosingCostPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsClosingCostPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsUnitsMin = 1;
+export const commitBrokerPackageBodyDealAssumptionsUnitsMax = 100000;
+
+export const commitBrokerPackageBodyDealAssumptionsTotalSqftMin = 1;
+export const commitBrokerPackageBodyDealAssumptionsTotalSqftMax = 10000000000;
+
+export const commitBrokerPackageBodyDealAssumptionsCurrentRentMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsCurrentRentMax = 10000000;
+
+export const commitBrokerPackageBodyDealAssumptionsMarketRentMin = 1;
+export const commitBrokerPackageBodyDealAssumptionsMarketRentMax = 10000000;
+
+export const commitBrokerPackageBodyDealAssumptionsVacancyPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsVacancyPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsConcessionsPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsConcessionsPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsOpexRatioPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsOpexRatioPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsAncillaryPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsAncillaryPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsCapexReservePerUnitMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsCapexReservePerUnitMax = 100000000;
+
+export const commitBrokerPackageBodyDealAssumptionsRentGrowthPctMin = -99.99;
+export const commitBrokerPackageBodyDealAssumptionsRentGrowthPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsOpexGrowthPctMin = -99.99;
+export const commitBrokerPackageBodyDealAssumptionsOpexGrowthPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsHoldYearsMin = 3;
+export const commitBrokerPackageBodyDealAssumptionsHoldYearsMax = 10;
+
+export const commitBrokerPackageBodyDealAssumptionsExitCapPctMin = 3;
+export const commitBrokerPackageBodyDealAssumptionsExitCapPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsDispositionCostPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsDispositionCostPctExclusiveMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsLtcPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsLtcPctExclusiveMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsMaxLtvPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsMaxLtvPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsRatePctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsRatePctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsAmortYearsMin = 1;
+export const commitBrokerPackageBodyDealAssumptionsAmortYearsMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsIoMonthsMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsIoMonthsMax = 1200;
+
+export const commitBrokerPackageBodyDealAssumptionsMinDscrMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsMinDscrMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsMinDebtYieldPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsMinDebtYieldPctMax = 100;
 
 export const commitBrokerPackageBodyDealAssumptionsPartnershipPreferredPctMin = 0;
 export const commitBrokerPackageBodyDealAssumptionsPartnershipPreferredPctMax = 90;
@@ -2580,6 +2668,24 @@ export const commitBrokerPackageBodyDealAssumptionsBidDscrMax = 100;
 export const commitBrokerPackageBodyDealAssumptionsBidDebtYieldPctMin = 0;
 export const commitBrokerPackageBodyDealAssumptionsBidDebtYieldPctMax = 100;
 
+export const commitBrokerPackageBodyDealAssumptionsLpEquitySplitPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsLpEquitySplitPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsPrefReturnPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsPrefReturnPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsHurdle1IrrPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsHurdle1IrrPctMax = 200;
+
+export const commitBrokerPackageBodyDealAssumptionsHurdle1LpSplitPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsHurdle1LpSplitPctMax = 100;
+
+export const commitBrokerPackageBodyDealAssumptionsHurdle2IrrPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsHurdle2IrrPctMax = 200;
+
+export const commitBrokerPackageBodyDealAssumptionsHurdle2LpSplitPctMin = 0;
+export const commitBrokerPackageBodyDealAssumptionsHurdle2LpSplitPctMax = 100;
+
 export const commitBrokerPackageBodyDocumentsItemFileNameMin = 1;
 export const commitBrokerPackageBodyDocumentsItemFileNameMax = 255;
 
@@ -2590,15 +2696,22 @@ export const commitBrokerPackageBodyDocumentsItemRedFlagsItemMax = 400;
 export const commitBrokerPackageBodyDocumentsItemRedFlagsMax = 30;
 
 export const commitBrokerPackageBodyDocumentsItemTotalSqftMin = 1;
+export const commitBrokerPackageBodyDocumentsItemTotalSqftMax = 10000000000;
 
 export const commitBrokerPackageBodyDocumentsItemExtractedUnitsMin = 1;
 export const commitBrokerPackageBodyDocumentsItemExtractedUnitsMax = 100000;
 
 export const commitBrokerPackageBodyDocumentsItemExtractedAskingPriceMin = 1;
+export const commitBrokerPackageBodyDocumentsItemExtractedAskingPriceMax = 10000000000000;
 
 export const commitBrokerPackageBodyDocumentsItemExtractedInPlaceRentMin = 0;
+export const commitBrokerPackageBodyDocumentsItemExtractedInPlaceRentMax = 10000000;
 
 export const commitBrokerPackageBodyDocumentsItemExtractedMarketRentMin = 1;
+export const commitBrokerPackageBodyDocumentsItemExtractedMarketRentMax = 10000000;
+
+export const commitBrokerPackageBodyDocumentsItemExtractedTrailingNoiMin = -10000000000000;
+export const commitBrokerPackageBodyDocumentsItemExtractedTrailingNoiMax = 10000000000000;
 
 export const commitBrokerPackageBodyDocumentsItemExtractedOpexRatioPctMin = 0;
 export const commitBrokerPackageBodyDocumentsItemExtractedOpexRatioPctMax = 100;
@@ -2657,33 +2770,33 @@ export const CommitBrokerPackageBody = zod.object({
   "buyBoxId": zod.string().optional(),
   "notes": zod.string().optional(),
   "assumptions": zod.object({
-  "askingPrice": zod.number(),
-  "landOrArvValue": zod.number(),
-  "hardCosts": zod.number(),
-  "softCostsPct": zod.number(),
-  "contingencyPct": zod.number(),
-  "closingCostPct": zod.number(),
-  "units": zod.int(),
-  "totalSqft": zod.number(),
-  "currentRent": zod.number(),
-  "marketRent": zod.number(),
-  "vacancyPct": zod.number(),
-  "concessionsPct": zod.number(),
-  "opexRatioPct": zod.number(),
-  "ancillaryPct": zod.number(),
-  "capexReservePerUnit": zod.number(),
-  "rentGrowthPct": zod.number(),
-  "opexGrowthPct": zod.number(),
-  "holdYears": zod.int(),
-  "exitCapPct": zod.number(),
-  "dispositionCostPct": zod.number(),
-  "ltcPct": zod.number(),
-  "maxLtvPct": zod.number(),
-  "ratePct": zod.number(),
-  "amortYears": zod.int(),
-  "ioMonths": zod.int(),
-  "minDscr": zod.number(),
-  "minDebtYieldPct": zod.number(),
+  "askingPrice": zod.number().min(commitBrokerPackageBodyDealAssumptionsAskingPriceMin).max(commitBrokerPackageBodyDealAssumptionsAskingPriceMax),
+  "landOrArvValue": zod.number().min(commitBrokerPackageBodyDealAssumptionsLandOrArvValueMin).max(commitBrokerPackageBodyDealAssumptionsLandOrArvValueMax),
+  "hardCosts": zod.number().min(commitBrokerPackageBodyDealAssumptionsHardCostsMin).max(commitBrokerPackageBodyDealAssumptionsHardCostsMax),
+  "softCostsPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsSoftCostsPctMin).max(commitBrokerPackageBodyDealAssumptionsSoftCostsPctMax),
+  "contingencyPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsContingencyPctMin).max(commitBrokerPackageBodyDealAssumptionsContingencyPctMax),
+  "closingCostPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsClosingCostPctMin).max(commitBrokerPackageBodyDealAssumptionsClosingCostPctMax),
+  "units": zod.int().min(commitBrokerPackageBodyDealAssumptionsUnitsMin).max(commitBrokerPackageBodyDealAssumptionsUnitsMax),
+  "totalSqft": zod.number().min(commitBrokerPackageBodyDealAssumptionsTotalSqftMin).max(commitBrokerPackageBodyDealAssumptionsTotalSqftMax),
+  "currentRent": zod.number().min(commitBrokerPackageBodyDealAssumptionsCurrentRentMin).max(commitBrokerPackageBodyDealAssumptionsCurrentRentMax),
+  "marketRent": zod.number().min(commitBrokerPackageBodyDealAssumptionsMarketRentMin).max(commitBrokerPackageBodyDealAssumptionsMarketRentMax),
+  "vacancyPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsVacancyPctMin).max(commitBrokerPackageBodyDealAssumptionsVacancyPctMax),
+  "concessionsPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsConcessionsPctMin).max(commitBrokerPackageBodyDealAssumptionsConcessionsPctMax),
+  "opexRatioPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsOpexRatioPctMin).max(commitBrokerPackageBodyDealAssumptionsOpexRatioPctMax),
+  "ancillaryPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsAncillaryPctMin).max(commitBrokerPackageBodyDealAssumptionsAncillaryPctMax),
+  "capexReservePerUnit": zod.number().min(commitBrokerPackageBodyDealAssumptionsCapexReservePerUnitMin).max(commitBrokerPackageBodyDealAssumptionsCapexReservePerUnitMax),
+  "rentGrowthPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsRentGrowthPctMin).max(commitBrokerPackageBodyDealAssumptionsRentGrowthPctMax),
+  "opexGrowthPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsOpexGrowthPctMin).max(commitBrokerPackageBodyDealAssumptionsOpexGrowthPctMax),
+  "holdYears": zod.int().min(commitBrokerPackageBodyDealAssumptionsHoldYearsMin).max(commitBrokerPackageBodyDealAssumptionsHoldYearsMax),
+  "exitCapPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsExitCapPctMin).max(commitBrokerPackageBodyDealAssumptionsExitCapPctMax),
+  "dispositionCostPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsDispositionCostPctMin).lt(commitBrokerPackageBodyDealAssumptionsDispositionCostPctExclusiveMax),
+  "ltcPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsLtcPctMin).lt(commitBrokerPackageBodyDealAssumptionsLtcPctExclusiveMax),
+  "maxLtvPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsMaxLtvPctMin).max(commitBrokerPackageBodyDealAssumptionsMaxLtvPctMax),
+  "ratePct": zod.number().min(commitBrokerPackageBodyDealAssumptionsRatePctMin).max(commitBrokerPackageBodyDealAssumptionsRatePctMax),
+  "amortYears": zod.int().min(commitBrokerPackageBodyDealAssumptionsAmortYearsMin).max(commitBrokerPackageBodyDealAssumptionsAmortYearsMax),
+  "ioMonths": zod.int().min(commitBrokerPackageBodyDealAssumptionsIoMonthsMin).max(commitBrokerPackageBodyDealAssumptionsIoMonthsMax),
+  "minDscr": zod.number().min(commitBrokerPackageBodyDealAssumptionsMinDscrMin).max(commitBrokerPackageBodyDealAssumptionsMinDscrMax),
+  "minDebtYieldPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsMinDebtYieldPctMin).max(commitBrokerPackageBodyDealAssumptionsMinDebtYieldPctMax),
   "partnership": zod.object({
   "preferredPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsPartnershipPreferredPctMin).max(commitBrokerPackageBodyDealAssumptionsPartnershipPreferredPctMax),
   "couponPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsPartnershipCouponPctMin).max(commitBrokerPackageBodyDealAssumptionsPartnershipCouponPctMax),
@@ -2721,12 +2834,12 @@ export const CommitBrokerPackageBody = zod.object({
   "bidMultiple": zod.number().min(commitBrokerPackageBodyDealAssumptionsBidMultipleMin).max(commitBrokerPackageBodyDealAssumptionsBidMultipleMax).optional(),
   "bidDscr": zod.number().min(commitBrokerPackageBodyDealAssumptionsBidDscrMin).max(commitBrokerPackageBodyDealAssumptionsBidDscrMax).optional(),
   "bidDebtYieldPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsBidDebtYieldPctMin).max(commitBrokerPackageBodyDealAssumptionsBidDebtYieldPctMax).optional(),
-  "lpEquitySplitPct": zod.number(),
-  "prefReturnPct": zod.number(),
-  "hurdle1IrrPct": zod.number(),
-  "hurdle1LpSplitPct": zod.number(),
-  "hurdle2IrrPct": zod.number(),
-  "hurdle2LpSplitPct": zod.number()
+  "lpEquitySplitPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsLpEquitySplitPctMin).max(commitBrokerPackageBodyDealAssumptionsLpEquitySplitPctMax),
+  "prefReturnPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsPrefReturnPctMin).max(commitBrokerPackageBodyDealAssumptionsPrefReturnPctMax),
+  "hurdle1IrrPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsHurdle1IrrPctMin).max(commitBrokerPackageBodyDealAssumptionsHurdle1IrrPctMax),
+  "hurdle1LpSplitPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsHurdle1LpSplitPctMin).max(commitBrokerPackageBodyDealAssumptionsHurdle1LpSplitPctMax),
+  "hurdle2IrrPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsHurdle2IrrPctMin).max(commitBrokerPackageBodyDealAssumptionsHurdle2IrrPctMax),
+  "hurdle2LpSplitPct": zod.number().min(commitBrokerPackageBodyDealAssumptionsHurdle2LpSplitPctMin).max(commitBrokerPackageBodyDealAssumptionsHurdle2LpSplitPctMax)
 })
 }),
   "documents": zod.array(zod.object({
@@ -2738,12 +2851,12 @@ export const CommitBrokerPackageBody = zod.object({
   "dealName": zod.string().optional(),
   "address": zod.string().optional(),
   "market": zod.string().optional(),
-  "totalSqft": zod.number().min(commitBrokerPackageBodyDocumentsItemTotalSqftMin).optional(),
+  "totalSqft": zod.number().min(commitBrokerPackageBodyDocumentsItemTotalSqftMin).max(commitBrokerPackageBodyDocumentsItemTotalSqftMax).optional(),
   "extractedUnits": zod.int().min(commitBrokerPackageBodyDocumentsItemExtractedUnitsMin).max(commitBrokerPackageBodyDocumentsItemExtractedUnitsMax).optional(),
-  "extractedAskingPrice": zod.number().min(commitBrokerPackageBodyDocumentsItemExtractedAskingPriceMin).optional(),
-  "extractedInPlaceRent": zod.number().min(commitBrokerPackageBodyDocumentsItemExtractedInPlaceRentMin).optional(),
-  "extractedMarketRent": zod.number().min(commitBrokerPackageBodyDocumentsItemExtractedMarketRentMin).optional(),
-  "extractedTrailingNoi": zod.number().optional(),
+  "extractedAskingPrice": zod.number().min(commitBrokerPackageBodyDocumentsItemExtractedAskingPriceMin).max(commitBrokerPackageBodyDocumentsItemExtractedAskingPriceMax).optional(),
+  "extractedInPlaceRent": zod.number().min(commitBrokerPackageBodyDocumentsItemExtractedInPlaceRentMin).max(commitBrokerPackageBodyDocumentsItemExtractedInPlaceRentMax).optional(),
+  "extractedMarketRent": zod.number().min(commitBrokerPackageBodyDocumentsItemExtractedMarketRentMin).max(commitBrokerPackageBodyDocumentsItemExtractedMarketRentMax).optional(),
+  "extractedTrailingNoi": zod.number().min(commitBrokerPackageBodyDocumentsItemExtractedTrailingNoiMin).max(commitBrokerPackageBodyDocumentsItemExtractedTrailingNoiMax).optional(),
   "extractedOpexRatioPct": zod.number().min(commitBrokerPackageBodyDocumentsItemExtractedOpexRatioPctMin).max(commitBrokerPackageBodyDocumentsItemExtractedOpexRatioPctMax).optional(),
   "extractedVacancyPct": zod.number().min(commitBrokerPackageBodyDocumentsItemExtractedVacancyPctMin).max(commitBrokerPackageBodyDocumentsItemExtractedVacancyPctMax).optional(),
   "leases": zod.array(zod.object({
@@ -3357,6 +3470,87 @@ export const createDealBodyAddressMin = 1;
 
 export const createDealBodyMarketMin = 1;
 
+export const createDealBodyAssumptionsAskingPriceMin = 1;
+export const createDealBodyAssumptionsAskingPriceMax = 10000000000000;
+
+export const createDealBodyAssumptionsLandOrArvValueMin = 0;
+export const createDealBodyAssumptionsLandOrArvValueMax = 10000000000000;
+
+export const createDealBodyAssumptionsHardCostsMin = 0;
+export const createDealBodyAssumptionsHardCostsMax = 10000000000000;
+
+export const createDealBodyAssumptionsSoftCostsPctMin = 0;
+export const createDealBodyAssumptionsSoftCostsPctMax = 100;
+
+export const createDealBodyAssumptionsContingencyPctMin = 0;
+export const createDealBodyAssumptionsContingencyPctMax = 100;
+
+export const createDealBodyAssumptionsClosingCostPctMin = 0;
+export const createDealBodyAssumptionsClosingCostPctMax = 100;
+
+export const createDealBodyAssumptionsUnitsMin = 1;
+export const createDealBodyAssumptionsUnitsMax = 100000;
+
+export const createDealBodyAssumptionsTotalSqftMin = 1;
+export const createDealBodyAssumptionsTotalSqftMax = 10000000000;
+
+export const createDealBodyAssumptionsCurrentRentMin = 0;
+export const createDealBodyAssumptionsCurrentRentMax = 10000000;
+
+export const createDealBodyAssumptionsMarketRentMin = 1;
+export const createDealBodyAssumptionsMarketRentMax = 10000000;
+
+export const createDealBodyAssumptionsVacancyPctMin = 0;
+export const createDealBodyAssumptionsVacancyPctMax = 100;
+
+export const createDealBodyAssumptionsConcessionsPctMin = 0;
+export const createDealBodyAssumptionsConcessionsPctMax = 100;
+
+export const createDealBodyAssumptionsOpexRatioPctMin = 0;
+export const createDealBodyAssumptionsOpexRatioPctMax = 100;
+
+export const createDealBodyAssumptionsAncillaryPctMin = 0;
+export const createDealBodyAssumptionsAncillaryPctMax = 100;
+
+export const createDealBodyAssumptionsCapexReservePerUnitMin = 0;
+export const createDealBodyAssumptionsCapexReservePerUnitMax = 100000000;
+
+export const createDealBodyAssumptionsRentGrowthPctMin = -99.99;
+export const createDealBodyAssumptionsRentGrowthPctMax = 100;
+
+export const createDealBodyAssumptionsOpexGrowthPctMin = -99.99;
+export const createDealBodyAssumptionsOpexGrowthPctMax = 100;
+
+export const createDealBodyAssumptionsHoldYearsMin = 3;
+export const createDealBodyAssumptionsHoldYearsMax = 10;
+
+export const createDealBodyAssumptionsExitCapPctMin = 3;
+export const createDealBodyAssumptionsExitCapPctMax = 100;
+
+export const createDealBodyAssumptionsDispositionCostPctMin = 0;
+export const createDealBodyAssumptionsDispositionCostPctExclusiveMax = 100;
+
+export const createDealBodyAssumptionsLtcPctMin = 0;
+export const createDealBodyAssumptionsLtcPctExclusiveMax = 100;
+
+export const createDealBodyAssumptionsMaxLtvPctMin = 0;
+export const createDealBodyAssumptionsMaxLtvPctMax = 100;
+
+export const createDealBodyAssumptionsRatePctMin = 0;
+export const createDealBodyAssumptionsRatePctMax = 100;
+
+export const createDealBodyAssumptionsAmortYearsMin = 1;
+export const createDealBodyAssumptionsAmortYearsMax = 100;
+
+export const createDealBodyAssumptionsIoMonthsMin = 0;
+export const createDealBodyAssumptionsIoMonthsMax = 1200;
+
+export const createDealBodyAssumptionsMinDscrMin = 0;
+export const createDealBodyAssumptionsMinDscrMax = 100;
+
+export const createDealBodyAssumptionsMinDebtYieldPctMin = 0;
+export const createDealBodyAssumptionsMinDebtYieldPctMax = 100;
+
 export const createDealBodyAssumptionsPartnershipPreferredPctMin = 0;
 export const createDealBodyAssumptionsPartnershipPreferredPctMax = 90;
 
@@ -3444,6 +3638,24 @@ export const createDealBodyAssumptionsBidDscrMax = 100;
 export const createDealBodyAssumptionsBidDebtYieldPctMin = 0;
 export const createDealBodyAssumptionsBidDebtYieldPctMax = 100;
 
+export const createDealBodyAssumptionsLpEquitySplitPctMin = 0;
+export const createDealBodyAssumptionsLpEquitySplitPctMax = 100;
+
+export const createDealBodyAssumptionsPrefReturnPctMin = 0;
+export const createDealBodyAssumptionsPrefReturnPctMax = 100;
+
+export const createDealBodyAssumptionsHurdle1IrrPctMin = 0;
+export const createDealBodyAssumptionsHurdle1IrrPctMax = 200;
+
+export const createDealBodyAssumptionsHurdle1LpSplitPctMin = 0;
+export const createDealBodyAssumptionsHurdle1LpSplitPctMax = 100;
+
+export const createDealBodyAssumptionsHurdle2IrrPctMin = 0;
+export const createDealBodyAssumptionsHurdle2IrrPctMax = 200;
+
+export const createDealBodyAssumptionsHurdle2LpSplitPctMin = 0;
+export const createDealBodyAssumptionsHurdle2LpSplitPctMax = 100;
+
 
 
 export const CreateDealBody = zod.object({
@@ -3459,33 +3671,33 @@ export const CreateDealBody = zod.object({
   "buyBoxId": zod.string().optional(),
   "notes": zod.string().optional(),
   "assumptions": zod.object({
-  "askingPrice": zod.number(),
-  "landOrArvValue": zod.number(),
-  "hardCosts": zod.number(),
-  "softCostsPct": zod.number(),
-  "contingencyPct": zod.number(),
-  "closingCostPct": zod.number(),
-  "units": zod.int(),
-  "totalSqft": zod.number(),
-  "currentRent": zod.number(),
-  "marketRent": zod.number(),
-  "vacancyPct": zod.number(),
-  "concessionsPct": zod.number(),
-  "opexRatioPct": zod.number(),
-  "ancillaryPct": zod.number(),
-  "capexReservePerUnit": zod.number(),
-  "rentGrowthPct": zod.number(),
-  "opexGrowthPct": zod.number(),
-  "holdYears": zod.int(),
-  "exitCapPct": zod.number(),
-  "dispositionCostPct": zod.number(),
-  "ltcPct": zod.number(),
-  "maxLtvPct": zod.number(),
-  "ratePct": zod.number(),
-  "amortYears": zod.int(),
-  "ioMonths": zod.int(),
-  "minDscr": zod.number(),
-  "minDebtYieldPct": zod.number(),
+  "askingPrice": zod.number().min(createDealBodyAssumptionsAskingPriceMin).max(createDealBodyAssumptionsAskingPriceMax),
+  "landOrArvValue": zod.number().min(createDealBodyAssumptionsLandOrArvValueMin).max(createDealBodyAssumptionsLandOrArvValueMax),
+  "hardCosts": zod.number().min(createDealBodyAssumptionsHardCostsMin).max(createDealBodyAssumptionsHardCostsMax),
+  "softCostsPct": zod.number().min(createDealBodyAssumptionsSoftCostsPctMin).max(createDealBodyAssumptionsSoftCostsPctMax),
+  "contingencyPct": zod.number().min(createDealBodyAssumptionsContingencyPctMin).max(createDealBodyAssumptionsContingencyPctMax),
+  "closingCostPct": zod.number().min(createDealBodyAssumptionsClosingCostPctMin).max(createDealBodyAssumptionsClosingCostPctMax),
+  "units": zod.int().min(createDealBodyAssumptionsUnitsMin).max(createDealBodyAssumptionsUnitsMax),
+  "totalSqft": zod.number().min(createDealBodyAssumptionsTotalSqftMin).max(createDealBodyAssumptionsTotalSqftMax),
+  "currentRent": zod.number().min(createDealBodyAssumptionsCurrentRentMin).max(createDealBodyAssumptionsCurrentRentMax),
+  "marketRent": zod.number().min(createDealBodyAssumptionsMarketRentMin).max(createDealBodyAssumptionsMarketRentMax),
+  "vacancyPct": zod.number().min(createDealBodyAssumptionsVacancyPctMin).max(createDealBodyAssumptionsVacancyPctMax),
+  "concessionsPct": zod.number().min(createDealBodyAssumptionsConcessionsPctMin).max(createDealBodyAssumptionsConcessionsPctMax),
+  "opexRatioPct": zod.number().min(createDealBodyAssumptionsOpexRatioPctMin).max(createDealBodyAssumptionsOpexRatioPctMax),
+  "ancillaryPct": zod.number().min(createDealBodyAssumptionsAncillaryPctMin).max(createDealBodyAssumptionsAncillaryPctMax),
+  "capexReservePerUnit": zod.number().min(createDealBodyAssumptionsCapexReservePerUnitMin).max(createDealBodyAssumptionsCapexReservePerUnitMax),
+  "rentGrowthPct": zod.number().min(createDealBodyAssumptionsRentGrowthPctMin).max(createDealBodyAssumptionsRentGrowthPctMax),
+  "opexGrowthPct": zod.number().min(createDealBodyAssumptionsOpexGrowthPctMin).max(createDealBodyAssumptionsOpexGrowthPctMax),
+  "holdYears": zod.int().min(createDealBodyAssumptionsHoldYearsMin).max(createDealBodyAssumptionsHoldYearsMax),
+  "exitCapPct": zod.number().min(createDealBodyAssumptionsExitCapPctMin).max(createDealBodyAssumptionsExitCapPctMax),
+  "dispositionCostPct": zod.number().min(createDealBodyAssumptionsDispositionCostPctMin).lt(createDealBodyAssumptionsDispositionCostPctExclusiveMax),
+  "ltcPct": zod.number().min(createDealBodyAssumptionsLtcPctMin).lt(createDealBodyAssumptionsLtcPctExclusiveMax),
+  "maxLtvPct": zod.number().min(createDealBodyAssumptionsMaxLtvPctMin).max(createDealBodyAssumptionsMaxLtvPctMax),
+  "ratePct": zod.number().min(createDealBodyAssumptionsRatePctMin).max(createDealBodyAssumptionsRatePctMax),
+  "amortYears": zod.int().min(createDealBodyAssumptionsAmortYearsMin).max(createDealBodyAssumptionsAmortYearsMax),
+  "ioMonths": zod.int().min(createDealBodyAssumptionsIoMonthsMin).max(createDealBodyAssumptionsIoMonthsMax),
+  "minDscr": zod.number().min(createDealBodyAssumptionsMinDscrMin).max(createDealBodyAssumptionsMinDscrMax),
+  "minDebtYieldPct": zod.number().min(createDealBodyAssumptionsMinDebtYieldPctMin).max(createDealBodyAssumptionsMinDebtYieldPctMax),
   "partnership": zod.object({
   "preferredPct": zod.number().min(createDealBodyAssumptionsPartnershipPreferredPctMin).max(createDealBodyAssumptionsPartnershipPreferredPctMax),
   "couponPct": zod.number().min(createDealBodyAssumptionsPartnershipCouponPctMin).max(createDealBodyAssumptionsPartnershipCouponPctMax),
@@ -3523,12 +3735,12 @@ export const CreateDealBody = zod.object({
   "bidMultiple": zod.number().min(createDealBodyAssumptionsBidMultipleMin).max(createDealBodyAssumptionsBidMultipleMax).optional(),
   "bidDscr": zod.number().min(createDealBodyAssumptionsBidDscrMin).max(createDealBodyAssumptionsBidDscrMax).optional(),
   "bidDebtYieldPct": zod.number().min(createDealBodyAssumptionsBidDebtYieldPctMin).max(createDealBodyAssumptionsBidDebtYieldPctMax).optional(),
-  "lpEquitySplitPct": zod.number(),
-  "prefReturnPct": zod.number(),
-  "hurdle1IrrPct": zod.number(),
-  "hurdle1LpSplitPct": zod.number(),
-  "hurdle2IrrPct": zod.number(),
-  "hurdle2LpSplitPct": zod.number()
+  "lpEquitySplitPct": zod.number().min(createDealBodyAssumptionsLpEquitySplitPctMin).max(createDealBodyAssumptionsLpEquitySplitPctMax),
+  "prefReturnPct": zod.number().min(createDealBodyAssumptionsPrefReturnPctMin).max(createDealBodyAssumptionsPrefReturnPctMax),
+  "hurdle1IrrPct": zod.number().min(createDealBodyAssumptionsHurdle1IrrPctMin).max(createDealBodyAssumptionsHurdle1IrrPctMax),
+  "hurdle1LpSplitPct": zod.number().min(createDealBodyAssumptionsHurdle1LpSplitPctMin).max(createDealBodyAssumptionsHurdle1LpSplitPctMax),
+  "hurdle2IrrPct": zod.number().min(createDealBodyAssumptionsHurdle2IrrPctMin).max(createDealBodyAssumptionsHurdle2IrrPctMax),
+  "hurdle2LpSplitPct": zod.number().min(createDealBodyAssumptionsHurdle2LpSplitPctMin).max(createDealBodyAssumptionsHurdle2LpSplitPctMax)
 })
 })
 
@@ -5017,6 +5229,87 @@ export const UpdateDealParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const updateDealBodyAssumptionsAskingPriceMin = 1;
+export const updateDealBodyAssumptionsAskingPriceMax = 10000000000000;
+
+export const updateDealBodyAssumptionsLandOrArvValueMin = 0;
+export const updateDealBodyAssumptionsLandOrArvValueMax = 10000000000000;
+
+export const updateDealBodyAssumptionsHardCostsMin = 0;
+export const updateDealBodyAssumptionsHardCostsMax = 10000000000000;
+
+export const updateDealBodyAssumptionsSoftCostsPctMin = 0;
+export const updateDealBodyAssumptionsSoftCostsPctMax = 100;
+
+export const updateDealBodyAssumptionsContingencyPctMin = 0;
+export const updateDealBodyAssumptionsContingencyPctMax = 100;
+
+export const updateDealBodyAssumptionsClosingCostPctMin = 0;
+export const updateDealBodyAssumptionsClosingCostPctMax = 100;
+
+export const updateDealBodyAssumptionsUnitsMin = 1;
+export const updateDealBodyAssumptionsUnitsMax = 100000;
+
+export const updateDealBodyAssumptionsTotalSqftMin = 1;
+export const updateDealBodyAssumptionsTotalSqftMax = 10000000000;
+
+export const updateDealBodyAssumptionsCurrentRentMin = 0;
+export const updateDealBodyAssumptionsCurrentRentMax = 10000000;
+
+export const updateDealBodyAssumptionsMarketRentMin = 1;
+export const updateDealBodyAssumptionsMarketRentMax = 10000000;
+
+export const updateDealBodyAssumptionsVacancyPctMin = 0;
+export const updateDealBodyAssumptionsVacancyPctMax = 100;
+
+export const updateDealBodyAssumptionsConcessionsPctMin = 0;
+export const updateDealBodyAssumptionsConcessionsPctMax = 100;
+
+export const updateDealBodyAssumptionsOpexRatioPctMin = 0;
+export const updateDealBodyAssumptionsOpexRatioPctMax = 100;
+
+export const updateDealBodyAssumptionsAncillaryPctMin = 0;
+export const updateDealBodyAssumptionsAncillaryPctMax = 100;
+
+export const updateDealBodyAssumptionsCapexReservePerUnitMin = 0;
+export const updateDealBodyAssumptionsCapexReservePerUnitMax = 100000000;
+
+export const updateDealBodyAssumptionsRentGrowthPctMin = -99.99;
+export const updateDealBodyAssumptionsRentGrowthPctMax = 100;
+
+export const updateDealBodyAssumptionsOpexGrowthPctMin = -99.99;
+export const updateDealBodyAssumptionsOpexGrowthPctMax = 100;
+
+export const updateDealBodyAssumptionsHoldYearsMin = 3;
+export const updateDealBodyAssumptionsHoldYearsMax = 10;
+
+export const updateDealBodyAssumptionsExitCapPctMin = 3;
+export const updateDealBodyAssumptionsExitCapPctMax = 100;
+
+export const updateDealBodyAssumptionsDispositionCostPctMin = 0;
+export const updateDealBodyAssumptionsDispositionCostPctExclusiveMax = 100;
+
+export const updateDealBodyAssumptionsLtcPctMin = 0;
+export const updateDealBodyAssumptionsLtcPctExclusiveMax = 100;
+
+export const updateDealBodyAssumptionsMaxLtvPctMin = 0;
+export const updateDealBodyAssumptionsMaxLtvPctMax = 100;
+
+export const updateDealBodyAssumptionsRatePctMin = 0;
+export const updateDealBodyAssumptionsRatePctMax = 100;
+
+export const updateDealBodyAssumptionsAmortYearsMin = 1;
+export const updateDealBodyAssumptionsAmortYearsMax = 100;
+
+export const updateDealBodyAssumptionsIoMonthsMin = 0;
+export const updateDealBodyAssumptionsIoMonthsMax = 1200;
+
+export const updateDealBodyAssumptionsMinDscrMin = 0;
+export const updateDealBodyAssumptionsMinDscrMax = 100;
+
+export const updateDealBodyAssumptionsMinDebtYieldPctMin = 0;
+export const updateDealBodyAssumptionsMinDebtYieldPctMax = 100;
+
 export const updateDealBodyAssumptionsPartnershipPreferredPctMin = 0;
 export const updateDealBodyAssumptionsPartnershipPreferredPctMax = 90;
 
@@ -5104,6 +5397,24 @@ export const updateDealBodyAssumptionsBidDscrMax = 100;
 export const updateDealBodyAssumptionsBidDebtYieldPctMin = 0;
 export const updateDealBodyAssumptionsBidDebtYieldPctMax = 100;
 
+export const updateDealBodyAssumptionsLpEquitySplitPctMin = 0;
+export const updateDealBodyAssumptionsLpEquitySplitPctMax = 100;
+
+export const updateDealBodyAssumptionsPrefReturnPctMin = 0;
+export const updateDealBodyAssumptionsPrefReturnPctMax = 100;
+
+export const updateDealBodyAssumptionsHurdle1IrrPctMin = 0;
+export const updateDealBodyAssumptionsHurdle1IrrPctMax = 200;
+
+export const updateDealBodyAssumptionsHurdle1LpSplitPctMin = 0;
+export const updateDealBodyAssumptionsHurdle1LpSplitPctMax = 100;
+
+export const updateDealBodyAssumptionsHurdle2IrrPctMin = 0;
+export const updateDealBodyAssumptionsHurdle2IrrPctMax = 200;
+
+export const updateDealBodyAssumptionsHurdle2LpSplitPctMin = 0;
+export const updateDealBodyAssumptionsHurdle2LpSplitPctMax = 100;
+
 
 
 export const UpdateDealBody = zod.object({
@@ -5119,33 +5430,33 @@ export const UpdateDealBody = zod.object({
   "buyBoxId": zod.string().nullish(),
   "notes": zod.string().nullish(),
   "assumptions": zod.object({
-  "askingPrice": zod.number(),
-  "landOrArvValue": zod.number(),
-  "hardCosts": zod.number(),
-  "softCostsPct": zod.number(),
-  "contingencyPct": zod.number(),
-  "closingCostPct": zod.number(),
-  "units": zod.int(),
-  "totalSqft": zod.number(),
-  "currentRent": zod.number(),
-  "marketRent": zod.number(),
-  "vacancyPct": zod.number(),
-  "concessionsPct": zod.number(),
-  "opexRatioPct": zod.number(),
-  "ancillaryPct": zod.number(),
-  "capexReservePerUnit": zod.number(),
-  "rentGrowthPct": zod.number(),
-  "opexGrowthPct": zod.number(),
-  "holdYears": zod.int(),
-  "exitCapPct": zod.number(),
-  "dispositionCostPct": zod.number(),
-  "ltcPct": zod.number(),
-  "maxLtvPct": zod.number(),
-  "ratePct": zod.number(),
-  "amortYears": zod.int(),
-  "ioMonths": zod.int(),
-  "minDscr": zod.number(),
-  "minDebtYieldPct": zod.number(),
+  "askingPrice": zod.number().min(updateDealBodyAssumptionsAskingPriceMin).max(updateDealBodyAssumptionsAskingPriceMax),
+  "landOrArvValue": zod.number().min(updateDealBodyAssumptionsLandOrArvValueMin).max(updateDealBodyAssumptionsLandOrArvValueMax),
+  "hardCosts": zod.number().min(updateDealBodyAssumptionsHardCostsMin).max(updateDealBodyAssumptionsHardCostsMax),
+  "softCostsPct": zod.number().min(updateDealBodyAssumptionsSoftCostsPctMin).max(updateDealBodyAssumptionsSoftCostsPctMax),
+  "contingencyPct": zod.number().min(updateDealBodyAssumptionsContingencyPctMin).max(updateDealBodyAssumptionsContingencyPctMax),
+  "closingCostPct": zod.number().min(updateDealBodyAssumptionsClosingCostPctMin).max(updateDealBodyAssumptionsClosingCostPctMax),
+  "units": zod.int().min(updateDealBodyAssumptionsUnitsMin).max(updateDealBodyAssumptionsUnitsMax),
+  "totalSqft": zod.number().min(updateDealBodyAssumptionsTotalSqftMin).max(updateDealBodyAssumptionsTotalSqftMax),
+  "currentRent": zod.number().min(updateDealBodyAssumptionsCurrentRentMin).max(updateDealBodyAssumptionsCurrentRentMax),
+  "marketRent": zod.number().min(updateDealBodyAssumptionsMarketRentMin).max(updateDealBodyAssumptionsMarketRentMax),
+  "vacancyPct": zod.number().min(updateDealBodyAssumptionsVacancyPctMin).max(updateDealBodyAssumptionsVacancyPctMax),
+  "concessionsPct": zod.number().min(updateDealBodyAssumptionsConcessionsPctMin).max(updateDealBodyAssumptionsConcessionsPctMax),
+  "opexRatioPct": zod.number().min(updateDealBodyAssumptionsOpexRatioPctMin).max(updateDealBodyAssumptionsOpexRatioPctMax),
+  "ancillaryPct": zod.number().min(updateDealBodyAssumptionsAncillaryPctMin).max(updateDealBodyAssumptionsAncillaryPctMax),
+  "capexReservePerUnit": zod.number().min(updateDealBodyAssumptionsCapexReservePerUnitMin).max(updateDealBodyAssumptionsCapexReservePerUnitMax),
+  "rentGrowthPct": zod.number().min(updateDealBodyAssumptionsRentGrowthPctMin).max(updateDealBodyAssumptionsRentGrowthPctMax),
+  "opexGrowthPct": zod.number().min(updateDealBodyAssumptionsOpexGrowthPctMin).max(updateDealBodyAssumptionsOpexGrowthPctMax),
+  "holdYears": zod.int().min(updateDealBodyAssumptionsHoldYearsMin).max(updateDealBodyAssumptionsHoldYearsMax),
+  "exitCapPct": zod.number().min(updateDealBodyAssumptionsExitCapPctMin).max(updateDealBodyAssumptionsExitCapPctMax),
+  "dispositionCostPct": zod.number().min(updateDealBodyAssumptionsDispositionCostPctMin).lt(updateDealBodyAssumptionsDispositionCostPctExclusiveMax),
+  "ltcPct": zod.number().min(updateDealBodyAssumptionsLtcPctMin).lt(updateDealBodyAssumptionsLtcPctExclusiveMax),
+  "maxLtvPct": zod.number().min(updateDealBodyAssumptionsMaxLtvPctMin).max(updateDealBodyAssumptionsMaxLtvPctMax),
+  "ratePct": zod.number().min(updateDealBodyAssumptionsRatePctMin).max(updateDealBodyAssumptionsRatePctMax),
+  "amortYears": zod.int().min(updateDealBodyAssumptionsAmortYearsMin).max(updateDealBodyAssumptionsAmortYearsMax),
+  "ioMonths": zod.int().min(updateDealBodyAssumptionsIoMonthsMin).max(updateDealBodyAssumptionsIoMonthsMax),
+  "minDscr": zod.number().min(updateDealBodyAssumptionsMinDscrMin).max(updateDealBodyAssumptionsMinDscrMax),
+  "minDebtYieldPct": zod.number().min(updateDealBodyAssumptionsMinDebtYieldPctMin).max(updateDealBodyAssumptionsMinDebtYieldPctMax),
   "partnership": zod.object({
   "preferredPct": zod.number().min(updateDealBodyAssumptionsPartnershipPreferredPctMin).max(updateDealBodyAssumptionsPartnershipPreferredPctMax),
   "couponPct": zod.number().min(updateDealBodyAssumptionsPartnershipCouponPctMin).max(updateDealBodyAssumptionsPartnershipCouponPctMax),
@@ -5183,12 +5494,12 @@ export const UpdateDealBody = zod.object({
   "bidMultiple": zod.number().min(updateDealBodyAssumptionsBidMultipleMin).max(updateDealBodyAssumptionsBidMultipleMax).optional(),
   "bidDscr": zod.number().min(updateDealBodyAssumptionsBidDscrMin).max(updateDealBodyAssumptionsBidDscrMax).optional(),
   "bidDebtYieldPct": zod.number().min(updateDealBodyAssumptionsBidDebtYieldPctMin).max(updateDealBodyAssumptionsBidDebtYieldPctMax).optional(),
-  "lpEquitySplitPct": zod.number(),
-  "prefReturnPct": zod.number(),
-  "hurdle1IrrPct": zod.number(),
-  "hurdle1LpSplitPct": zod.number(),
-  "hurdle2IrrPct": zod.number(),
-  "hurdle2LpSplitPct": zod.number()
+  "lpEquitySplitPct": zod.number().min(updateDealBodyAssumptionsLpEquitySplitPctMin).max(updateDealBodyAssumptionsLpEquitySplitPctMax),
+  "prefReturnPct": zod.number().min(updateDealBodyAssumptionsPrefReturnPctMin).max(updateDealBodyAssumptionsPrefReturnPctMax),
+  "hurdle1IrrPct": zod.number().min(updateDealBodyAssumptionsHurdle1IrrPctMin).max(updateDealBodyAssumptionsHurdle1IrrPctMax),
+  "hurdle1LpSplitPct": zod.number().min(updateDealBodyAssumptionsHurdle1LpSplitPctMin).max(updateDealBodyAssumptionsHurdle1LpSplitPctMax),
+  "hurdle2IrrPct": zod.number().min(updateDealBodyAssumptionsHurdle2IrrPctMin).max(updateDealBodyAssumptionsHurdle2IrrPctMax),
+  "hurdle2LpSplitPct": zod.number().min(updateDealBodyAssumptionsHurdle2LpSplitPctMin).max(updateDealBodyAssumptionsHurdle2LpSplitPctMax)
 }).optional()
 })
 
@@ -5745,6 +6056,87 @@ export const RunUnderwritingParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const runUnderwritingBodyAssumptionsOverrideAskingPriceMin = 1;
+export const runUnderwritingBodyAssumptionsOverrideAskingPriceMax = 10000000000000;
+
+export const runUnderwritingBodyAssumptionsOverrideLandOrArvValueMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideLandOrArvValueMax = 10000000000000;
+
+export const runUnderwritingBodyAssumptionsOverrideHardCostsMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideHardCostsMax = 10000000000000;
+
+export const runUnderwritingBodyAssumptionsOverrideSoftCostsPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideSoftCostsPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideContingencyPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideContingencyPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideClosingCostPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideClosingCostPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideUnitsMin = 1;
+export const runUnderwritingBodyAssumptionsOverrideUnitsMax = 100000;
+
+export const runUnderwritingBodyAssumptionsOverrideTotalSqftMin = 1;
+export const runUnderwritingBodyAssumptionsOverrideTotalSqftMax = 10000000000;
+
+export const runUnderwritingBodyAssumptionsOverrideCurrentRentMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideCurrentRentMax = 10000000;
+
+export const runUnderwritingBodyAssumptionsOverrideMarketRentMin = 1;
+export const runUnderwritingBodyAssumptionsOverrideMarketRentMax = 10000000;
+
+export const runUnderwritingBodyAssumptionsOverrideVacancyPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideVacancyPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideConcessionsPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideConcessionsPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideOpexRatioPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideOpexRatioPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideAncillaryPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideAncillaryPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideCapexReservePerUnitMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideCapexReservePerUnitMax = 100000000;
+
+export const runUnderwritingBodyAssumptionsOverrideRentGrowthPctMin = -99.99;
+export const runUnderwritingBodyAssumptionsOverrideRentGrowthPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideOpexGrowthPctMin = -99.99;
+export const runUnderwritingBodyAssumptionsOverrideOpexGrowthPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideHoldYearsMin = 3;
+export const runUnderwritingBodyAssumptionsOverrideHoldYearsMax = 10;
+
+export const runUnderwritingBodyAssumptionsOverrideExitCapPctMin = 3;
+export const runUnderwritingBodyAssumptionsOverrideExitCapPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideDispositionCostPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideDispositionCostPctExclusiveMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideLtcPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideLtcPctExclusiveMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideMaxLtvPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideMaxLtvPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideRatePctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideRatePctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideAmortYearsMin = 1;
+export const runUnderwritingBodyAssumptionsOverrideAmortYearsMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideIoMonthsMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideIoMonthsMax = 1200;
+
+export const runUnderwritingBodyAssumptionsOverrideMinDscrMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideMinDscrMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideMinDebtYieldPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideMinDebtYieldPctMax = 100;
+
 export const runUnderwritingBodyAssumptionsOverridePartnershipPreferredPctMin = 0;
 export const runUnderwritingBodyAssumptionsOverridePartnershipPreferredPctMax = 90;
 
@@ -5832,38 +6224,56 @@ export const runUnderwritingBodyAssumptionsOverrideBidDscrMax = 100;
 export const runUnderwritingBodyAssumptionsOverrideBidDebtYieldPctMin = 0;
 export const runUnderwritingBodyAssumptionsOverrideBidDebtYieldPctMax = 100;
 
+export const runUnderwritingBodyAssumptionsOverrideLpEquitySplitPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideLpEquitySplitPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverridePrefReturnPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverridePrefReturnPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideHurdle1IrrPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideHurdle1IrrPctMax = 200;
+
+export const runUnderwritingBodyAssumptionsOverrideHurdle1LpSplitPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideHurdle1LpSplitPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideHurdle2IrrPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideHurdle2IrrPctMax = 200;
+
+export const runUnderwritingBodyAssumptionsOverrideHurdle2LpSplitPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideHurdle2LpSplitPctMax = 100;
+
 
 
 export const RunUnderwritingBody = zod.object({
   "buyBoxId": zod.string().optional(),
   "assumptionsOverride": zod.object({
-  "askingPrice": zod.number(),
-  "landOrArvValue": zod.number(),
-  "hardCosts": zod.number(),
-  "softCostsPct": zod.number(),
-  "contingencyPct": zod.number(),
-  "closingCostPct": zod.number(),
-  "units": zod.int(),
-  "totalSqft": zod.number(),
-  "currentRent": zod.number(),
-  "marketRent": zod.number(),
-  "vacancyPct": zod.number(),
-  "concessionsPct": zod.number(),
-  "opexRatioPct": zod.number(),
-  "ancillaryPct": zod.number(),
-  "capexReservePerUnit": zod.number(),
-  "rentGrowthPct": zod.number(),
-  "opexGrowthPct": zod.number(),
-  "holdYears": zod.int(),
-  "exitCapPct": zod.number(),
-  "dispositionCostPct": zod.number(),
-  "ltcPct": zod.number(),
-  "maxLtvPct": zod.number(),
-  "ratePct": zod.number(),
-  "amortYears": zod.int(),
-  "ioMonths": zod.int(),
-  "minDscr": zod.number(),
-  "minDebtYieldPct": zod.number(),
+  "askingPrice": zod.number().min(runUnderwritingBodyAssumptionsOverrideAskingPriceMin).max(runUnderwritingBodyAssumptionsOverrideAskingPriceMax),
+  "landOrArvValue": zod.number().min(runUnderwritingBodyAssumptionsOverrideLandOrArvValueMin).max(runUnderwritingBodyAssumptionsOverrideLandOrArvValueMax),
+  "hardCosts": zod.number().min(runUnderwritingBodyAssumptionsOverrideHardCostsMin).max(runUnderwritingBodyAssumptionsOverrideHardCostsMax),
+  "softCostsPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideSoftCostsPctMin).max(runUnderwritingBodyAssumptionsOverrideSoftCostsPctMax),
+  "contingencyPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideContingencyPctMin).max(runUnderwritingBodyAssumptionsOverrideContingencyPctMax),
+  "closingCostPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideClosingCostPctMin).max(runUnderwritingBodyAssumptionsOverrideClosingCostPctMax),
+  "units": zod.int().min(runUnderwritingBodyAssumptionsOverrideUnitsMin).max(runUnderwritingBodyAssumptionsOverrideUnitsMax),
+  "totalSqft": zod.number().min(runUnderwritingBodyAssumptionsOverrideTotalSqftMin).max(runUnderwritingBodyAssumptionsOverrideTotalSqftMax),
+  "currentRent": zod.number().min(runUnderwritingBodyAssumptionsOverrideCurrentRentMin).max(runUnderwritingBodyAssumptionsOverrideCurrentRentMax),
+  "marketRent": zod.number().min(runUnderwritingBodyAssumptionsOverrideMarketRentMin).max(runUnderwritingBodyAssumptionsOverrideMarketRentMax),
+  "vacancyPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideVacancyPctMin).max(runUnderwritingBodyAssumptionsOverrideVacancyPctMax),
+  "concessionsPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideConcessionsPctMin).max(runUnderwritingBodyAssumptionsOverrideConcessionsPctMax),
+  "opexRatioPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideOpexRatioPctMin).max(runUnderwritingBodyAssumptionsOverrideOpexRatioPctMax),
+  "ancillaryPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideAncillaryPctMin).max(runUnderwritingBodyAssumptionsOverrideAncillaryPctMax),
+  "capexReservePerUnit": zod.number().min(runUnderwritingBodyAssumptionsOverrideCapexReservePerUnitMin).max(runUnderwritingBodyAssumptionsOverrideCapexReservePerUnitMax),
+  "rentGrowthPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideRentGrowthPctMin).max(runUnderwritingBodyAssumptionsOverrideRentGrowthPctMax),
+  "opexGrowthPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideOpexGrowthPctMin).max(runUnderwritingBodyAssumptionsOverrideOpexGrowthPctMax),
+  "holdYears": zod.int().min(runUnderwritingBodyAssumptionsOverrideHoldYearsMin).max(runUnderwritingBodyAssumptionsOverrideHoldYearsMax),
+  "exitCapPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideExitCapPctMin).max(runUnderwritingBodyAssumptionsOverrideExitCapPctMax),
+  "dispositionCostPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideDispositionCostPctMin).lt(runUnderwritingBodyAssumptionsOverrideDispositionCostPctExclusiveMax),
+  "ltcPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideLtcPctMin).lt(runUnderwritingBodyAssumptionsOverrideLtcPctExclusiveMax),
+  "maxLtvPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideMaxLtvPctMin).max(runUnderwritingBodyAssumptionsOverrideMaxLtvPctMax),
+  "ratePct": zod.number().min(runUnderwritingBodyAssumptionsOverrideRatePctMin).max(runUnderwritingBodyAssumptionsOverrideRatePctMax),
+  "amortYears": zod.int().min(runUnderwritingBodyAssumptionsOverrideAmortYearsMin).max(runUnderwritingBodyAssumptionsOverrideAmortYearsMax),
+  "ioMonths": zod.int().min(runUnderwritingBodyAssumptionsOverrideIoMonthsMin).max(runUnderwritingBodyAssumptionsOverrideIoMonthsMax),
+  "minDscr": zod.number().min(runUnderwritingBodyAssumptionsOverrideMinDscrMin).max(runUnderwritingBodyAssumptionsOverrideMinDscrMax),
+  "minDebtYieldPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideMinDebtYieldPctMin).max(runUnderwritingBodyAssumptionsOverrideMinDebtYieldPctMax),
   "partnership": zod.object({
   "preferredPct": zod.number().min(runUnderwritingBodyAssumptionsOverridePartnershipPreferredPctMin).max(runUnderwritingBodyAssumptionsOverridePartnershipPreferredPctMax),
   "couponPct": zod.number().min(runUnderwritingBodyAssumptionsOverridePartnershipCouponPctMin).max(runUnderwritingBodyAssumptionsOverridePartnershipCouponPctMax),
@@ -5901,12 +6311,12 @@ export const RunUnderwritingBody = zod.object({
   "bidMultiple": zod.number().min(runUnderwritingBodyAssumptionsOverrideBidMultipleMin).max(runUnderwritingBodyAssumptionsOverrideBidMultipleMax).optional(),
   "bidDscr": zod.number().min(runUnderwritingBodyAssumptionsOverrideBidDscrMin).max(runUnderwritingBodyAssumptionsOverrideBidDscrMax).optional(),
   "bidDebtYieldPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideBidDebtYieldPctMin).max(runUnderwritingBodyAssumptionsOverrideBidDebtYieldPctMax).optional(),
-  "lpEquitySplitPct": zod.number(),
-  "prefReturnPct": zod.number(),
-  "hurdle1IrrPct": zod.number(),
-  "hurdle1LpSplitPct": zod.number(),
-  "hurdle2IrrPct": zod.number(),
-  "hurdle2LpSplitPct": zod.number()
+  "lpEquitySplitPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideLpEquitySplitPctMin).max(runUnderwritingBodyAssumptionsOverrideLpEquitySplitPctMax),
+  "prefReturnPct": zod.number().min(runUnderwritingBodyAssumptionsOverridePrefReturnPctMin).max(runUnderwritingBodyAssumptionsOverridePrefReturnPctMax),
+  "hurdle1IrrPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideHurdle1IrrPctMin).max(runUnderwritingBodyAssumptionsOverrideHurdle1IrrPctMax),
+  "hurdle1LpSplitPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideHurdle1LpSplitPctMin).max(runUnderwritingBodyAssumptionsOverrideHurdle1LpSplitPctMax),
+  "hurdle2IrrPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideHurdle2IrrPctMin).max(runUnderwritingBodyAssumptionsOverrideHurdle2IrrPctMax),
+  "hurdle2LpSplitPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideHurdle2LpSplitPctMin).max(runUnderwritingBodyAssumptionsOverrideHurdle2LpSplitPctMax)
 }).optional()
 })
 
@@ -6188,13 +6598,14 @@ export const ParseDealDocumentParams = zod.object({
 export const parseDealDocumentBodyFileNameMin = 1;
 
 export const parseDealDocumentBodyRawContentMin = 10;
+export const parseDealDocumentBodyRawContentMax = 1500000;
 
 
 
 export const ParseDealDocumentBody = zod.object({
   "docType": zod.enum(['om', 'rent_roll', 't12']),
   "fileName": zod.string().min(parseDealDocumentBodyFileNameMin),
-  "rawContent": zod.string().min(parseDealDocumentBodyRawContentMin),
+  "rawContent": zod.string().min(parseDealDocumentBodyRawContentMin).max(parseDealDocumentBodyRawContentMax),
   "applyToAssumptions": zod.boolean().optional()
 })
 

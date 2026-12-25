@@ -27,19 +27,35 @@ export interface BrokerExtract {
   dealName?: string;
   address?: string;
   market?: string;
-  /** @minimum 1 */
+  /**
+     * @minimum 1
+     * @maximum 10000000000
+     */
   totalSqft?: number;
   /**
      * @minimum 1
      * @maximum 100000
      */
   extractedUnits?: number;
-  /** @minimum 1 */
+  /**
+     * @minimum 1
+     * @maximum 10000000000000
+     */
   extractedAskingPrice?: number;
-  /** @minimum 0 */
+  /**
+     * @minimum 0
+     * @maximum 10000000
+     */
   extractedInPlaceRent?: number;
-  /** @minimum 1 */
+  /**
+     * @minimum 1
+     * @maximum 10000000
+     */
   extractedMarketRent?: number;
+  /**
+     * @minimum -10000000000000
+     * @maximum 10000000000000
+     */
   extractedTrailingNoi?: number;
   /**
      * @minimum 0

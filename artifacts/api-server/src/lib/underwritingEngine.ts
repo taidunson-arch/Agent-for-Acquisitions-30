@@ -1,3 +1,4 @@
+import { financialChecks } from "./financialChecks";
 import { allocate } from "./partnership";
 import { effectiveRents, financeMonths, monthlyIrr, operatingMonths, renoBudget } from "./monthly";
 import { reverseUnderwrite } from "./reverseUnderwriting";
@@ -282,10 +283,12 @@ export function projectDcf(
   const year1Noi = first?.noi ?? y1Egi - y1Opex - y1Capex;
 
   // Constraining Debt Sizing (min of LTC, LTV, DSCR, Debt Yield)
-  const sizingNoi =
-    strategy === "ground_up_dev" || strategy === "opportunistic"
-      ? stabilizedNoi
-      : Math.max(year1Noi, stabilizedNoi * 0.92);
+  // Construction debt uses stabilized operations. For existing acquisitions,
+  // projected rent upside cannot resurrect a nonpositive first-year income cap.
+  const sizingNoi = strategy === "ground_up_dev" ? Math.max(0, stabilizedNoi)
+    : year1Noi <= 0 ? 0
+    : strategy === "opportunistic" ? Math.max(0, stabilizedNoi)
+    : Math.max(year1Noi, stabilizedNoi * 0.92);
   const ltcConstrainedLoan = (totalDevelopmentCost * a.ltcPct) / 100;
   const impliedStabValue =
     exitCapPct > 0 ? stabilizedNoi / (exitCapPct / 100) : a.landOrArvValue;
@@ -308,7 +311,7 @@ export function projectDcf(
     { name: "LTV Constraint", amount: ltvConstrainedLoan },
     { name: "DSCR Constraint", amount: dscrConstrainedLoan },
     { name: "Debt Yield Constraint", amount: debtYieldConstrainedLoan },
-  ].filter((c) => Number.isFinite(c.amount) && c.amount > 0);
+  ].filter((c) => Number.isFinite(c.amount));
 
   candidates.sort((x, y) => x.amount - y.amount);
   const binding = candidates[0] ?? {
@@ -869,7 +872,7 @@ export function buildUnderwritingReport(params: {
     tolerancePct: number,
   ) => {
     const vals = [omV, rrV, t12V].filter(
-      (v): v is number => typeof v === "number" && Number.isFinite(v) && v > 0,
+      (v): v is number => typeof v === "number" && Number.isFinite(v),
     );
     if (vals.length < 2) {
       return {
@@ -885,7 +888,7 @@ export function buildUnderwritingReport(params: {
     }
     const minV = Math.min(...vals);
     const maxV = Math.max(...vals);
-    const variancePct = round2(((maxV - minV) / Math.max(1, minV)) * 100);
+    const variancePct = round2(((maxV - minV) / Math.max(1, Math.abs(minV))) * 100);
     const matches = variancePct <= tolerancePct;
     const severity = matches
       ? ("pass" as const)
@@ -941,108 +944,32 @@ export function buildUnderwritingReport(params: {
     ),
   ];
 
-  // Full 7-Metric Independent Computational Verification Audit
+  // Cross-check published metrics against the cash flows.
   const pricePerUnit = Math.round(a.askingPrice / units);
   const costPerUnit = Math.round(core.totalDevelopmentCost / units);
   const costPerSqft = round2(core.totalDevelopmentCost / sqft);
 
-  const recomputedPpu = Math.round(a.askingPrice / units);
-  const recomputedGoingInCap = round2(
-    (core.year1Noi / core.totalDevelopmentCost) * 100,
-  );
-  const recomputedYoc = round2(
-    (core.stabilizedNoi / core.totalDevelopmentCost) * 100,
-  );
-  const recomputedDscr = round2(
-    core.cashFlows[0]?.debtService > 0
-      ? core.cashFlows[0].noi / core.cashFlows[0].debtService
-      : 0,
-  );
-  const recomputedDebtYield = round2(
-    core.seniorLoan > 0 ? (core.year1Noi / core.seniorLoan) * 100 : 0,
-  );
-  const recomputedY1Coc = round2(
-    ((core.cashFlows[0]?.cashFlowBeforeTax ?? 0) / core.totalEquity) * 100,
-  );
-  const lastCf = core.cashFlows[core.cashFlows.length - 1];
-  const recomputedExitVal = Math.round(
-    (bidOps?.forward ?? ((lastCf?.noi ?? 0) * (1 + a.rentGrowthPct / 100))) / (a.exitCapPct / 100),
-  );
+  const computationAudit = financialChecks(a, core, pricePerUnit);
 
-  const auditRow = (metric: string, reported: number, recomputed: number) => {
-    const varianceBps = Math.round(
-      Math.abs(reported - recomputed) / Math.max(1e-6, Math.abs(recomputed)) * 10000,
-    );
-    return {
-      metric,
-      reportedValue: round2(reported),
-      recomputedValue: round2(recomputed),
-      varianceBps,
-      passed: varianceBps <= 50,
-    };
-  };
-
-  const computationAudit = [
-    auditRow("Price / Unit ($)", pricePerUnit, recomputedPpu),
-    auditRow("Going-In Cap (%)", core.goingInCapPct, recomputedGoingInCap),
-    auditRow("Stabilized YoC (%)", core.stabilizedYocPct, recomputedYoc),
-    auditRow("Year 1 DSCR (x)", core.year1Dscr, recomputedDscr),
-    auditRow("Year 1 Debt Yield (%)", core.year1DebtYieldPct, recomputedDebtYield),
-    auditRow("Year 1 CoC (%)", core.year1CocPct, recomputedY1Coc),
-    auditRow("Exit Valuation ($)", core.exitValuation, recomputedExitVal),
-  ];
-
-  // Real Portfolio Concentration against live PostgreSQL pipeline
-  const activePipeline = allDeals.filter((d) => d.stage !== "passed");
-  const totalPipelineBasis = activePipeline.reduce(
-    (sum, d) =>
-      sum +
-      d.assumptions.askingPrice +
-      d.assumptions.hardCosts + renoBudget(d.assumptions),
-    0,
-  );
-  const marketDeals = activePipeline.filter(
-    (d) => d.market.toLowerCase() === deal.market.toLowerCase(),
-  );
-  const marketBasis = marketDeals.reduce(
-    (s, d) => s + d.assumptions.askingPrice + d.assumptions.hardCosts + renoBudget(d.assumptions),
-    0,
-  );
-  const assetDeals = activePipeline.filter(
-    (d) => d.assetType === deal.assetType,
-  );
-  const assetBasis = assetDeals.reduce(
-    (s, d) => s + d.assumptions.askingPrice + d.assumptions.hardCosts + renoBudget(d.assumptions),
-    0,
-  );
-
+  const activePipeline = allDeals.filter(d => d.stage !== "passed");
+  // Use the same all-in basis as the dashboard, including funded improvements.
+  const basis = (rows: DealRow[]) => rows.reduce((sum, d) => {
+    const x = d.id === deal.id ? requested : d.assumptions;
+    const hard = x.hardCosts + renoBudget(x);
+    return sum + Math.round(x.askingPrice * (1 + x.closingCostPct / 100) +
+      hard * (1 + x.softCostsPct / 100) * (1 + x.contingencyPct / 100));
+  }, 0);
+  const totalBasis = basis(activePipeline);
+  function concentration(dimension:string, label:string, rows:DealRow[], limitCount:number, limitExposurePct:number) {
+    const currentExposureDollars = basis(rows);
+    const share = totalBasis ? currentExposureDollars * 100 / totalBasis : 0;
+    const withinLimit = rows.length <= limitCount && share <= limitExposurePct;
+    return {dimension, label, currentExposureDollars, currentCount:rows.length, limitCount, limitExposurePct, withinLimit,
+      note:`${rows.length}/${limitCount} active deals${rows.length > limitCount ? " (policy breach)" : ""}. ${round2(share)}% of pipeline basis vs ${limitExposurePct}% advisory threshold${share > limitExposurePct ? " (exceeded)" : ""}.`};
+  }
   const portfolioChecks = [
-    {
-      dimension: "Market Concentration",
-      label: deal.market,
-      currentCount: marketDeals.length,
-      limitCount: buyBox.maxMarketConcentrationCount,
-      currentExposureDollars: Math.round(marketBasis),
-      limitExposurePct: 35,
-      withinLimit: marketDeals.length <= buyBox.maxMarketConcentrationCount,
-      note:
-        marketDeals.length <= buyBox.maxMarketConcentrationCount
-          ? `${marketDeals.length}/${buyBox.maxMarketConcentrationCount} active deals in ${deal.market} (${totalPipelineBasis > 0 ? round2((marketBasis / totalPipelineBasis) * 100) : 0}% of pipeline basis).`
-          : `EXCEEDS Buy Box limit of ${buyBox.maxMarketConcentrationCount} deals in ${deal.market}.`,
-    },
-    {
-      dimension: "Asset Class Concentration",
-      label: deal.assetType.toUpperCase(),
-      currentCount: assetDeals.length,
-      limitCount: buyBox.maxAssetTypeConcentrationCount,
-      currentExposureDollars: Math.round(assetBasis),
-      limitExposurePct: 60,
-      withinLimit: assetDeals.length <= buyBox.maxAssetTypeConcentrationCount,
-      note:
-        assetDeals.length <= buyBox.maxAssetTypeConcentrationCount
-          ? `${assetDeals.length}/${buyBox.maxAssetTypeConcentrationCount} active ${deal.assetType} deals.`
-          : `EXCEEDS Buy Box limit of ${buyBox.maxAssetTypeConcentrationCount} ${deal.assetType} deals.`,
-    },
+    concentration("Market Concentration",deal.market,activePipeline.filter(d=>d.market.toLowerCase()===deal.market.toLowerCase()),buyBox.maxMarketConcentrationCount,35),
+    concentration("Asset Class Concentration",deal.assetType.toUpperCase(),activePipeline.filter(d=>d.assetType===deal.assetType),buyBox.maxAssetTypeConcentrationCount,60),
   ];
 
   // Rate freshness
@@ -1058,16 +985,18 @@ export function buildUnderwritingReport(params: {
     (t) => !documents.some((d) => d.docType === t),
   );
 
+  const coverage = 3 - missingDocs.length;
+  const canCompare = coverage >= 2 && reconciliation.some(r => r.severity !== "missing");
   const verificationItems = [
     {
       item: "Source Document Coverage (OM / Rent Roll / T-12)",
       status:
         missingDocs.length === 0
           ? ("verified" as const)
-          : documents.length > 0
+          : coverage > 0
             ? ("flagged" as const)
             : ("not_performed" as const),
-      source: `${documents.length}/3 uploaded`,
+      source: `${coverage}/3 uploaded`,
       note:
         missingDocs.length === 0
           ? "Full underwriting package ingested and parsed."
@@ -1076,26 +1005,26 @@ export function buildUnderwritingReport(params: {
     {
       item: "Cross-Document Reconciliation Sweep",
       status:
-        documents.length < 2
+        !canCompare
           ? ("not_performed" as const)
           : critReconCount === 0
             ? ("verified" as const)
             : ("flagged" as const),
       source: "OM vs. Rent Roll vs. T-12",
       note:
-        documents.length < 2
-          ? "Requires at least 2 parsed source documents."
+        !canCompare
+          ? "Requires matching fields from at least two different document types."
           : critReconCount === 0
             ? "All parsed figures tie within tolerance."
             : `${critReconCount} material variance(s) detected across source documents.`,
     },
     {
-      item: "7-Metric Computational Audit",
+      item: "Cash Flow Reconciliation",
       status: computationAudit.every((c) => c.passed)
         ? ("verified" as const)
         : ("flagged" as const),
-      source: "Independent DCF Recompute",
-      note: "PPU, Going-in Cap, YoC, DSCR, Debt Yield, CoC, and Exit Valuation independently audited.",
+      source: "Reported cash flows and financing",
+      note: "Checks sources and uses, operating income, returns and net sale proceeds against cash flows within rounding tolerance.",
     },
     {
       item: "Debt Sizing Binding Constraint",
@@ -1128,7 +1057,7 @@ export function buildUnderwritingReport(params: {
 
   // Dynamic model confidence score
   let modelConfidencePct = 62;
-  modelConfidencePct += documents.length * 10;
+  modelConfidencePct += coverage * 10;
   if (compsCount >= 3) modelConfidencePct += 8;
   if (Math.abs(rateFreshnessBps) <= 35) modelConfidencePct += 5;
   modelConfidencePct -= critReconCount * 10;
@@ -1329,18 +1258,18 @@ ${report.bidAnalysis.gates.map(g=>`| ${g.name} | ${g.threshold}${g.unit} | ${g.l
 ${report.verificationItems.map((v) => `- **[${v.status.toUpperCase()}] ${v.item}** (${v.source}): ${v.note}`).join("\n")}
 `;
 
-  const loiDraftMarkdown = !m.openingOffer ? `No LOI — ${report.bidAnalysis.reason || "Enter a positive asking price."}` : `# NON-BINDING LETTER OF INTENT (LOI)
+  const loiDraftMarkdown = !m.openingOffer ? "No LOI — no positive offer available." : `# NON-BINDING LETTER OF INTENT (LOI)
 **Date:** ${new Date(report.generatedAt).toLocaleDateString("en-US")}
 **Property:** ${deal.dealName} — ${deal.address}, ${deal.market} (${deal.assumptions.units} Units)
 **Broker / Seller Contact:** ${deal.brokerName || "Listing Broker"}
 
 ---
 
-1. **Purchase Price:** Purchaser proposes an opening purchase price of **$${m.openingOffer.toLocaleString()}** ($${Math.round(m.openingOffer / Math.max(1, deal.assumptions.units)).toLocaleString()}/unit), with authorized counter room up to a target of **$${m.targetOffer.toLocaleString()}** and a hard Investment Committee ceiling of **$${m.ceilingOffer.toLocaleString()}**.
+1. **Purchase Price:** Purchaser proposes a purchase price of **$${m.openingOffer.toLocaleString()}** ($${Math.round(m.openingOffer / Math.max(1, deal.assumptions.units)).toLocaleString()}/unit).
 2. **Earnest Money Deposit:** 1.5% of Purchase Price ($${Math.round(m.openingOffer * 0.015).toLocaleString()}) deposited in escrow within 3 business days of PSA execution, fully refundable during the Due Diligence Period.
 3. **Due Diligence Period:** 30 calendar days from receipt of complete Seller Deliverables (certified Rent Roll, trailing 24-month operating statements, tax bills, insurance loss runs, environmental Phase I, and ALTA survey).
 4. **Financing & Closing:** Closing within 30 days following expiration of the Due Diligence Period, with one 15-day extension option.
-5. **Key Contingencies:** Subject to physical inspection, satisfactory cross-document audit of trailing NOI ($${m.year1Noi.toLocaleString()} underwritten), property tax reassessment verification, and final Investment Committee approval.
+5. **Key Contingencies:** Subject to physical inspection, satisfactory cross-document audit of trailing NOI, property tax reassessment verification, and final Investment Committee approval.
 `;
 
   return {

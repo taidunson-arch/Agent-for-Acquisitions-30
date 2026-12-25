@@ -126,6 +126,7 @@ export * from './sensitivityCell';
 export * from './sensitivityMatrix';
 export * from './sourceRow';
 export * from './stageCount';
+export * from './storedAssumptions';
 export * from './strategyCandidate';
 export * from './strategyProjection';
 export * from './termsReport';

@@ -21,7 +21,7 @@ Institutional real estate development and acquisitions underwriting workbench up
 
 - `lib/api-spec/openapi.yaml` — OpenAPI contract (source of truth for endpoints and types)
 - `lib/db/src/schema/acquisitions.ts` — PostgreSQL schema (`buy_boxes`, `deals`, `deal_documents`, `deal_comps`, `dd_checklist_items`)
-- `artifacts/api-server/src/lib/underwritingEngine.ts` — Multi-year DCF, constraining debt sizing, LP/GP waterfall, scenarios, 2D sensitivity, reconciliation, 7-metric audit, IC Memo/LOI generator
+- `artifacts/api-server/src/lib/underwritingEngine.ts` — Multi-year DCF, constraining debt sizing, LP/GP waterfall, scenarios, 2D sensitivity, reconciliation, cash flow cross-checks, IC Memo/LOI generator
 - `artifacts/api-server/src/lib/documentParser.ts` — AI OM / Rent Roll / T-12 document extractor (`gpt-6.1-sol` via Replit AI Integrations with deterministic fallback)
 - `artifacts/api-server/src/lib/excelExport.ts` — 6-tab live-formula `.xlsx` underwriting workbook generator
 - `artifacts/api-server/src/routes/acquisitions.ts` — REST routes under `/api/*`
@@ -49,3 +49,7 @@ Every portfolio query and update must include inFirm, every insert must use owne
 The analyst submits a retained snapshot, the reviewer recommends or returns, and an approver approves or returns. Blocked files may be submitted for feedback but cannot advance. Closing requires a fresh approval and an approver session. Committee records prevent deal deletion. Case JSON preserves inputs, policy, computed outputs, and checks, not an executable copy of old software. Bump the model version for material engine changes. Keep prior snapshot shapes readable when changing the API.
 
 Run `pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/lib/committee/verifyWorkbook.ts <absolute-xlsx-path>` against the original A.CRE v2.5 model to verify the frozen cash flows and saved Excel results. The three Excel cases cover return math, not complete workbook equivalence. Two closed-form DCF deals test unfinanced and interest-only financing separately.
+
+### DCF 12.0 compatibility
+
+The corrected debt sizing and reconciliation rules change the case version. Open approvals signed on earlier versions require fresh submission, review and approval before closing. Historical snapshots retain their original inputs and results; do not rewrite them. A change in another deal's price updates displayed exposure but not a signature. The 35% market and 60% asset shares are advisory; buy-box count limits are binding and checked again at closing. The deal audit cross-checks rounded cash flows and financing; the committee's frozen Excel benchmarks are separate external references.

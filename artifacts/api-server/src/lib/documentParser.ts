@@ -17,41 +17,41 @@ export interface ParsedDocumentFields {
 function regexExtractNumber(text: string, patterns: RegExp[]): number | null {
   for (const re of patterns) {
     const match = text.match(re);
-    if (match?.[1]) {
-      const cleaned = match[1].replace(/[$,%\s,]/g, "");
-      const multiplier = /m(illion)?\b/i.test(match[0]) ? 1_000_000 : /k\b/i.test(match[0]) ? 1_000 : 1;
+    if (match?.[1] && /\d/.test(match[1])) {
+      const cleaned = match[1].replace(/[$,%\s]/g, "").replace(/(?:million|m|k)$/i, "");
+      const multiplier = /m(illion)?\b/i.test(match[1]) ? 1_000_000 : /k\b/i.test(match[1]) ? 1_000 : 1;
       const num = Number(cleaned) * multiplier;
-      if (Number.isFinite(num) && num > 0) return num;
+      if (Number.isFinite(num)) return num;
     }
   }
   return null;
 }
 
-function fallbackDeterministicParse(
+export function fallbackDeterministicParse(
   docType: "om" | "rent_roll" | "t12",
   rawContent: string,
 ): ParsedDocumentFields {
   const units = regexExtractNumber(rawContent, [
-    /(?:total\s+units|units|doors)\s*[:=\-]?\s*(\d{1,4})/i,
-    /(\d{2,4})\s*(?:units|doors|apartments)/i,
+    /(?:total\s+units|units|doors)\s*(?:[:=–—-]\s*)?(\d+(?:,\d{3})*)/i,
+    /\b(\d+(?:,\d{3})*)\s*(?:units|doors|apartments)\b/i,
   ]);
   const askingPrice = regexExtractNumber(rawContent, [
-    /(?:asking\s+price|purchase\s+price|pricing|price)\s*[:=\-]?\s*\$?([\d,.]+(?:\s*(?:m|million|k))?)/i,
+    /(?:asking\s+price|purchase\s+price|pricing|price)\s*(?:(?:[:=–—]|-(?=\s))\s*)?(-?\$?\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:million|m|k)\b)?)/i,
   ]);
   const inPlaceRent = regexExtractNumber(rawContent, [
-    /(?:in[- ]place\s+rent|current\s+rent|avg\s+rent|average\s+rent)\s*[:=\-]?\s*\$?([\d,]+(?:\.\d+)?)/i,
+    /(?:in[- ]place\s+rent|current\s+rent|avg\s+rent|average\s+rent)\s*(?:(?:[:=–—]|-(?=\s))\s*)?(-?\$?\d+(?:,\d{3})*(?:\.\d+)?)/i,
   ]);
   const marketRent = regexExtractNumber(rawContent, [
-    /(?:market\s+rent|pro\s*forma\s+rent|stabilized\s+rent)\s*[:=\-]?\s*\$?([\d,]+(?:\.\d+)?)/i,
+    /(?:market\s+rent|pro\s*forma\s+rent|stabilized\s+rent)\s*(?:(?:[:=–—]|-(?=\s))\s*)?(-?\$?\d+(?:,\d{3})*(?:\.\d+)?)/i,
   ]);
   const trailingNoi = regexExtractNumber(rawContent, [
-    /(?:trailing\s+noi|t-?12\s+noi|net\s+operating\s+income|noi)\s*[:=\-]?\s*\$?([\d,.]+(?:\s*(?:m|million|k))?)/i,
+    /(?:trailing\s+noi|t-?12\s+noi|net\s+operating\s+income|noi)\s*(?:(?:[:=–—]|-(?=\s))\s*)?(-?\$?\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:million|m|k)\b)?)/i,
   ]);
   const opexRatioPct = regexExtractNumber(rawContent, [
-    /(?:opex\s+ratio|expense\s+ratio|operating\s+expense\s*%)\s*[:=\-]?\s*([\d.]+)\s*%?/i,
+    /(?:opex\s+ratio|expense\s+ratio|operating\s+expense\s*%)\s*(?:[:=–—-]\s*)?(-?\d+(?:\.\d+)?)\s*%?/i,
   ]);
   const vacancyPct = regexExtractNumber(rawContent, [
-    /(?:vacancy|physical\s+vacancy|economic\s+vacancy)\s*[:=\-]?\s*([\d.]+)\s*%?/i,
+    /(?:vacancy|physical\s+vacancy|economic\s+vacancy)\s*(?:[:=–—-]\s*)?(-?\d+(?:\.\d+)?)\s*%?/i,
   ]);
 
   const redFlags: string[] = [];
@@ -67,7 +67,7 @@ function fallbackDeterministicParse(
 
   return {
     parsedByAi: false,
-    extractedUnits: units ? Math.round(units) : null,
+    extractedUnits: units,
     extractedAskingPrice: askingPrice,
     extractedInPlaceRent: inPlaceRent,
     extractedMarketRent: marketRent,
@@ -135,7 +135,7 @@ Never invent numbers that are not supported by the document text. Use null for m
       parsedByAi: true,
       extractedUnits:
         toNum(parsed.extractedUnits) != null
-          ? Math.round(toNum(parsed.extractedUnits)!)
+          ? toNum(parsed.extractedUnits)!
           : null,
       extractedAskingPrice: toNum(parsed.extractedAskingPrice),
       extractedInPlaceRent: toNum(parsed.extractedInPlaceRent),

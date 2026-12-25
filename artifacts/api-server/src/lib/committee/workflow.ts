@@ -1,11 +1,11 @@
 import type { CommitteeEvent, CommitteeCase } from "@workspace/api-zod";
 import { createHash } from "node:crypto";
-export const version = "ACQ 4.0 · DCF 11.1";
+export const version = "ACQ 4.0 · DCF 12.0";
 export function fingerprint(file: Omit<CommitteeCase, "revision">) {
   const { deal, ...rest } = file;
   const { stage, report, ...inputs } = deal;
-  const { generatedAt, ...results } = report;
-  // JSONB does not preserve key order. Exclude only volatile output time and the workflow stage.
+  const { generatedAt, portfolioChecks, ...results } = report;
+  // JSONB does not preserve key order. Exclude live exposure; binding policy failures remain in blocks.
   const canonical = JSON.stringify({ ...rest, inputs, results }, (_, v) =>
     v && typeof v === "object" && !Array.isArray(v)
       ? Object.fromEntries(

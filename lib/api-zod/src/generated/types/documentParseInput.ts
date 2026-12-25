@@ -11,7 +11,10 @@ export interface DocumentParseInput {
   docType: DocumentParseInputDocType;
   /** @minLength 1 */
   fileName: string;
-  /** @minLength 10 */
+  /**
+     * @minLength 10
+     * @maxLength 1500000
+     */
   rawContent: string;
   applyToAssumptions?: boolean;
 }

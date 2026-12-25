@@ -1,7 +1,7 @@
 // Integration test: real routes under two disposable principal contexts. No production HTTP auth changes.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import crypto, { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import express from "express";
 import { inArray, eq } from "drizzle-orm";
@@ -60,7 +60,7 @@ const sample = {
     hurdle2LpSplitPct: 70,
   },
 };
-test("firm isolation, lifecycle, activity and transaction rollback", async () => {
+test("firm isolation, lifecycle, activity and transaction rollback", async (t) => {
   const firms = ["test-" + randomUUID(), "test-" + randomUUID()];
   const [one, two] = firms;
   const servers = [] as ReturnType<ReturnType<typeof express>["listen"]>[];
@@ -74,6 +74,11 @@ test("firm isolation, lifecycle, activity and transaction rollback", async () =>
       ),
     );
     app.use(access, acquisitions);
+    app.use(((err, _req, res, next) => {
+      if (err.cause?.code === "23505")
+        res.status(500).json({ error: "duplicate test key" });
+      else next(err);
+    }) satisfies express.ErrorRequestHandler);
     const server = app.listen(0, "127.0.0.1");
     servers.push(server);
     await once(server, "listening");
@@ -102,31 +107,27 @@ test("firm isolation, lifecycle, activity and transaction rollback", async () =>
       as(one, "viewer"),
       as(one, "analyst"),
     ]);
-    await db
-      .insert(members)
-      .values(
-        firms.map((firm) => ({
-          id: randomUUID(),
-          userId: firm + "admin",
-          firm,
-          email: firm + "@example.test",
-          role: "admin",
-        })),
-      );
+    await db.insert(members).values(
+      firms.map((firm) => ({
+        id: randomUUID(),
+        userId: firm + "admin",
+        firm,
+        email: firm + "@example.test",
+        role: "admin",
+      })),
+    );
     const x = await a("/deals", "POST", sample, 201);
     assert.equal(x.report.metrics.year1Noi, 90000);
     const docId = randomUUID();
-    await db
-      .insert(dealDocumentsTable)
-      .values({
-        id: docId,
-        firm: one,
-        dealId: x.id,
-        docType: "om",
-        fileName: "test.txt",
-        rawContent: "synthetic",
-        summary: "test",
-      });
+    await db.insert(dealDocumentsTable).values({
+      id: docId,
+      firm: one,
+      dealId: x.id,
+      docType: "om",
+      fileName: "test.txt",
+      rawContent: "synthetic",
+      summary: "test",
+    });
     assert.equal((await a("/deals/" + x.id)).documents.length, 1);
     assert.equal((await viewer("/deals")).length, 1);
     await viewer("/deals/" + x.id, "GET", undefined, 403);
@@ -193,6 +194,177 @@ test("firm isolation, lifecycle, activity and transaction rollback", async () =>
     assert(
       !ops.activity.some((e: { actor: string }) => e.actor.startsWith(two)),
     );
+    // Force a real unique-key violation on the second checklist row, after the
+    // deal insert. A partial save would show up in the subsequent list.
+    const collision = randomUUID();
+    const ids = t.mock.method(crypto, "randomUUID", () => collision);
+    try {
+      const failure = await a("/deals", "POST", sample, 500);
+      assert.equal(failure.error, "duplicate test key");
+      assert.ok(ids.mock.callCount() >= 4);
+    } finally {
+      ids.mock.restore();
+    }
+    assert.deepEqual(
+      (await a("/deals")).map((row: { id: string }) => row.id),
+      [x.id],
+    );
+    // Reject malformed values at every modeling boundary without persisting edits.
+    const badInputs = [
+      { vacancyPct: 250 },
+      { currentRent: -500 },
+      { exitCapPct: -3 },
+      { vacancyPct: 90, concessionsPct: 11 },
+      { holdYears: 11 },
+      { ltcPct: 100 },
+    ];
+    for (const invalid of badInputs) {
+      const assumptions = { ...sample.assumptions, ...invalid };
+      await a("/deals", "POST", { ...sample, assumptions }, 400);
+      await a("/deals/" + x.id, "PATCH", { assumptions }, 400);
+      await a(
+        "/deals/" + x.id + "/underwrite",
+        "POST",
+        { assumptionsOverride: assumptions },
+        400,
+      );
+    }
+    assert.deepEqual(
+      (await a("/deals/" + x.id)).assumptions,
+      before.assumptions,
+    );
+    assert.equal((await a("/deals")).length, 1);
+    assert.equal(x.checklist.length, 3);
+    assert.match(x.id, /^deal-[a-f0-9-]{36}$/);
+    const config = {
+      name: "Default",
+      versionTag: "test",
+      strategy: "value_add",
+      minLeveredIrrPct: 15,
+      minEquityMultiple: 1.8,
+      minDevSpreadBps: 125,
+      minDscr: 1.25,
+      maxLtcPct: 70,
+      isDefault: true,
+      maxMarketConcentrationCount: 2,
+    };
+    const boxes = await Promise.all(
+      ["A", "B"].map((name) =>
+        a("/buy-boxes", "POST", { ...config, name }, 201),
+      ),
+    );
+    const defaults = async () =>
+      (await a("/buy-boxes")).filter(
+        (v: { isDefault: boolean }) => v.isDefault,
+      );
+    const prior = await defaults();
+    assert.equal(prior.length, 1);
+    await a("/buy-boxes/missing", "PATCH", { isDefault: true }, 404);
+    assert.deepEqual(await defaults(), prior);
+    await Promise.all(
+      boxes.map((v) => a("/buy-boxes/" + v.id, "PATCH", { isDefault: true })),
+    );
+    assert.equal((await defaults()).length, 1);
+    const documents = ["om", "rent_roll", "t12"].map((docType) => ({
+      docType,
+      fileName: docType + ".txt",
+      summary: "Synthetic benchmark",
+      redFlags: [],
+      parsedByAi: false,
+      extractedUnits: 10,
+      extractedInPlaceRent: 1000,
+      extractedMarketRent: 1250,
+      extractedTrailingNoi: 90000,
+      leases: [],
+      costs: [],
+    }));
+    const proposal = {
+      ...sample,
+      buyBoxId: boxes[0].id,
+      assumptions: {
+        ...sample.assumptions,
+        askingPrice: 600000,
+        marketRent: 1250,
+      },
+    };
+    const commit = (deal: typeof proposal, docs: unknown[], status = 200) =>
+      analyst(
+        "/intake/commit",
+        "POST",
+        { deal, documents: docs, requests: [] },
+        status,
+      );
+    await commit(
+      proposal,
+      [{ ...documents[0], extractedVacancyPct: 250 }],
+      400,
+    );
+    await commit(
+      {
+        ...proposal,
+        assumptions: { ...proposal.assumptions, currentRent: -1 },
+      },
+      documents,
+      400,
+    );
+    const subject = await commit(proposal, documents);
+    const other = await analyst(
+      "/deals",
+      "POST",
+      { ...sample, market: "Tampa", assetType: "retail" },
+      201,
+    );
+    const reviewer = await as(one, "reviewer"),
+      approver = await as(one, "approver");
+    const ic = "/committee/" + subject.id,
+      root = "/deals/" + subject.id;
+    async function approve() {
+      const file = await analyst(ic);
+      assert.deepEqual(file.current.blocks, []);
+      let last = file.events[0]?.id ?? "";
+      for (const [user, action] of [
+        [analyst, "submit"],
+        [reviewer, "review"],
+        [approver, "approve"],
+      ] as const) {
+        const event = await user(ic, "POST", {
+          revision: file.current.revision,
+          action,
+          last,
+          note: "Synthetic test",
+        });
+        last = event.id;
+      }
+      return file.current.revision;
+    }
+    const original = await approve();
+    await analyst("/deals/" + other.id, "PATCH", {
+      assumptions: { ...sample.assumptions, askingPrice: 5000000 },
+    });
+    assert.equal((await analyst(ic)).current.revision, original);
+    assert.equal((await analyst(root)).stage, "ic_approved");
+    await analyst("/deals/" + other.id, "PATCH", { market: sample.market });
+    assert.ok(
+      (await analyst(ic)).current.blocks.some((v: string) =>
+        v.includes("deal count"),
+      ),
+    );
+    await approver(root, "PATCH", { stage: "closed" }, 403);
+    await analyst("/deals/" + other.id, "PATCH", { market: "Tampa" });
+    await analyst(root, "PATCH", {
+      assumptions: { ...proposal.assumptions, askingPrice: 599000 },
+    });
+    await approver(root, "PATCH", { stage: "closed" }, 403);
+    const revised = await approve();
+    assert.notEqual(revised, original);
+    await analyst("/deals/" + other.id, "PATCH", {
+      assumptions: { ...sample.assumptions, askingPrice: 420000 },
+    });
+    assert.equal(
+      (await approver(root, "PATCH", { stage: "closed" })).stage,
+      "closed",
+    );
+    assert.equal((await analyst(ic)).archive.length, 2);
   } finally {
     await Promise.all(
       servers.map((s) => new Promise<void>((r) => s.close(() => r()))),
