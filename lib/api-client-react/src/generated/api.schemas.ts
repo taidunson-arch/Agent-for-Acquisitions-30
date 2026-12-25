@@ -138,6 +138,26 @@ export interface DealAssumptions {
   ioMonths: number;
   minDscr: number;
   minDebtYieldPct: number;
+  /**
+     * @minimum 0
+     * @maximum 200
+     */
+  bidIrrPct?: number;
+  /**
+     * @minimum 1
+     * @maximum 100
+     */
+  bidMultiple?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  bidDscr?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  bidDebtYieldPct?: number;
   lpEquitySplitPct: number;
   prefReturnPct: number;
   hurdle1IrrPct: number;
@@ -408,6 +428,26 @@ export interface ScoreBreakdown {
   total: number;
 }
 
+export type BidAnalysisGatesItem = {
+  name: string;
+  unit: string;
+  threshold: number;
+  /** @nullable */
+  limit: number | null;
+  /** @nullable */
+  atBid: number | null;
+  year: number;
+};
+
+export interface BidAnalysis {
+  binding: string;
+  reason: string;
+  maxLtcPct: number;
+  loan: number;
+  equity: number;
+  gates: BidAnalysisGatesItem[];
+}
+
 export interface UnderwritingReport {
   refNo: string;
   generatedAt: string;
@@ -415,6 +455,7 @@ export interface UnderwritingReport {
   buyBoxName: string;
   verdict: Verdict;
   verdictLine: string;
+  bidAnalysis: BidAnalysis;
   scores: ScoreBreakdown;
   modelConfidencePct: number;
   metrics: UnderwritingMetrics;

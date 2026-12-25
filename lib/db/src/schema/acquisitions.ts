@@ -36,6 +36,10 @@ export interface DealAssumptionsRecord {
   ioMonths: number;
   minDscr: number;
   minDebtYieldPct: number;
+  bidIrrPct?: number;
+  bidMultiple?: number;
+  bidDscr?: number;
+  bidDebtYieldPct?: number;
   lpEquitySplitPct: number;
   prefReturnPct: number;
   hurdle1IrrPct: number;

@@ -9,7 +9,7 @@ export async function buildExcelUnderwritingModel(
   report: ReportType,
 ): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Agent for Acquisitions 3.0";
+  wb.creator = "Agent for Acquisitions 4.0";
   wb.created = new Date();
 
   const headerFill: ExcelJS.Fill = {
@@ -44,7 +44,7 @@ export async function buildExcelUnderwritingModel(
 
   s1.mergeCells("A1:E1");
   const titleCell = s1.getCell("A1");
-  titleCell.value = `ACQ/3.0 INSTITUTIONAL UNDERWRITING MODEL — ${deal.dealName.toUpperCase()}`;
+  titleCell.value = `ACQ/4.0 INSTITUTIONAL UNDERWRITING MODEL — ${deal.dealName.toUpperCase()}`;
   titleCell.fill = headerFill;
   titleCell.font = { ...headerFont, size: 13 };
   s1.getRow(1).height = 28;
@@ -93,7 +93,9 @@ export async function buildExcelUnderwritingModel(
     ["Development Spread (YoC - Exit)", { formula: "E9-E10" } as unknown as number, pctFmt],
     ["Stabilized DSCR", m.stabilizedDscr, multFmt],
     ["Residual Land Value", m.residualLandValue, currencyFmt],
-    ["Target Offer Price", m.targetOffer, currencyFmt],
+    ["Target Offer Price", m.targetOffer || "No bid", currencyFmt],
+    ["Maximum Allowable Offer", m.ceilingOffer || "No bid", currencyFmt],
+    ["Binding hurdle", report.bidAnalysis.binding],
   ];
 
   leftRows.forEach(([label, val, fmt], idx) => {
@@ -117,6 +119,22 @@ export async function buildExcelUnderwritingModel(
       s1.getCell(`E${rowNum}`).font = { bold: true };
     }
   });
+
+  const bid = report.bidAnalysis;
+  const sheet = wb.addWorksheet("Maximum Bid");
+  sheet.columns = [32, 23, 26, 22, 18].map(width=>({width}));
+  sheet.addRow(["Reverse underwriting", "Minimum", "Price limit", "At maximum bid", "Weakest year"]).font={bold:true};
+  for (const g of bid.gates) {
+    const row=sheet.addRow([g.name, `${g.threshold}${g.unit}`,g.limit===null?"Not binding":g.limit||"No bid",g.atBid===null?"N/A":`${g.atBid}${g.unit}`,g.year||"—"]);
+    row.getCell(3).numFmt=currencyFmt;
+    if (g.limit===m.ceilingOffer) row.font={bold:true};
+  }
+  sheet.addRow([]);
+  for (const [label,value] of [["Maximum allowable offer",m.ceilingOffer],["Target",m.targetOffer],["Opening",m.openingOffer],["Loan at maximum",bid.loan],["Initial equity at maximum",bid.equity]] as const) {
+    sheet.addRow([label,m.ceilingOffer?value:"No bid"]).getCell(2).numFmt=currencyFmt;
+  }
+  sheet.addRow(["Binding hurdle",bid.binding]);
+  sheet.addRow([bid.reason || "Snapshot of saved assumptions. Re-run in ACQ after changes. Coverage tests use every modeled year."]);
 
   // ── TAB 2: Multi-Year DCF Pro Forma (with Live Formulas) ─────────────
   const s2 = wb.addWorksheet("Multi-Year DCF");

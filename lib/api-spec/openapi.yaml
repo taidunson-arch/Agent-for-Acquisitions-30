@@ -587,6 +587,10 @@ components:
         ioMonths: { type: integer }
         minDscr: { type: number }
         minDebtYieldPct: { type: number }
+        bidIrrPct: { type: number, minimum: 0, maximum: 200 }
+        bidMultiple: { type: number, minimum: 1, maximum: 100 }
+        bidDscr: { type: number, minimum: 0, maximum: 100 }
+        bidDebtYieldPct: { type: number, minimum: 0, maximum: 100 }
         lpEquitySplitPct: { type: number }
         prefReturnPct: { type: number }
         hurdle1IrrPct: { type: number }
@@ -943,6 +947,28 @@ components:
         basisSpreadScore: { type: integer }
         total: { type: integer }
 
+    BidAnalysis:
+      type: object
+      required: [binding, loan, equity, gates, reason, maxLtcPct]
+      properties:
+        binding: { type: string }
+        reason: { type: string }
+        maxLtcPct: { type: number }
+        loan: { type: number }
+        equity: { type: number }
+        gates:
+          type: array
+          items:
+            type: object
+            required: [name, unit, threshold, limit, atBid, year]
+            properties:
+              name: { type: string }
+              unit: { type: string }
+              threshold: { type: number }
+              limit: { type: [number, 'null'] }
+              atBid: { type: [number, 'null'] }
+              year: { type: integer }
+
     UnderwritingReport:
       type: object
       required:
@@ -952,6 +978,7 @@ components:
         - buyBoxName
         - verdict
         - verdictLine
+        - bidAnalysis
         - scores
         - modelConfidencePct
         - metrics
@@ -976,6 +1003,7 @@ components:
         buyBoxName: { type: string }
         verdict: { $ref: "#/components/schemas/Verdict" }
         verdictLine: { type: string }
+        bidAnalysis: { $ref: "#/components/schemas/BidAnalysis" }
         scores: { $ref: "#/components/schemas/ScoreBreakdown" }
         modelConfidencePct: { type: integer }
         metrics: { $ref: "#/components/schemas/UnderwritingMetrics" }

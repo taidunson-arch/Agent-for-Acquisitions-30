@@ -1,3 +1,4 @@
+import { reverseUnderwrite } from "./reverseUnderwriting";
 import type {
   BuyBoxRow,
   DealAssumptionsRecord,
@@ -225,7 +226,7 @@ export interface CoreDcfOutput {
   };
 }
 
-export function runCoreDcf(
+export function projectDcf(
   a: DealAssumptionsRecord,
   strategy: string,
   overrides?: {
@@ -233,7 +234,7 @@ export function runCoreDcf(
     exitCapDeltaPct?: number;
     hardCostDeltaPct?: number;
   },
-): CoreDcfOutput {
+) {
   const holdYears = clamp(Math.round(a.holdYears || 5), 3, 10);
   const units = Math.max(1, Math.round(a.units || 1));
   const closingCosts = (a.askingPrice * a.closingCostPct) / 100;
@@ -305,7 +306,7 @@ export function runCoreDcf(
     name: "LTC Constraint",
     amount: ltcConstrainedLoan,
   };
-  const seniorLoan = Math.max(0, Math.round(binding.amount));
+  const seniorLoan = a.ltcPct <= 0 || a.maxLtvPct <= 0 ? 0 : Math.max(0, Math.floor(binding.amount + 1e-8));
   const totalEquity = Math.max(1, totalDevelopmentCost - seniorLoan);
 
   const ioAnnualDebtService = (seniorLoan * a.ratePct) / 100;
@@ -313,6 +314,7 @@ export function runCoreDcf(
     monthlyPayment(seniorLoan, a.ratePct, a.amortYears) * 12;
 
   // Multi-year cash flows
+  const annual: {noi:number; debtService:number}[] = [];
   const cashFlows: CoreDcfOutput["cashFlows"] = [];
   const unleveredSeries: number[] = [-totalDevelopmentCost];
   const leveredSeries: number[] = [-totalEquity];
@@ -392,6 +394,7 @@ export function runCoreDcf(
     unleveredSeries.push(totalUnleveredCf);
     leveredSeries.push(totalLeveredCf);
 
+    annual.push({noi,debtService});
     cashFlows.push({
       year: yr,
       pgi: Math.round(pgi),
@@ -412,12 +415,33 @@ export function runCoreDcf(
     });
   }
 
+  return { annual, holdYears, closingCosts, hardCosts, softCosts, contingency, totalDevelopmentCost,
+    exitCapPct, stabilizedNoi, y1Pgi, y1Opex, y1Capex, year1Noi, ltcConstrainedLoan,
+    valuationBasis, ltvConstrainedLoan, dscrConstrainedLoan, debtYieldConstrainedLoan,
+    binding, seniorLoan, totalEquity, ioAnnualDebtService, amortAnnualDebtService,
+    cashFlows, unleveredSeries, leveredSeries, totalOperatingCf, exitValuation };
+}
+
+export function runCoreDcf(
+  a: DealAssumptionsRecord,
+  strategy: string,
+  overrides?: {
+    rentGrowthDeltaPct?: number;
+    exitCapDeltaPct?: number;
+    hardCostDeltaPct?: number;
+  },
+): CoreDcfOutput {
+  const { holdYears, closingCosts, hardCosts, softCosts, contingency, totalDevelopmentCost,
+    exitCapPct, stabilizedNoi, y1Pgi, y1Opex, y1Capex, year1Noi, ltcConstrainedLoan,
+    valuationBasis, ltvConstrainedLoan, dscrConstrainedLoan, debtYieldConstrainedLoan,
+    binding, seniorLoan, totalEquity, ioAnnualDebtService, amortAnnualDebtService,
+    cashFlows, unleveredSeries, leveredSeries, totalOperatingCf, exitValuation } = projectDcf(a,strategy,overrides);
   const unleveredIrrPct = calculateIrrPct(unleveredSeries);
   const leveredIrrPct = calculateIrrPct(leveredSeries);
   const totalDistributions = leveredSeries
     .slice(1)
     .reduce((acc, v) => acc + Math.max(0, v), 0);
-  const equityMultiple = round2(totalDistributions / totalEquity);
+  const equityMultiple = round2(totalDistributions / leveredSeries.reduce((cost,cf)=>cost-Math.min(0,cf),0));
   const avgCocPct = round2((totalOperatingCf / holdYears / totalEquity) * 100);
   const year1CocPct = round2(
     ((cashFlows[0]?.cashFlowBeforeTax ?? 0) / totalEquity) * 100,
@@ -594,38 +618,19 @@ export function buildUnderwritingReport(params: {
   compsCount: number;
 }) {
   const { deal, buyBox, documents, allDeals, compsCount } = params;
-  const a = params.assumptionsOverride ?? deal.assumptions;
+  const requested = params.assumptionsOverride ?? deal.assumptions;
+  const a = {...requested, ltcPct: Math.min(requested.ltcPct,buyBox.maxLtcPct)};
   const units = Math.max(1, a.units);
   const sqft = Math.max(1, a.totalSqft || units * 900);
 
   const core = runCoreDcf(a, deal.strategy);
 
-  // Offer Strategy (based on Buy Box target YoC spread & DSCR-supported price)
-  const targetSpreadPct = Math.max(0.5, buyBox.minDevSpreadBps / 100);
-  const targetYocForOffer = (a.exitCapPct + targetSpreadPct) / 100;
-  const maxSupportableCostForBuyBox =
-    targetYocForOffer > 0 ? core.stabilizedNoi / targetYocForOffer : core.totalDevelopmentCost;
-  const nonLandCosts =
-    core.closingCosts + core.hardCosts + core.softCosts + core.contingency;
-  const buyBoxImpliedPrice = Math.max(0, maxSupportableCostForBuyBox - nonLandCosts);
-  const dscrImpliedTotalCost =
-    a.ltcPct > 0 ? core.debtSizing.dscrConstrainedLoan / (a.ltcPct / 100) : core.totalDevelopmentCost;
-  const dscrImpliedPrice = Math.max(0, dscrImpliedTotalCost - nonLandCosts);
-
-  const supportedOffer = Math.round(
-    Math.max(
-      a.askingPrice * 0.65,
-      Math.min(
-        buyBoxImpliedPrice > 0 ? buyBoxImpliedPrice : a.askingPrice,
-        dscrImpliedPrice > 0 ? dscrImpliedPrice : a.askingPrice,
-      ),
-    ),
-  );
-  const ceilingOffer = Math.round(
-    Math.max(supportedOffer, buyBoxImpliedPrice, a.askingPrice * 0.8),
-  );
-  const targetOffer = Math.round(Math.min(ceilingOffer, supportedOffer));
-  const openingOffer = Math.round(targetOffer * 0.93);
+  const { ceiling: ceilingOffer, bidAnalysis } = reverseUnderwrite(a, buyBox,
+    price => projectDcf({...a, askingPrice: price}, deal.strategy), calculateIrrPct);
+  const supportedOffer = ceilingOffer;
+  // Negotiating policy, not valuation: never target more than the seller asks.
+  const targetOffer = Math.max(0, Math.floor(Math.min(a.askingPrice,ceilingOffer * 0.95)));
+  const openingOffer = Math.floor(targetOffer * 0.93);
   const spreadDollars = ceilingOffer - a.askingPrice;
   const spreadPct = round2(
     a.askingPrice > 0 ? (spreadDollars / a.askingPrice) * 100 : 0,
@@ -638,7 +643,7 @@ export function buildUnderwritingReport(params: {
   const devSpreadScore = Math.round(
     clamp(((core.devSpreadBps - (buyBox.minDevSpreadBps - 125)) / 200) * 100, 0, 100),
   );
-  const dscrScore = Math.round(
+  const dscrScore = core.seniorLoan === 0 ? 100 : Math.round(
     clamp(((core.stabilizedDscr - (buyBox.minDscr - 0.35)) / 0.55) * 100, 0, 100),
   );
   const valueCreationPct =
@@ -670,15 +675,16 @@ export function buildUnderwritingReport(params: {
 
   let verdict: "STRONG ADVANTAGE" | "NEGOTIATE" | "PASS" = "NEGOTIATE";
   if (
+    !ceilingOffer || a.askingPrice <= 0 ||
     core.leveredIrrPct < buyBox.minLeveredIrrPct - 4 ||
-    core.stabilizedDscr < 1.05 ||
+    (core.seniorLoan > 0 && core.stabilizedDscr < 1.05) ||
     total < buyBox.negotiateScore
   ) {
     verdict = "PASS";
   } else if (
     total >= buyBox.strongAdvantageScore &&
     core.leveredIrrPct >= buyBox.minLeveredIrrPct &&
-    core.stabilizedDscr >= buyBox.minDscr &&
+    (core.seniorLoan === 0 || core.stabilizedDscr >= buyBox.minDscr) &&
     failedLimits.length === 0
   ) {
     verdict = "STRONG ADVANTAGE";
@@ -688,11 +694,11 @@ export function buildUnderwritingReport(params: {
     verdict === "STRONG ADVANTAGE"
       ? `Clears ${buyBox.name} hurdles (${core.leveredIrrPct.toFixed(1)}% levered IRR, ${core.equityMultiple.toFixed(2)}x EMx, +${core.devSpreadBps} bps YoC spread). Advance to LOI and lock agency rate.`
       : verdict === "NEGOTIATE"
-        ? `Workable at a retraded basis. Target $${(targetOffer / 1e6).toFixed(2)}M (${Math.abs(spreadPct).toFixed(1)}% ${spreadPct >= 0 ? "below ceiling" : "below ask"}) to clear the ${buyBox.minLeveredIrrPct}% IRR gate.`
+        ? `Workable at a retraded basis. Target $${(targetOffer / 1e6).toFixed(2)}M within the ${bidAnalysis.binding} limit.`
         : `Fails ${buyBox.name} return or coverage gates (${core.leveredIrrPct.toFixed(1)}% IRR, ${core.stabilizedDscr.toFixed(2)}x DSCR). Pass and track for reprice.`;
 
   const limitNote = `Not eligible for Strong Advantage: ${failedLimits.join("; ")}.`;
-  const verdictLine =
+  const verdictLine = !ceilingOffer ? `No bid. ${bidAnalysis.reason}` : a.askingPrice <= 0 ? 'Enter a positive asking price to evaluate a bid.' :
     failedLimits.length === 0
       ? baseVerdictLine
       : verdict === "PASS"
@@ -1151,11 +1157,12 @@ export function buildUnderwritingReport(params: {
   const narrative = [
     `${deal.dealName} (${deal.address}, ${deal.market}) is modeled as a ${units}-unit ${deal.strategy.replace(/_/g, " ")} ${deal.assetType} execution with a total development cost of $${(core.totalDevelopmentCost / 1e6).toFixed(2)}M ($${Math.round(costPerUnit).toLocaleString()}/unit, $${costPerSqft.toFixed(0)}/SF). Under the ${buyBox.name} (${buyBox.versionTag}) buy box, the deal scores ${total}/100 with a verdict of ${verdict}.`,
     `Over a ${a.holdYears}-year hold at ${a.rentGrowthPct.toFixed(1)}% annual rent growth and a ${a.exitCapPct.toFixed(2)}% exit cap, the asset projects ${core.stabilizedYocPct.toFixed(2)}% Stabilized Yield-on-Cost (+${core.devSpreadBps} bps spread to exit), ${core.unleveredIrrPct.toFixed(1)}% Unlevered IRR, ${core.leveredIrrPct.toFixed(1)}% Levered IRR, and ${core.equityMultiple.toFixed(2)}x Equity Multiple. Senior debt is constrained by ${core.debtSizing.bindingConstraint} at $${(core.seniorLoan / 1e6).toFixed(2)}M (${core.debtSizing.actualLtcPct}% LTC, ${core.debtSizing.stabilizedDscr.toFixed(2)}x stabilized DSCR, ${core.debtSizing.stabilizedDebtYieldPct.toFixed(1)}% Debt Yield).`,
-    `Equity capitalization requires $${(core.totalEquity / 1e6).toFixed(2)}M (${a.lpEquitySplitPct}% LP / ${100 - a.lpEquitySplitPct}% GP), generating ${core.waterfall.lpIrrPct.toFixed(1)}% net LP IRR (${core.waterfall.lpEquityMultiple.toFixed(2)}x EMx) and ${core.waterfall.gpIrrPct.toFixed(1)}% GP IRR with $${(core.waterfall.gpPromoteDollars / 1e6).toFixed(2)}M in sponsor promote. Recommended negotiation band: open at $${(openingOffer / 1e6).toFixed(2)}M, target $${(targetOffer / 1e6).toFixed(2)}M, hard walk-away ceiling $${(ceilingOffer / 1e6).toFixed(2)}M.`,
+    `Equity capitalization requires $${(core.totalEquity / 1e6).toFixed(2)}M (${a.lpEquitySplitPct}% LP / ${100 - a.lpEquitySplitPct}% GP), generating ${core.waterfall.lpIrrPct.toFixed(1)}% net LP IRR (${core.waterfall.lpEquityMultiple.toFixed(2)}x EMx) and ${core.waterfall.gpIrrPct.toFixed(1)}% GP IRR with $${(core.waterfall.gpPromoteDollars / 1e6).toFixed(2)}M in sponsor promote. ${targetOffer ? `Opening $${openingOffer.toLocaleString("en-US")}, target $${targetOffer.toLocaleString("en-US")}, maximum allowable offer $${ceilingOffer.toLocaleString("en-US")} (${bidAnalysis.binding}).` : `No bid. ${bidAnalysis.reason || 'Check the asking price.'}`}`,
   ];
 
   return {
-    refNo: `ACQ3-${deal.id.slice(0, 6).toUpperCase()}`,
+    bidAnalysis,
+    refNo: `ACQ4-${deal.id.slice(0, 6).toUpperCase()}`,
     generatedAt: new Date().toISOString(),
     buyBoxVersion: buyBox.versionTag,
     buyBoxName: buyBox.name,
@@ -1261,11 +1268,18 @@ ${report.narrative.map((p) => `${p}\n`).join("\n")}
 |---|---:|---:|---:|---:|---:|---:|
 ${report.scenarios.map((s) => `| ${s.name} | ${s.rentGrowthPct.toFixed(1)}% | ${s.exitCapPct.toFixed(2)}% | ${s.hardCostDeltaPct >= 0 ? "+" : ""}${s.hardCostDeltaPct}% | **${s.leveredIrrPct.toFixed(1)}%** | ${s.equityMultiple.toFixed(2)}x | ${s.devSpreadBps >= 0 ? "+" : ""}${s.devSpreadBps} bps |`).join("\n")}
 
-## 4. Verification & Risk Flags
+## 4. Reverse Underwriting
+${m.ceilingOffer ? `Maximum allowable offer: **$${m.ceilingOffer.toLocaleString("en-US")}** · Binding: ${report.bidAnalysis.binding}` : report.bidAnalysis.reason}
+
+| Constraint | Minimum | Price limit | At maximum bid |
+|---|---:|---:|---:|
+${report.bidAnalysis.gates.map(g=>`| ${g.name} | ${g.threshold}${g.unit} | ${g.limit===null?'Not binding':g.limit?'$'+g.limit.toLocaleString("en-US"):'No bid'} | ${g.atBid===null?'N/A':g.atBid+g.unit} |`).join("\n")}
+
+## 5. Verification & Risk Flags
 ${report.verificationItems.map((v) => `- **[${v.status.toUpperCase()}] ${v.item}** (${v.source}): ${v.note}`).join("\n")}
 `;
 
-  const loiDraftMarkdown = `# NON-BINDING LETTER OF INTENT (LOI)
+  const loiDraftMarkdown = !m.openingOffer ? `No LOI — ${report.bidAnalysis.reason || "Enter a positive asking price."}` : `# NON-BINDING LETTER OF INTENT (LOI)
 **Date:** ${new Date(report.generatedAt).toLocaleDateString("en-US")}
 **Property:** ${deal.dealName} — ${deal.address}, ${deal.market} (${deal.assumptions.units} Units)
 **Broker / Seller Contact:** ${deal.brokerName || "Listing Broker"}

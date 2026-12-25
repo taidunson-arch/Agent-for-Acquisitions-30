@@ -10,7 +10,7 @@ export function resolveEvidence(d: SavedDeal, mode: AnalystInput["mode"]) {
   if (mode !== "sources") {
     records.push(
       `Buy box · ${r.buyBoxVersion} · ${r.verdict}: ${r.verdictLine}`,
-      `Offer model · Ask ${dollars(d.assumptions.askingPrice)} · Target ${dollars(m.targetOffer)} · Ceiling ${dollars(m.ceilingOffer)}`,
+      r.bidAnalysis?.reason ? `No bid · ${r.bidAnalysis.reason}` : `Offer model · Binding: ${r.bidAnalysis?.binding} · Ask ${dollars(d.assumptions.askingPrice)} · Target ${dollars(m.targetOffer)} · Ceiling ${dollars(m.ceilingOffer)}`,
       `Base debt · ${debt.bindingConstraint} · Loan ${dollars(debt.bindingLoanAmount)} · Year one DSCR ${m.year1Dscr}x · Stabilized DSCR ${m.stabilizedDscr}x`,
     );
     for (const s of r.scenarios)

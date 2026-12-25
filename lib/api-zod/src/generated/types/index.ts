@@ -13,6 +13,8 @@ export * from './analystInputMode';
 export * from './analystReview';
 export * from './analystReviewFindingsItem';
 export * from './assetType';
+export * from './bidAnalysis';
+export * from './bidAnalysisGatesItem';
 export * from './buyBox';
 export * from './buyBoxInput';
 export * from './buyBoxUpdate';

@@ -1,6 +1,6 @@
-# Agent for Acquisitions 3.0 (ACQ/3.0)
+# Agent for Acquisitions 4.0 (ACQ/4.0)
 
-Institutional real estate development and acquisitions underwriting workbench upgraded from ACQ/2.0 with multi-year DCF, debt-sizing constraints, LP/GP promote waterfalls, AI OM/Rent Roll/T-12 parsing and cross-document reconciliation, Dealpath-style pipeline governance, versioned Buy Box presets, and live-formula Excel (.xlsx) and IC Memo/LOI exports.
+Institutional real estate development and acquisitions underwriting workbench upgraded from ACQ/2.0 with reverse underwriting, multi-year DCF, debt-sizing constraints, LP/GP promote waterfalls, AI OM/Rent Roll/T-12 parsing and cross-document reconciliation, Dealpath-style pipeline governance, versioned Buy Box presets, and live-formula Excel (.xlsx) and IC Memo/LOI exports.
 
 ## Run & Operate
 
@@ -23,7 +23,9 @@ Institutional real estate development and acquisitions underwriting workbench up
 - `lib/db/src/schema/acquisitions.ts` — PostgreSQL schema (`buy_boxes`, `deals`, `deal_documents`, `deal_comps`, `dd_checklist_items`)
 - `artifacts/api-server/src/lib/underwritingEngine.ts` — Multi-year DCF, constraining debt sizing, LP/GP waterfall, scenarios, 2D sensitivity, reconciliation, 7-metric audit, IC Memo/LOI generator
 - `artifacts/api-server/src/lib/documentParser.ts` — AI OM / Rent Roll / T-12 document extractor (`gpt-6.1-sol` via Replit AI Integrations with deterministic fallback)
-- `artifacts/api-server/src/lib/excelExport.ts` — 5-tab live-formula `.xlsx` underwriting workbook generator
+- `artifacts/api-server/src/lib/excelExport.ts` — 6-tab live-formula `.xlsx` underwriting workbook generator
 - `artifacts/api-server/src/routes/acquisitions.ts` — REST routes under `/api/*`
 - `artifacts/acquisitions-agent/src/pages/` — Command Center (`/`), Pipeline (`/pipeline`), Deal Workbench (`/deals/:id`), Compare (`/compare`), Buy Boxes (`/buy-boxes`)
 - `artifacts/ic-deck/` — Investment Committee slide deck for The Veranda at North Hills; figures are a static snapshot of the underwriting report (December 25, 2026) and do not update with the app
+
+- `artifacts/api-server/src/lib/reverseUnderwriting.ts` — maximum whole-dollar bid, based on the active buy box and optional stricter deal minimums. The ACQ/3.0 film and deck are historical snapshots, not current price outputs.

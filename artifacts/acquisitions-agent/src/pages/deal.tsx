@@ -1,3 +1,4 @@
+import { BidCalculator } from "@/components/bid-calculator";
 import { DealAnalyst } from "@/components/deal-analyst";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "wouter";
@@ -37,7 +38,7 @@ export default function DealPage() {
   const [pulse, setPulse] = useState(0);
   const init = useRef<string | null>(null);
 
-  useEffect(() => { if (deal && init.current !== deal.id) { init.current = deal.id; setA(deal.assumptions); } }, [deal]);
+  useEffect(() => { if (deal && init.current !== deal.id) { init.current = deal.id; setA(deal.assumptions); setPreview(null); } }, [deal]);
 
   if (isError) return <ErrorState title="Deal file unavailable" message="This deal may have been removed, or the underwriting service is unreachable." onRetry={() => refetch()} />;
   if (isLoading || !deal || !a) return (
@@ -48,12 +49,16 @@ export default function DealPage() {
   const dirty = JSON.stringify(a) !== JSON.stringify(deal.assumptions);
   const after = (msg: string) => { qc.invalidateQueries({ queryKey: getGetDealQueryKey(id) }); qc.invalidateQueries({ queryKey: getListDealsQueryKey() }); qc.invalidateQueries({ queryKey: getGetPortfolioSummaryQueryKey() }); setPulse((p) => p + 1); toast({ title: msg }); };
   const patch = (data: Parameters<typeof update.mutate>[0]["data"], msg: string) => update.mutate({ id, data }, { onSuccess: (d) => { qc.setQueryData(getGetDealQueryKey(id), d); setPreview(null); setA(d.assumptions); after(msg); }, onError: () => toast({ title: "Save failed", variant: "destructive" }) });
-  const runPreview = () => run.mutate({ id, data: { assumptionsOverride: a, buyBoxId: deal.buyBoxId ?? undefined } }, { onSuccess: (rep) => { setPreview(rep); setPulse((p) => p + 1); toast({ title: "Scenario run", description: `${rep.verdict} · IRR ${pct(rep.metrics.leveredIrrPct)} (unsaved)` }); } });
+  const busy = run.isPending || update.isPending;
+  const reset = () => { setA(deal.assumptions); setPreview(null); };
+  const change = (next:DealAssumptions) => { setPreview(null); setA(next); };
+  const save = () => patch({ assumptions: a }, "Saved · re-underwritten");
+  const runPreview = () => run.mutate({ id, data: { assumptionsOverride: a, buyBoxId: deal.buyBoxId ?? undefined } }, { onError: () => toast({title:"Could not calculate bid. Check the assumptions.",variant:"destructive"}), onSuccess: (rep) => { setPreview(rep); setPulse((p) => p + 1); toast({ title: "Scenario run", description: `${rep.verdict} · IRR ${pct(rep.metrics.leveredIrrPct)} (unsaved)` }); } });
   const excel = async () => {
     try {
       const res = await fetch(`${import.meta.env.BASE_URL.replace(/\/$/, "")}/api/deals/${id}/export/excel`, { credentials: "include" });
       if (!res.ok) throw new Error();
-      const b = await res.blob(); const u = URL.createObjectURL(b); const el = document.createElement("a"); el.href = u; el.download = `${deal.dealName.replace(/\s+/g, "_")}_ACQ3_Model.xlsx`; el.click(); URL.revokeObjectURL(u);
+      const b = await res.blob(); const u = URL.createObjectURL(b); const el = document.createElement("a"); el.href = u; el.download = `${deal.dealName.replace(/\s+/g, "_")}_ACQ4_Model.xlsx`; el.click(); URL.revokeObjectURL(u);
       toast({ title: "Model downloaded", description: "Live-formula workbook" });
     } catch { toast({ title: "Excel export failed", variant: "destructive" }); }
   };
@@ -67,29 +72,29 @@ export default function DealPage() {
           <h1 className="font-display text-3xl md:text-5xl leading-[0.96] mt-1" data-testid="text-deal-name">{deal.dealName}</h1>
           <div className="font-mono text-[11px] text-muted-foreground mt-1.5 uppercase tracking-wider">{deal.address}{deal.sponsorName ? ` · SPONSOR ${deal.sponsorName}` : ""}{deal.brokerName ? ` · BROKER ${deal.brokerName}` : ""}</div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <select data-testid="select-stage" className="field !w-auto font-mono text-xs" value={deal.stage} disabled={update.isPending} onChange={(e) => patch({ stage: e.target.value as DealStage }, `Moved to ${STAGE_LABEL[e.target.value]}`)}>
+        <div className="flex max-w-full flex-wrap items-center gap-2">
+          <select data-testid="select-stage" className="field !w-auto max-w-full font-mono text-xs" value={deal.stage} disabled={busy || dirty} onChange={(e) => patch({ stage: e.target.value as DealStage }, `Moved to ${STAGE_LABEL[e.target.value]}`)}>
             {STAGES.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}
           </select>
-          <select data-testid="select-buybox" className="field !w-auto font-mono text-xs" value={deal.buyBoxId ?? ""} disabled={update.isPending} onChange={(e) => patch({ buyBoxId: e.target.value || null }, "Buy box applied · re-underwritten")}>
+          <select data-testid="select-buybox" className="field !w-auto max-w-full font-mono text-xs" value={deal.buyBoxId ?? ""} disabled={busy || dirty} onChange={(e) => patch({ buyBoxId: e.target.value || null }, "Buy box applied · re-underwritten")}>
             <option value="">Default buy box</option>{boxes?.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.versionTag})</option>)}
           </select>
-          <Btn variant="line" onClick={() => setExportOpen(true)} data-testid="button-export-memo"><FileText className="h-3.5 w-3.5" />IC Memo / LOI</Btn>
-          <Btn variant="ink" onClick={excel} data-testid="button-export-excel"><FileSpreadsheet className="h-3.5 w-3.5" />Excel Model</Btn>
+          <Btn variant="line" onClick={() => setExportOpen(true)} disabled={dirty || busy} data-testid="button-export-memo"><FileText className="h-3.5 w-3.5" />IC Memo / LOI</Btn>
+          <Btn variant="ink" onClick={excel} disabled={dirty || busy} data-testid="button-export-excel"><FileSpreadsheet className="h-3.5 w-3.5" />Excel Model</Btn>
         </div>
       </div>
 
       {/* Stage Rail */}
       <div className="flex mt-3 mb-4 overflow-x-auto">
         {STAGES.filter((s) => s !== "passed").map((s, i, arr) => { const idx = arr.indexOf(deal.stage as (typeof arr)[number]); const on = deal.stage !== "passed" && i <= idx; return (
-          <button key={s} data-testid={`rail-stage-${s}`} onClick={() => patch({ stage: s }, `Moved to ${STAGE_LABEL[s]}`)} className={cn("flex-1 min-w-[90px] text-left py-1.5 px-2 border-t-[3px] text-[10px] font-mono uppercase tracking-[0.14em] transition-colors", on ? "border-gold text-foreground font-semibold" : "border-border text-muted-foreground hover:border-ink/50")}>{String(i + 1).padStart(2, "0")} {STAGE_LABEL[s]}</button>); })}
+          <button key={s} data-testid={`rail-stage-${s}`} disabled={busy || dirty} onClick={() => patch({ stage: s }, `Moved to ${STAGE_LABEL[s]}`)} className={cn("flex-1 min-w-[90px] text-left py-1.5 px-2 border-t-[3px] text-[10px] font-mono uppercase tracking-[0.14em] transition-colors", on ? "border-gold text-foreground font-semibold" : "border-border text-muted-foreground hover:border-ink/50")}>{String(i + 1).padStart(2, "0")} {STAGE_LABEL[s]}</button>); })}
       </div>
 
       {/* Monarch Obsidian Verdict Standing Banner */}
       <div key={pulse} className={cn("obsidian-band px-5 py-4 mb-4 flex flex-wrap items-center justify-between gap-4", pulse > 0 && "flash")}>
         <div>
           <div className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-sidebar-foreground/60">
-            UNDERWRITING STANDING CONFIRMED {preview ? "· UNSAVED SCENARIO PREVIEW" : ""}
+            {preview ? "UNSAVED SCENARIO PREVIEW" : dirty ? "SAVED DEAL · RECALCULATE AFTER EDITS" : "UNDERWRITING STANDING CONFIRMED"}
           </div>
           <div data-testid="status-verdict" className={cn("font-display text-2xl md:text-3xl tracking-[0.04em] mt-0.5", r.verdict === "PASS" ? "text-red-400" : "text-gold")}>
             {r.verdict} — SCORE {r.scores.total} / 100
@@ -101,7 +106,7 @@ export default function DealPage() {
         <div className="flex items-center gap-6">
           <div className="text-right">
             <div className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-sidebar-foreground/55">TARGET OFFER</div>
-            <div className="num-display text-xl text-card mt-0.5">{usd(m.targetOffer)}</div>
+            <div className="num-display text-xl text-card mt-0.5">{m.targetOffer?usd(m.targetOffer):"No bid"}</div>
           </div>
           <div className="text-right border-l border-sidebar-border pl-6">
             <div className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-sidebar-foreground/55">LEVERED IRR</div>
@@ -123,6 +128,7 @@ export default function DealPage() {
 
       <p className="font-editorial text-[19px] italic mb-5 border-l-[3px] border-gold pl-4 text-foreground/90">“{r.verdictLine}”</p>
 
+      <BidCalculator report={r} values={a} box={boxes?.find(b=>b.versionTag===r.buyBoxVersion)} change={change} solve={runPreview} save={save} reset={reset} dirty={dirty} preview={!!preview} busy={busy} />
       <DealAnalyst key={JSON.stringify([id,deal.updatedAt,deal.documents,deal.checklist,deal.report.buyBoxVersion,deal.report.metrics])} id={id} unsaved={dirty || update.isPending} />
 
       <div className="grid lg:grid-cols-[290px_1fr] gap-5 items-start">
@@ -136,13 +142,13 @@ export default function DealPage() {
               <div key={g} className="py-2 border-b border-border last:border-0"><div className="eyebrow mb-1.5">{g}</div>
                 <div className="grid grid-cols-2 gap-x-2 gap-y-1.5">{fs.map(([k, l]) => (
                   <label key={k} className="block"><span className="text-[10px] text-muted-foreground">{l}</span>
-                    <input data-testid={`input-assumption-${k}`} type="number" step="any" value={a[k]} onChange={(e) => setA({ ...a, [k]: Number(e.target.value) })}
+                    <input data-testid={`input-assumption-${k}`} type="number" step="any" disabled={busy} value={a[k]} onChange={(e) => change({ ...a, [k]: Number(e.target.value) })}
                       className={cn("field num !py-1 !text-[12px]", a[k] !== deal.assumptions[k] && "!border-gold bg-gold/10")} /></label>))}</div></div>))}
           </div>
           <div className="p-3 border-t border-ink/80 grid grid-cols-3 gap-1.5 bg-muted/50">
-            <Btn variant="ghost" disabled={!dirty} onClick={() => { setA(deal.assumptions); setPreview(null); }} data-testid="button-reset"><RotateCcw className="h-3.5 w-3.5" /></Btn>
-            <Btn variant="line" disabled={run.isPending} onClick={runPreview} data-testid="button-run-scenario"><FlaskConical className="h-3.5 w-3.5" />{run.isPending ? "…" : "Test"}</Btn>
-            <Btn variant="ink" disabled={!dirty || update.isPending} onClick={() => patch({ assumptions: a }, "Saved · re-underwritten")} data-testid="button-save-assumptions"><Save className="h-3.5 w-3.5" />{update.isPending ? "…" : "Save"}</Btn>
+            <Btn variant="ghost" disabled={(!dirty && !preview)||busy} onClick={reset} data-testid="button-reset"><RotateCcw className="h-3.5 w-3.5" /></Btn>
+            <Btn variant="line" disabled={busy} onClick={runPreview} data-testid="button-run-scenario"><FlaskConical className="h-3.5 w-3.5" />{run.isPending ? "…" : "Test"}</Btn>
+            <Btn variant="ink" disabled={!dirty || busy} onClick={save} data-testid="button-save-assumptions"><Save className="h-3.5 w-3.5" />{update.isPending ? "…" : "Save"}</Btn>
           </div>
         </aside>
 

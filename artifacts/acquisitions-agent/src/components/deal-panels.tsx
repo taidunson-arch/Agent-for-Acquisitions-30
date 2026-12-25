@@ -36,10 +36,10 @@ export function VerdictPanel({ r }: { r: UnderwritingReport }) {
       </Section>
       <Section title="Offer strategy" kicker="Price ladder" className="xl:col-span-4">
         <div className="p-4 space-y-3">
-          {offers.map(([k, v]) => (
+          {!m.targetOffer ? <p className="text-signal">No bid · {r.bidAnalysis.reason || "Check asking price"}</p> : offers.map(([k, v]) => (
             <div key={k}><div className="flex justify-between items-baseline"><span className="eyebrow">{k}</span><span className="num text-lg">{usd(v)}</span></div><Bar value={v} max={max} tone={k === "Target" ? "signal" : "ink"} /></div>))}
           <div className="pt-3 border-t border-dashed border-border grid grid-cols-2 gap-3 text-[12px]">
-            <div><div className="eyebrow">Supported value</div><div className="num">{usd(m.supportedOffer)}</div></div>
+            <div><div className="eyebrow">Supported value</div><div className="num">{m.supportedOffer ? usd(m.supportedOffer) : "No bid"}</div></div>
             <div><div className="eyebrow">Spread to ask</div><div className={cn("num", m.spreadDollars < 0 ? "text-signal" : "text-gain")}>{usd(m.spreadDollars)} · {pct(m.spreadPct)}</div></div>
             <div><div className="eyebrow">Residual land</div><div className="num">{usd(m.residualLandValue)}</div></div>
             <div><div className="eyebrow">Exit valuation</div><div className="num">{usd(m.exitValuation)}</div></div>
@@ -369,7 +369,8 @@ export function ChecklistPanel({ deal }: { deal: DealDetail }) {
 
 /* ---------------- Export ---------------- */
 export function ExportDialog({ dealId, open, onOpenChange }: { dealId: string; open: boolean; onOpenChange: (o: boolean) => void }) {
-  const { data, isLoading, isError, refetch } = useExportIcMemo(dealId, { query: { enabled: open, queryKey: getExportIcMemoQueryKey(dealId) } });
+  const { data: result, isFetching: isLoading, isError, refetch } = useExportIcMemo(dealId, { query: { enabled: open, staleTime: 0, queryKey: getExportIcMemoQueryKey(dealId) } });
+  const data = isLoading || isError ? undefined : result;
   const [tab, setTab] = useState<"ic" | "loi">("ic");
   const [copied, setCopied] = useState(false);
   const text = data ? (tab === "ic" ? data.icMemoMarkdown : data.loiDraftMarkdown) : "";

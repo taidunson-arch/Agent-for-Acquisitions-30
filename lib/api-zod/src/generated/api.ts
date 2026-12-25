@@ -119,6 +119,18 @@ export const createDealBodyAddressMin = 1;
 
 export const createDealBodyMarketMin = 1;
 
+export const createDealBodyAssumptionsBidIrrPctMin = 0;
+export const createDealBodyAssumptionsBidIrrPctMax = 200;
+
+export const createDealBodyAssumptionsBidMultipleMin = 1;
+export const createDealBodyAssumptionsBidMultipleMax = 100;
+
+export const createDealBodyAssumptionsBidDscrMin = 0;
+export const createDealBodyAssumptionsBidDscrMax = 100;
+
+export const createDealBodyAssumptionsBidDebtYieldPctMin = 0;
+export const createDealBodyAssumptionsBidDebtYieldPctMax = 100;
+
 
 
 export const CreateDealBody = zod.object({
@@ -161,6 +173,10 @@ export const CreateDealBody = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "bidIrrPct": zod.number().min(createDealBodyAssumptionsBidIrrPctMin).max(createDealBodyAssumptionsBidIrrPctMax).optional(),
+  "bidMultiple": zod.number().min(createDealBodyAssumptionsBidMultipleMin).max(createDealBodyAssumptionsBidMultipleMax).optional(),
+  "bidDscr": zod.number().min(createDealBodyAssumptionsBidDscrMin).max(createDealBodyAssumptionsBidDscrMax).optional(),
+  "bidDebtYieldPct": zod.number().min(createDealBodyAssumptionsBidDebtYieldPctMin).max(createDealBodyAssumptionsBidDebtYieldPctMax).optional(),
   "lpEquitySplitPct": zod.number(),
   "prefReturnPct": zod.number(),
   "hurdle1IrrPct": zod.number(),
@@ -169,6 +185,20 @@ export const CreateDealBody = zod.object({
   "hurdle2LpSplitPct": zod.number()
 })
 })
+
+export const createDealResponseAssumptionsBidIrrPctMin = 0;
+export const createDealResponseAssumptionsBidIrrPctMax = 200;
+
+export const createDealResponseAssumptionsBidMultipleMin = 1;
+export const createDealResponseAssumptionsBidMultipleMax = 100;
+
+export const createDealResponseAssumptionsBidDscrMin = 0;
+export const createDealResponseAssumptionsBidDscrMax = 100;
+
+export const createDealResponseAssumptionsBidDebtYieldPctMin = 0;
+export const createDealResponseAssumptionsBidDebtYieldPctMax = 100;
+
+
 
 export const CreateDealResponse = zod.object({
   "id": zod.string(),
@@ -211,6 +241,10 @@ export const CreateDealResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "bidIrrPct": zod.number().min(createDealResponseAssumptionsBidIrrPctMin).max(createDealResponseAssumptionsBidIrrPctMax).optional(),
+  "bidMultiple": zod.number().min(createDealResponseAssumptionsBidMultipleMin).max(createDealResponseAssumptionsBidMultipleMax).optional(),
+  "bidDscr": zod.number().min(createDealResponseAssumptionsBidDscrMin).max(createDealResponseAssumptionsBidDscrMax).optional(),
+  "bidDebtYieldPct": zod.number().min(createDealResponseAssumptionsBidDebtYieldPctMin).max(createDealResponseAssumptionsBidDebtYieldPctMax).optional(),
   "lpEquitySplitPct": zod.number(),
   "prefReturnPct": zod.number(),
   "hurdle1IrrPct": zod.number(),
@@ -225,6 +259,21 @@ export const CreateDealResponse = zod.object({
   "buyBoxName": zod.string(),
   "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
   "verdictLine": zod.string(),
+  "bidAnalysis": zod.object({
+  "binding": zod.string(),
+  "reason": zod.string(),
+  "maxLtcPct": zod.number(),
+  "loan": zod.number(),
+  "equity": zod.number(),
+  "gates": zod.array(zod.object({
+  "name": zod.string(),
+  "unit": zod.string(),
+  "threshold": zod.number(),
+  "limit": zod.number().nullable(),
+  "atBid": zod.number().nullable(),
+  "year": zod.int()
+}))
+}),
   "scores": zod.object({
   "irrScore": zod.int(),
   "devSpreadScore": zod.int(),
@@ -471,6 +520,20 @@ export const CompareDealsBody = zod.object({
   "dealIds": zod.array(zod.string()).min(compareDealsBodyDealIdsMin).max(compareDealsBodyDealIdsMax)
 })
 
+export const compareDealsResponseDealsItemAssumptionsBidIrrPctMin = 0;
+export const compareDealsResponseDealsItemAssumptionsBidIrrPctMax = 200;
+
+export const compareDealsResponseDealsItemAssumptionsBidMultipleMin = 1;
+export const compareDealsResponseDealsItemAssumptionsBidMultipleMax = 100;
+
+export const compareDealsResponseDealsItemAssumptionsBidDscrMin = 0;
+export const compareDealsResponseDealsItemAssumptionsBidDscrMax = 100;
+
+export const compareDealsResponseDealsItemAssumptionsBidDebtYieldPctMin = 0;
+export const compareDealsResponseDealsItemAssumptionsBidDebtYieldPctMax = 100;
+
+
+
 export const CompareDealsResponse = zod.object({
   "deals": zod.array(zod.object({
   "id": zod.string(),
@@ -513,6 +576,10 @@ export const CompareDealsResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "bidIrrPct": zod.number().min(compareDealsResponseDealsItemAssumptionsBidIrrPctMin).max(compareDealsResponseDealsItemAssumptionsBidIrrPctMax).optional(),
+  "bidMultiple": zod.number().min(compareDealsResponseDealsItemAssumptionsBidMultipleMin).max(compareDealsResponseDealsItemAssumptionsBidMultipleMax).optional(),
+  "bidDscr": zod.number().min(compareDealsResponseDealsItemAssumptionsBidDscrMin).max(compareDealsResponseDealsItemAssumptionsBidDscrMax).optional(),
+  "bidDebtYieldPct": zod.number().min(compareDealsResponseDealsItemAssumptionsBidDebtYieldPctMin).max(compareDealsResponseDealsItemAssumptionsBidDebtYieldPctMax).optional(),
   "lpEquitySplitPct": zod.number(),
   "prefReturnPct": zod.number(),
   "hurdle1IrrPct": zod.number(),
@@ -527,6 +594,21 @@ export const CompareDealsResponse = zod.object({
   "buyBoxName": zod.string(),
   "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
   "verdictLine": zod.string(),
+  "bidAnalysis": zod.object({
+  "binding": zod.string(),
+  "reason": zod.string(),
+  "maxLtcPct": zod.number(),
+  "loan": zod.number(),
+  "equity": zod.number(),
+  "gates": zod.array(zod.object({
+  "name": zod.string(),
+  "unit": zod.string(),
+  "threshold": zod.number(),
+  "limit": zod.number().nullable(),
+  "atBid": zod.number().nullable(),
+  "year": zod.int()
+}))
+}),
   "scores": zod.object({
   "irrScore": zod.int(),
   "devSpreadScore": zod.int(),
@@ -771,6 +853,20 @@ export const GetDealParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const getDealResponseAssumptionsBidIrrPctMin = 0;
+export const getDealResponseAssumptionsBidIrrPctMax = 200;
+
+export const getDealResponseAssumptionsBidMultipleMin = 1;
+export const getDealResponseAssumptionsBidMultipleMax = 100;
+
+export const getDealResponseAssumptionsBidDscrMin = 0;
+export const getDealResponseAssumptionsBidDscrMax = 100;
+
+export const getDealResponseAssumptionsBidDebtYieldPctMin = 0;
+export const getDealResponseAssumptionsBidDebtYieldPctMax = 100;
+
+
+
 export const GetDealResponse = zod.object({
   "id": zod.string(),
   "dealName": zod.string(),
@@ -812,6 +908,10 @@ export const GetDealResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "bidIrrPct": zod.number().min(getDealResponseAssumptionsBidIrrPctMin).max(getDealResponseAssumptionsBidIrrPctMax).optional(),
+  "bidMultiple": zod.number().min(getDealResponseAssumptionsBidMultipleMin).max(getDealResponseAssumptionsBidMultipleMax).optional(),
+  "bidDscr": zod.number().min(getDealResponseAssumptionsBidDscrMin).max(getDealResponseAssumptionsBidDscrMax).optional(),
+  "bidDebtYieldPct": zod.number().min(getDealResponseAssumptionsBidDebtYieldPctMin).max(getDealResponseAssumptionsBidDebtYieldPctMax).optional(),
   "lpEquitySplitPct": zod.number(),
   "prefReturnPct": zod.number(),
   "hurdle1IrrPct": zod.number(),
@@ -826,6 +926,21 @@ export const GetDealResponse = zod.object({
   "buyBoxName": zod.string(),
   "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
   "verdictLine": zod.string(),
+  "bidAnalysis": zod.object({
+  "binding": zod.string(),
+  "reason": zod.string(),
+  "maxLtcPct": zod.number(),
+  "loan": zod.number(),
+  "equity": zod.number(),
+  "gates": zod.array(zod.object({
+  "name": zod.string(),
+  "unit": zod.string(),
+  "threshold": zod.number(),
+  "limit": zod.number().nullable(),
+  "atBid": zod.number().nullable(),
+  "year": zod.int()
+}))
+}),
   "scores": zod.object({
   "irrScore": zod.int(),
   "devSpreadScore": zod.int(),
@@ -1067,6 +1182,20 @@ export const UpdateDealParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const updateDealBodyAssumptionsBidIrrPctMin = 0;
+export const updateDealBodyAssumptionsBidIrrPctMax = 200;
+
+export const updateDealBodyAssumptionsBidMultipleMin = 1;
+export const updateDealBodyAssumptionsBidMultipleMax = 100;
+
+export const updateDealBodyAssumptionsBidDscrMin = 0;
+export const updateDealBodyAssumptionsBidDscrMax = 100;
+
+export const updateDealBodyAssumptionsBidDebtYieldPctMin = 0;
+export const updateDealBodyAssumptionsBidDebtYieldPctMax = 100;
+
+
+
 export const UpdateDealBody = zod.object({
   "dealName": zod.string().optional(),
   "address": zod.string().optional(),
@@ -1107,6 +1236,10 @@ export const UpdateDealBody = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "bidIrrPct": zod.number().min(updateDealBodyAssumptionsBidIrrPctMin).max(updateDealBodyAssumptionsBidIrrPctMax).optional(),
+  "bidMultiple": zod.number().min(updateDealBodyAssumptionsBidMultipleMin).max(updateDealBodyAssumptionsBidMultipleMax).optional(),
+  "bidDscr": zod.number().min(updateDealBodyAssumptionsBidDscrMin).max(updateDealBodyAssumptionsBidDscrMax).optional(),
+  "bidDebtYieldPct": zod.number().min(updateDealBodyAssumptionsBidDebtYieldPctMin).max(updateDealBodyAssumptionsBidDebtYieldPctMax).optional(),
   "lpEquitySplitPct": zod.number(),
   "prefReturnPct": zod.number(),
   "hurdle1IrrPct": zod.number(),
@@ -1115,6 +1248,20 @@ export const UpdateDealBody = zod.object({
   "hurdle2LpSplitPct": zod.number()
 }).optional()
 })
+
+export const updateDealResponseAssumptionsBidIrrPctMin = 0;
+export const updateDealResponseAssumptionsBidIrrPctMax = 200;
+
+export const updateDealResponseAssumptionsBidMultipleMin = 1;
+export const updateDealResponseAssumptionsBidMultipleMax = 100;
+
+export const updateDealResponseAssumptionsBidDscrMin = 0;
+export const updateDealResponseAssumptionsBidDscrMax = 100;
+
+export const updateDealResponseAssumptionsBidDebtYieldPctMin = 0;
+export const updateDealResponseAssumptionsBidDebtYieldPctMax = 100;
+
+
 
 export const UpdateDealResponse = zod.object({
   "id": zod.string(),
@@ -1157,6 +1304,10 @@ export const UpdateDealResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "bidIrrPct": zod.number().min(updateDealResponseAssumptionsBidIrrPctMin).max(updateDealResponseAssumptionsBidIrrPctMax).optional(),
+  "bidMultiple": zod.number().min(updateDealResponseAssumptionsBidMultipleMin).max(updateDealResponseAssumptionsBidMultipleMax).optional(),
+  "bidDscr": zod.number().min(updateDealResponseAssumptionsBidDscrMin).max(updateDealResponseAssumptionsBidDscrMax).optional(),
+  "bidDebtYieldPct": zod.number().min(updateDealResponseAssumptionsBidDebtYieldPctMin).max(updateDealResponseAssumptionsBidDebtYieldPctMax).optional(),
   "lpEquitySplitPct": zod.number(),
   "prefReturnPct": zod.number(),
   "hurdle1IrrPct": zod.number(),
@@ -1171,6 +1322,21 @@ export const UpdateDealResponse = zod.object({
   "buyBoxName": zod.string(),
   "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
   "verdictLine": zod.string(),
+  "bidAnalysis": zod.object({
+  "binding": zod.string(),
+  "reason": zod.string(),
+  "maxLtcPct": zod.number(),
+  "loan": zod.number(),
+  "equity": zod.number(),
+  "gates": zod.array(zod.object({
+  "name": zod.string(),
+  "unit": zod.string(),
+  "threshold": zod.number(),
+  "limit": zod.number().nullable(),
+  "atBid": zod.number().nullable(),
+  "year": zod.int()
+}))
+}),
   "scores": zod.object({
   "irrScore": zod.int(),
   "devSpreadScore": zod.int(),
@@ -1473,6 +1639,20 @@ export const RunUnderwritingParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const runUnderwritingBodyAssumptionsOverrideBidIrrPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideBidIrrPctMax = 200;
+
+export const runUnderwritingBodyAssumptionsOverrideBidMultipleMin = 1;
+export const runUnderwritingBodyAssumptionsOverrideBidMultipleMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideBidDscrMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideBidDscrMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverrideBidDebtYieldPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverrideBidDebtYieldPctMax = 100;
+
+
+
 export const RunUnderwritingBody = zod.object({
   "buyBoxId": zod.string().optional(),
   "assumptionsOverride": zod.object({
@@ -1503,6 +1683,10 @@ export const RunUnderwritingBody = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "bidIrrPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideBidIrrPctMin).max(runUnderwritingBodyAssumptionsOverrideBidIrrPctMax).optional(),
+  "bidMultiple": zod.number().min(runUnderwritingBodyAssumptionsOverrideBidMultipleMin).max(runUnderwritingBodyAssumptionsOverrideBidMultipleMax).optional(),
+  "bidDscr": zod.number().min(runUnderwritingBodyAssumptionsOverrideBidDscrMin).max(runUnderwritingBodyAssumptionsOverrideBidDscrMax).optional(),
+  "bidDebtYieldPct": zod.number().min(runUnderwritingBodyAssumptionsOverrideBidDebtYieldPctMin).max(runUnderwritingBodyAssumptionsOverrideBidDebtYieldPctMax).optional(),
   "lpEquitySplitPct": zod.number(),
   "prefReturnPct": zod.number(),
   "hurdle1IrrPct": zod.number(),
@@ -1519,6 +1703,21 @@ export const RunUnderwritingResponse = zod.object({
   "buyBoxName": zod.string(),
   "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
   "verdictLine": zod.string(),
+  "bidAnalysis": zod.object({
+  "binding": zod.string(),
+  "reason": zod.string(),
+  "maxLtcPct": zod.number(),
+  "loan": zod.number(),
+  "equity": zod.number(),
+  "gates": zod.array(zod.object({
+  "name": zod.string(),
+  "unit": zod.string(),
+  "threshold": zod.number(),
+  "limit": zod.number().nullable(),
+  "atBid": zod.number().nullable(),
+  "year": zod.int()
+}))
+}),
   "scores": zod.object({
   "irrScore": zod.int(),
   "devSpreadScore": zod.int(),
@@ -1730,6 +1929,20 @@ export const ParseDealDocumentBody = zod.object({
   "applyToAssumptions": zod.boolean().optional()
 })
 
+export const parseDealDocumentResponseAssumptionsBidIrrPctMin = 0;
+export const parseDealDocumentResponseAssumptionsBidIrrPctMax = 200;
+
+export const parseDealDocumentResponseAssumptionsBidMultipleMin = 1;
+export const parseDealDocumentResponseAssumptionsBidMultipleMax = 100;
+
+export const parseDealDocumentResponseAssumptionsBidDscrMin = 0;
+export const parseDealDocumentResponseAssumptionsBidDscrMax = 100;
+
+export const parseDealDocumentResponseAssumptionsBidDebtYieldPctMin = 0;
+export const parseDealDocumentResponseAssumptionsBidDebtYieldPctMax = 100;
+
+
+
 export const ParseDealDocumentResponse = zod.object({
   "id": zod.string(),
   "dealName": zod.string(),
@@ -1771,6 +1984,10 @@ export const ParseDealDocumentResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "bidIrrPct": zod.number().min(parseDealDocumentResponseAssumptionsBidIrrPctMin).max(parseDealDocumentResponseAssumptionsBidIrrPctMax).optional(),
+  "bidMultiple": zod.number().min(parseDealDocumentResponseAssumptionsBidMultipleMin).max(parseDealDocumentResponseAssumptionsBidMultipleMax).optional(),
+  "bidDscr": zod.number().min(parseDealDocumentResponseAssumptionsBidDscrMin).max(parseDealDocumentResponseAssumptionsBidDscrMax).optional(),
+  "bidDebtYieldPct": zod.number().min(parseDealDocumentResponseAssumptionsBidDebtYieldPctMin).max(parseDealDocumentResponseAssumptionsBidDebtYieldPctMax).optional(),
   "lpEquitySplitPct": zod.number(),
   "prefReturnPct": zod.number(),
   "hurdle1IrrPct": zod.number(),
@@ -1785,6 +2002,21 @@ export const ParseDealDocumentResponse = zod.object({
   "buyBoxName": zod.string(),
   "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
   "verdictLine": zod.string(),
+  "bidAnalysis": zod.object({
+  "binding": zod.string(),
+  "reason": zod.string(),
+  "maxLtcPct": zod.number(),
+  "loan": zod.number(),
+  "equity": zod.number(),
+  "gates": zod.array(zod.object({
+  "name": zod.string(),
+  "unit": zod.string(),
+  "threshold": zod.number(),
+  "limit": zod.number().nullable(),
+  "atBid": zod.number().nullable(),
+  "year": zod.int()
+}))
+}),
   "scores": zod.object({
   "irrScore": zod.int(),
   "devSpreadScore": zod.int(),
@@ -2027,6 +2259,20 @@ export const DeleteDealDocumentParams = zod.object({
   "docId": zod.coerce.string()
 })
 
+export const deleteDealDocumentResponseAssumptionsBidIrrPctMin = 0;
+export const deleteDealDocumentResponseAssumptionsBidIrrPctMax = 200;
+
+export const deleteDealDocumentResponseAssumptionsBidMultipleMin = 1;
+export const deleteDealDocumentResponseAssumptionsBidMultipleMax = 100;
+
+export const deleteDealDocumentResponseAssumptionsBidDscrMin = 0;
+export const deleteDealDocumentResponseAssumptionsBidDscrMax = 100;
+
+export const deleteDealDocumentResponseAssumptionsBidDebtYieldPctMin = 0;
+export const deleteDealDocumentResponseAssumptionsBidDebtYieldPctMax = 100;
+
+
+
 export const DeleteDealDocumentResponse = zod.object({
   "id": zod.string(),
   "dealName": zod.string(),
@@ -2068,6 +2314,10 @@ export const DeleteDealDocumentResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "bidIrrPct": zod.number().min(deleteDealDocumentResponseAssumptionsBidIrrPctMin).max(deleteDealDocumentResponseAssumptionsBidIrrPctMax).optional(),
+  "bidMultiple": zod.number().min(deleteDealDocumentResponseAssumptionsBidMultipleMin).max(deleteDealDocumentResponseAssumptionsBidMultipleMax).optional(),
+  "bidDscr": zod.number().min(deleteDealDocumentResponseAssumptionsBidDscrMin).max(deleteDealDocumentResponseAssumptionsBidDscrMax).optional(),
+  "bidDebtYieldPct": zod.number().min(deleteDealDocumentResponseAssumptionsBidDebtYieldPctMin).max(deleteDealDocumentResponseAssumptionsBidDebtYieldPctMax).optional(),
   "lpEquitySplitPct": zod.number(),
   "prefReturnPct": zod.number(),
   "hurdle1IrrPct": zod.number(),
@@ -2082,6 +2332,21 @@ export const DeleteDealDocumentResponse = zod.object({
   "buyBoxName": zod.string(),
   "verdict": zod.enum(['STRONG ADVANTAGE', 'NEGOTIATE', 'PASS']),
   "verdictLine": zod.string(),
+  "bidAnalysis": zod.object({
+  "binding": zod.string(),
+  "reason": zod.string(),
+  "maxLtcPct": zod.number(),
+  "loan": zod.number(),
+  "equity": zod.number(),
+  "gates": zod.array(zod.object({
+  "name": zod.string(),
+  "unit": zod.string(),
+  "threshold": zod.number(),
+  "limit": zod.number().nullable(),
+  "atBid": zod.number().nullable(),
+  "year": zod.int()
+}))
+}),
   "scores": zod.object({
   "irrScore": zod.int(),
   "devSpreadScore": zod.int(),

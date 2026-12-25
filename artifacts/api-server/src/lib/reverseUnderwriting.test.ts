@@ -1,0 +1,142 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import type { BuyBoxRow, DealAssumptionsRecord, DealRow } from "@workspace/db";
+import {
+  buildUnderwritingReport,
+  projectDcf,
+  generateIcMemoAndLoi,
+} from "./underwritingEngine";
+
+const base: DealAssumptionsRecord = {
+  units: 168,
+  ltcPct: 68,
+  minDscr: 1.25,
+  ratePct: 6.15,
+  ioMonths: 24,
+  hardCosts: 3150000,
+  holdYears: 5,
+  maxLtvPct: 70,
+  totalSqft: 151200,
+  amortYears: 30,
+  exitCapPct: 5.35,
+  marketRent: 1745,
+  vacancyPct: 5.5,
+  askingPrice: 28500000,
+  currentRent: 1465,
+  ancillaryPct: 5.5,
+  opexRatioPct: 38.5,
+  softCostsPct: 8,
+  hurdle1IrrPct: 13,
+  hurdle2IrrPct: 18,
+  opexGrowthPct: 2.75,
+  prefReturnPct: 8,
+  rentGrowthPct: 3.25,
+  closingCostPct: 2,
+  concessionsPct: 1,
+  contingencyPct: 10,
+  landOrArvValue: 36800000,
+  minDebtYieldPct: 7.5,
+  lpEquitySplitPct: 90,
+  hurdle1LpSplitPct: 80,
+  hurdle2LpSplitPct: 70,
+  dispositionCostPct: 1.5,
+  capexReservePerUnit: 300,
+};
+const buyBox = {
+  name: "Test",
+  minLeveredIrrPct: 15.5,
+  minEquityMultiple: 1.85,
+  minDevSpreadBps: 125,
+  minDscr: 1.25,
+  maxLtcPct: 70,
+  strongAdvantageScore: 72,
+  negotiateScore: 52,
+} as BuyBoxRow;
+const deal = {
+  id: "test-deal",
+  dealName: "Test",
+  strategy: "value_add",
+  assetType: "multifamily",
+  assumptions: base,
+} as DealRow;
+function report(changes: Partial<DealAssumptionsRecord> = {}) {
+  return buildUnderwritingReport({
+    deal,
+    buyBox,
+    assumptionsOverride: { ...base, ...changes },
+    allDeals: [],
+    documents: [],
+    compsCount: 0,
+  });
+}
+
+test("ask changes negotiation room, never valuation", () => {
+  const low = report({ askingPrice: 5e6 }),
+    high = report({ askingPrice: 1e8 });
+  assert.deepEqual(low.bidAnalysis, high.bidAnalysis);
+  assert.equal(high.metrics.ceilingOffer, 27284102);
+  assert.equal(low.metrics.ceilingOffer, high.metrics.ceilingOffer);
+  assert.ok(low.metrics.targetOffer <= 5e6);
+  assert.notEqual(high.verdict, "STRONG ADVANTAGE");
+});
+
+for (const [binding, changes] of [
+  ["Yield spread", {}],
+  ["Levered IRR", { bidIrrPct: 25 }],
+  ["Equity multiple", { bidMultiple: 3 }],
+  ["Minimum DSCR", { bidDscr: 1.6 }],
+  ["Minimum debt yield", { bidDebtYieldPct: 10 }],
+] as const) {
+  test(`${binding}: the next dollar fails`, () => {
+    const { metrics, bidAnalysis } = report(changes);
+    assert.equal(bidAnalysis.binding, binding);
+    const [rate, multiple, coverage, yieldPct, spread] = bidAnalysis.gates.map(
+      (g) => g.threshold,
+    );
+    function clears(price: number) {
+      const p = projectDcf({ ...base, askingPrice: price }, deal.strategy);
+      const future = p.leveredSeries.slice(1);
+      // Fixture has positive operating cash flows; compound all flows to sale.
+      const fv = p.leveredSeries.reduce(
+        (balance, flow) => balance * (1 + rate / 100) + flow,
+        0,
+      );
+      return (
+        fv >= 0 &&
+        future.reduce((s, f) => s + f, 0) >= multiple * p.totalEquity &&
+        p.annual.every(
+          (y) =>
+            y.noi >= coverage * y.debtService &&
+            y.noi * 100 >= yieldPct * p.seniorLoan,
+        ) &&
+        p.stabilizedNoi * 10000 >=
+          p.totalDevelopmentCost * (100 * p.exitCapPct + spread)
+      );
+    }
+    assert.ok(clears(metrics.ceilingOffer));
+    assert.ok(!clears(metrics.ceilingOffer + 1));
+  });
+}
+test("no feasible price suppresses the LOI", () => {
+  const r = report({ hardCosts: 200e6 });
+  assert.equal(r.metrics.ceilingOffer, 0);
+  assert.equal(r.verdict, "PASS");
+  assert.match(generateIcMemoAndLoi(deal, r).loiDraftMarkdown, /No LOI/);
+});
+test("all cash does not invent debt or impose credit limits", () => {
+  const r = report({ ltcPct: 0 });
+  assert.equal(r.bidAnalysis.loan, 0);
+  assert.ok(r.metrics.ceilingOffer > 0);
+  for (const gate of r.bidAnalysis.gates.slice(2, 4)) {
+    assert.equal(gate.atBid, null);
+    assert.equal(gate.limit, null);
+  }
+});
+test("buy box minimums and max leverage cannot be overridden by looser inputs", () => {
+  const r = report({ bidIrrPct: 1, bidMultiple: 1, bidDscr: 1, ltcPct: 90 });
+  assert.equal(r.bidAnalysis.maxLtcPct, 70);
+  assert.deepEqual(
+    r.bidAnalysis.gates.slice(0, 3).map((g) => g.threshold),
+    [15.5, 1.85, 1.25],
+  );
+});

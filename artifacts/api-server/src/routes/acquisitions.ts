@@ -872,7 +872,7 @@ router.get("/deals/:id/export/excel", async (req, res, next) => {
     );
     res.setHeader(
       "Content-Disposition",
-      `attachment; filename="ACQ3_${safeName}_Model.xlsx"`,
+      `attachment; filename="ACQ4_${safeName}_Model.xlsx"`,
     );
     res.send(buf);
   } catch (err) {

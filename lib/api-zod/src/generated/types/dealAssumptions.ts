@@ -34,6 +34,26 @@ export interface DealAssumptions {
   ioMonths: number;
   minDscr: number;
   minDebtYieldPct: number;
+  /**
+     * @minimum 0
+     * @maximum 200
+     */
+  bidIrrPct?: number;
+  /**
+     * @minimum 1
+     * @maximum 100
+     */
+  bidMultiple?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  bidDscr?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  bidDebtYieldPct?: number;
   lpEquitySplitPct: number;
   prefReturnPct: number;
   hurdle1IrrPct: number;

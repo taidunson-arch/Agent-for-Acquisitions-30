@@ -204,7 +204,7 @@ export default function Dashboard() {
             </p>
           </div>
           <div className="eyebrow mt-6 pt-3 border-t border-border">
-            — THE INVESTMENT COMMITTEE · ACQ/3.0 ARCHIVE
+            — THE INVESTMENT COMMITTEE · ACQ/4.0 ARCHIVE
           </div>
         </div>
 
@@ -289,7 +289,7 @@ export default function Dashboard() {
       {/* SCHEDULE A — Registered Holdings Table */}
       <Section
         title="SCHEDULE A — REGISTERED HOLDINGS OF RECORD"
-        kicker={`VERIFIED BY ACQ/3.0 ENGINE · ${todayStamp}`}
+        kicker={`VERIFIED BY ACQ/4.0 ENGINE · ${todayStamp}`}
         action={
           <Link
             href="/pipeline"

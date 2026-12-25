@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.3.0
  */
 import type { AdvantageLever } from './advantageLever';
+import type { BidAnalysis } from './bidAnalysis';
 import type { CashFlowYear } from './cashFlowYear';
 import type { ComputationAuditItem } from './computationAuditItem';
 import type { DebtSizingAnalysis } from './debtSizingAnalysis';
@@ -26,6 +27,7 @@ export interface UnderwritingReport {
   buyBoxName: string;
   verdict: Verdict;
   verdictLine: string;
+  bidAnalysis: BidAnalysis;
   scores: ScoreBreakdown;
   modelConfidencePct: number;
   metrics: UnderwritingMetrics;

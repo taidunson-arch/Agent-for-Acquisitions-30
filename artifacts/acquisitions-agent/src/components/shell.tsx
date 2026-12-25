@@ -31,7 +31,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2">
             <span className="inline-block h-2.5 w-2.5 border border-gold bg-gold/25 rotate-45" />
             <span className="font-display text-2xl tracking-tight text-sidebar-accent-foreground">
-              ACQ<span className="text-gold">/3.0</span>
+              ACQ<span className="text-gold">/4.0</span>
             </span>
           </div>
           <div className="eyebrow !text-sidebar-foreground/55 mt-1.5">
@@ -69,7 +69,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="p-5 border-t border-sidebar-border">
           <div className="eyebrow !text-sidebar-foreground/45">Registry Engine</div>
           <div className="font-mono text-[10.5px] text-sidebar-foreground/75 mt-1">
-            DCF v3.0 · Live Formulas
+            DCF v4.0 · Live Formulas
           </div>
           <div className="flex items-center gap-1.5 mt-2 font-mono text-[10px] uppercase tracking-wider text-gold">
             <span className="h-1.5 w-1.5 bg-gold animate-pulse" />
@@ -91,7 +91,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <Menu className="h-5 w-5" />
           </button>
           <span className="font-display text-lg">
-            ACQ<span className="text-gold font-mono text-xs">/3.0</span>
+            ACQ<span className="text-gold font-mono text-xs">/4.0</span>
           </span>
         </div>
 
@@ -100,7 +100,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="grid grid-cols-2 lg:grid-cols-[200px_1fr_92px_92px_168px] border border-ink bg-card text-[10px] font-mono uppercase tracking-[0.14em]">
             <div className="px-3.5 py-2.5 border-b lg:border-b-0 border-r border-ink/80 flex items-center gap-2 font-semibold text-foreground">
               <span className="inline-block h-2 w-2 border border-ink bg-gold/40 rotate-45 shrink-0" />
-              <span className="truncate">ACQ / 3.0 DESK</span>
+              <span className="truncate">ACQ / 4.0 DESK</span>
             </div>
             <div className="px-3.5 py-2.5 border-b lg:border-b-0 lg:border-r border-ink/80 text-muted-foreground flex items-center truncate">
               OFFICE OF THE REGISTRAR · DEPT. OF HOLDINGS
