@@ -464,7 +464,7 @@ components:
       type: object
       required: [mode]
       properties:
-        mode: { type: string, enum: [committee, sources, downside] }
+        mode: { type: string, enum: [committee, sources, downside, screening, debt, market] }
         question: { type: string, maxLength: 400 }
     AnalystReview:
       type: object

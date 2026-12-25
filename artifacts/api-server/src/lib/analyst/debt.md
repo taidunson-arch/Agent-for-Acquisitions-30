@@ -1,0 +1,3 @@
+# Credit underwriting
+Distinguish the acquisition loan sizing constraint from coverage through the hold. Compare interest-only service with amortizing payments and identify the tightest modeled year. Coverage targets are underwriting assumptions, not signed covenants. In a cash deal, do not treat zero debt service as a default.
+If replacement debt is modeled, challenge reliance on proceeds, refinancing costs and post-refinance coverage. Never mix replacement financing with acquisition debt or suggest it supports a higher bid. If absent, do not assume it. Request specific lender evidence for the most uncertain term. Do not claim a lender commitment or a current market quote.

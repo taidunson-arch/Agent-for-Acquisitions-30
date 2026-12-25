@@ -135,7 +135,7 @@ export default function DealPage() {
       <MonthlyPlan key={id} a={a} change={change} dirty={dirty} preview={!!preview} run={runPreview} save={save} reset={reset} busy={busy} flows={r.monthlyFlows}/>
       <Partnership key={`partnership-${id}`} a={a} change={change} w={r.waterfall} dirty={dirty} preview={!!preview} run={runPreview} save={save} reset={reset} busy={busy} issue={issue}/>
       <BidCalculator report={r} values={a} box={boxes?.find(b=>b.versionTag===r.buyBoxVersion)} change={change} solve={runPreview} save={save} reset={reset} dirty={dirty} preview={!!preview} busy={busy} />
-      <DealAnalyst key={JSON.stringify([id,deal.updatedAt,deal.documents,deal.checklist,deal.report.buyBoxVersion,deal.report.metrics])} id={id} unsaved={dirty || update.isPending} />
+      <DealAnalyst key={JSON.stringify([id,deal.updatedAt,deal.documents,deal.comps,deal.checklist,deal.report.buyBoxVersion,deal.report.metrics,deal.report.portfolioChecks,deal.report.bidAnalysis])} id={id} name={deal.dealName} unsaved={dirty || update.isPending} />
 
       <div className="grid lg:grid-cols-[290px_1fr] gap-5 items-start">
         <aside className="panel lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] flex flex-col">

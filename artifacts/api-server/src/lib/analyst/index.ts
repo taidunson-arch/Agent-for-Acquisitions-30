@@ -6,7 +6,18 @@ import committee from "./committee.md";
 import sources from "./sources.md";
 import downside from "./downside.md";
 
-const procedures = { committee, sources, downside };
+import screening from "./screening.md";
+import debt from "./debt.md";
+import market from "./market.md";
+
+const procedures = {
+  committee,
+  sources,
+  downside,
+  screening,
+  debt,
+  market,
+} satisfies Record<AnalystInput["mode"], string>;
 export async function review(deal: SavedDeal, input: AnalystInput) {
   const evidence = resolveEvidence(deal, input.mode);
   const client = new OpenAI({

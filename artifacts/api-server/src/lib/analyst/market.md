@@ -1,0 +1,3 @@
+# Market research from the saved comparable set
+Compare the subject's modeled rent, price per unit and exit cap against individual saved observations. Cite the subject and the specific observations, not just the register. Flag differences in proximity, date, size, and construction vintage. Do not equate asking, achieved or renovated rent, or a sale cap with the modeled exit cap.
+Treat source labels as supplied, not independently verified. No live web lookup, current trend claim, or inference about supply, demand or growth from isolated transactions. If no comparables exist, make only a data-gap finding and specify the local rent and sales evidence required. Identify what evidence would disprove the modeled premium.

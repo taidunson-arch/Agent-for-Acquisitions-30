@@ -13,4 +13,7 @@ export const AnalystInputMode = {
   committee: 'committee',
   sources: 'sources',
   downside: 'downside',
+  screening: 'screening',
+  debt: 'debt',
+  market: 'market',
 } as const;

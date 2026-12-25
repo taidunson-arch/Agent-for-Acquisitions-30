@@ -2468,7 +2468,7 @@ export const reviewDealBodyQuestionMax = 400;
 
 
 export const ReviewDealBody = zod.object({
-  "mode": zod.enum(['committee', 'sources', 'downside']),
+  "mode": zod.enum(['committee', 'sources', 'downside', 'screening', 'debt', 'market']),
   "question": zod.string().max(reviewDealBodyQuestionMax).optional()
 })
 
