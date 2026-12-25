@@ -9,6 +9,7 @@ import type { AnalystReviewFindingsItem } from './analystReviewFindingsItem';
 
 export interface AnalystReview {
   asOf: string;
+  warning?: string;
   /**
      * @minItems 1
      * @maxItems 4

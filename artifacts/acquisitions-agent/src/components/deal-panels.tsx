@@ -33,7 +33,7 @@ export function VerdictPanel({ r }: { r: UnderwritingReport }) {
           </div>
           <div className="mt-4 pt-3 border-t border-dashed border-border grid grid-cols-2 gap-2 text-[12px]">
             <div><div className="eyebrow">Model confidence</div><div className="num text-lg">{pct(r.modelConfidencePct, 0)}</div></div>
-            <div><div className="eyebrow">Rate freshness</div><div className="num text-lg">{bps(r.rateFreshnessBps)}</div><div className="text-[10px] text-muted-foreground">vs agency {pct(r.benchmarkAgencyRatePct, 2)}</div></div>
+            <div><div className="eyebrow">Rate difference</div><div className="num text-lg">{bps(r.rateFreshnessBps)}</div><div className="text-[10px] text-muted-foreground">vs {pct(r.benchmarkAgencyRatePct, 2)} assumption · Dec 24, 2026</div></div>
           </div>
         </div>
       </Section>

@@ -40,3 +40,15 @@ test("expense rows sum twelve months without adding totals twice", () => {
     [1200, 2400],
   );
 });
+for (const [kind, header] of [
+  ["rent_roll", "Unit\tRent\n"],
+  ["t12", "Expense\tAnnual\n"],
+] as const) {
+  test(`${kind}: repeated headers do not cause repeated scans of the file`, () => {
+    const text = header.repeat(50000);
+    const start = performance.now();
+    assert.equal(parse(text, kind), undefined);
+    const ms = performance.now() - start;
+    assert.ok(ms < 2000, `50,000 malformed rows took ${ms.toFixed(1)}ms`);
+  });
+}

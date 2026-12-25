@@ -389,6 +389,16 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
 
+  /portfolio/benchmarks:
+    get:
+      operationId: getBenchmarks
+      tags: [portfolio]
+      responses:
+        '200':
+          description: Dated market observations and policy assumptions
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/MarketBenchmark' } }
   /portfolio/summary:
     get:
       operationId: getPortfolioSummary
@@ -540,6 +550,27 @@ paths:
                 $ref: "#/components/schemas/DeleteResult"
 
   /deals/{id}/review:
+    get:
+      operationId: getAnalystHistory
+      tags: [deals]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, minLength: 1 } }
+      responses:
+        '200':
+          description: Saved analyst working notes, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, mode, focus, report, stale]
+                  properties:
+                    id: { type: string }
+                    mode: { type: string, enum: [committee, sources, downside, screening, debt, market] }
+                    focus: { type: string }
+                    stale: { type: boolean }
+                    report: { $ref: '#/components/schemas/AnalystReview' }
     post:
       operationId: reviewDeal
       tags: [deals]
@@ -553,7 +584,7 @@ paths:
             schema: { $ref: '#/components/schemas/AnalystInput' }
       responses:
         '200':
-          description: Findings with supporting deal records
+          description: Findings with supporting deal records. Accept application/x-ndjson for progress followed by validated report or error.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AnalystReview' }
@@ -1395,11 +1426,13 @@ components:
       properties:
         mode: { type: string, enum: [committee, sources, downside, screening, debt, market] }
         question: { type: string, maxLength: 400 }
+        refresh: { type: boolean }
     AnalystReview:
       type: object
       required: [asOf, findings]
       properties:
         asOf: { type: string }
+        warning: { type: string }
         findings:
           type: array
           minItems: 1

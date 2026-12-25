@@ -146,7 +146,7 @@ export const enforce: RequestHandler = async (req, res, next) => {
   const track =
     !allowed ||
     !read ||
-    /\/(export|documents)\/|^\/deals\/[^/]+$|^\/committee\//.test(path);
+    /\/(export|documents)\/|^\/deals\/[^/]+(?:\/review)?$|^\/committee\//.test(path);
   if (track) {
     const id = randomUUID();
     let details = fieldNames(req.body);
@@ -221,7 +221,7 @@ export const enforce: RequestHandler = async (req, res, next) => {
       recorded = true;
       void db
         .update(activity)
-        .set({ status: res.writableFinished ? res.statusCode : 499, details })
+        .set({ status: res.writableFinished ? (res.locals.reviewFailure ?? res.statusCode) : 499, details })
         .where(and(eq(activity.firm, firm), eq(activity.id, id)))
         .catch(() => req.log.error("Could not finalize activity status"));
     };

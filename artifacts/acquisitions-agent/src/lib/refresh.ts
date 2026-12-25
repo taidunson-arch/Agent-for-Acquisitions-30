@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import {
+  getGetAnalystHistoryQueryKey,
   getGetDealQueryKey,
   getReadCommitteeQueryKey,
   getListDealsQueryKey,
@@ -14,6 +15,7 @@ export function refreshDeal(
 ) {
   return Promise.all(
     [
+      getGetAnalystHistoryQueryKey(id),
       getGetDealQueryKey(id),
       getReadCommitteeQueryKey(id),
       getListDealsQueryKey(),

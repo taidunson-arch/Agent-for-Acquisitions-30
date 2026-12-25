@@ -83,6 +83,8 @@ export * from './executionFile';
 export * from './executionPlan';
 export * from './financingCase';
 export * from './firmMember';
+export * from './getAnalystHistory200Item';
+export * from './getAnalystHistory200ItemMode';
 export * from './getOperationsParams';
 export * from './healthStatus';
 export * from './icMemoExport';

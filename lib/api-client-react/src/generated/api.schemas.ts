@@ -1825,6 +1825,7 @@ export interface AnalystInput {
   mode: AnalystInputMode;
   /** @maxLength 400 */
   question?: string;
+  refresh?: boolean;
 }
 
 export type AnalystReviewFindingsItem = {
@@ -1852,6 +1853,7 @@ export type AnalystReviewFindingsItem = {
 
 export interface AnalystReview {
   asOf: string;
+  warning?: string;
   /**
      * @minItems 1
      * @maxItems 4
@@ -2102,5 +2104,25 @@ export type ListDealsParams = {
   strategy?: string;
   market?: string;
   search?: string;
+};
+
+export type GetAnalystHistory200ItemMode = typeof GetAnalystHistory200ItemMode[keyof typeof GetAnalystHistory200ItemMode];
+
+
+export const GetAnalystHistory200ItemMode = {
+  committee: 'committee',
+  sources: 'sources',
+  downside: 'downside',
+  screening: 'screening',
+  debt: 'debt',
+  market: 'market',
+} as const;
+
+export type GetAnalystHistory200Item = {
+  id: string;
+  mode: GetAnalystHistory200ItemMode;
+  focus: string;
+  stale: boolean;
+  report: AnalystReview;
 };
 

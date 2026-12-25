@@ -3367,6 +3367,14 @@ export const HealthCheckResponse = zod.object({
 })
 
 
+export const GetBenchmarksResponseItem = zod.object({
+  "label": zod.string(),
+  "value": zod.string(),
+  "delta": zod.string()
+})
+export const GetBenchmarksResponse = zod.array(GetBenchmarksResponseItem)
+
+
 /**
  * @summary Portfolio summary, pipeline analytics, concentration exposure, and market benchmarks
  */
@@ -6001,6 +6009,50 @@ export const DeleteDealResponse = zod.object({
 })
 
 
+export const getAnalystHistoryPathIdMin = 1;
+
+
+
+export const GetAnalystHistoryParams = zod.object({
+  "id": zod.coerce.string().min(getAnalystHistoryPathIdMin)
+})
+
+export const getAnalystHistoryResponseReportFindingsItemTitleMin = 1;
+export const getAnalystHistoryResponseReportFindingsItemTitleMax = 120;
+
+export const getAnalystHistoryResponseReportFindingsItemAssessmentMin = 1;
+export const getAnalystHistoryResponseReportFindingsItemAssessmentMax = 700;
+
+export const getAnalystHistoryResponseReportFindingsItemActionMin = 1;
+export const getAnalystHistoryResponseReportFindingsItemActionMax = 400;
+
+export const getAnalystHistoryResponseReportFindingsItemEvidenceMin = 1;
+export const getAnalystHistoryResponseReportFindingsItemEvidenceMax = 5;
+
+export const getAnalystHistoryResponseReportFindingsMin = 1;
+export const getAnalystHistoryResponseReportFindingsMax = 4;
+
+
+
+export const GetAnalystHistoryResponseItem = zod.object({
+  "id": zod.string(),
+  "mode": zod.enum(['committee', 'sources', 'downside', 'screening', 'debt', 'market']),
+  "focus": zod.string(),
+  "stale": zod.boolean(),
+  "report": zod.object({
+  "asOf": zod.string(),
+  "warning": zod.string().optional(),
+  "findings": zod.array(zod.object({
+  "title": zod.string().min(getAnalystHistoryResponseReportFindingsItemTitleMin).max(getAnalystHistoryResponseReportFindingsItemTitleMax),
+  "assessment": zod.string().min(getAnalystHistoryResponseReportFindingsItemAssessmentMin).max(getAnalystHistoryResponseReportFindingsItemAssessmentMax),
+  "action": zod.string().min(getAnalystHistoryResponseReportFindingsItemActionMin).max(getAnalystHistoryResponseReportFindingsItemActionMax),
+  "evidence": zod.array(zod.string()).min(getAnalystHistoryResponseReportFindingsItemEvidenceMin).max(getAnalystHistoryResponseReportFindingsItemEvidenceMax)
+})).min(getAnalystHistoryResponseReportFindingsMin).max(getAnalystHistoryResponseReportFindingsMax)
+})
+})
+export const GetAnalystHistoryResponse = zod.array(GetAnalystHistoryResponseItem)
+
+
 /**
  * @summary Read-only analyst review of a saved deal
  */
@@ -6018,7 +6070,8 @@ export const reviewDealBodyQuestionMax = 400;
 
 export const ReviewDealBody = zod.object({
   "mode": zod.enum(['committee', 'sources', 'downside', 'screening', 'debt', 'market']),
-  "question": zod.string().max(reviewDealBodyQuestionMax).optional()
+  "question": zod.string().max(reviewDealBodyQuestionMax).optional(),
+  "refresh": zod.boolean().optional()
 })
 
 export const reviewDealResponseFindingsItemTitleMin = 1;
@@ -6040,6 +6093,7 @@ export const reviewDealResponseFindingsMax = 4;
 
 export const ReviewDealResponse = zod.object({
   "asOf": zod.string(),
+  "warning": zod.string().optional(),
   "findings": zod.array(zod.object({
   "title": zod.string().min(reviewDealResponseFindingsItemTitleMin).max(reviewDealResponseFindingsItemTitleMax),
   "assessment": zod.string().min(reviewDealResponseFindingsItemAssessmentMin).max(reviewDealResponseFindingsItemAssessmentMax),

@@ -1,6 +1,8 @@
+import { useMutation } from "@tanstack/react-query";
+import { streamReview } from "../lib/reviewStream";
 import { useState } from "react";
 import {
-  useReviewDeal,
+  useGetAnalystHistory,
   type AnalystReview,
   type AnalystInput,
 } from "@workspace/api-client-react";
@@ -41,7 +43,12 @@ const modes = {
   ],
 } as const satisfies Record<Mode, readonly string[]>;
 const order = Object.keys(modes) as Mode[];
-type Note = { report: AnalystReview; focus: string };
+type Note = {
+  id: string;
+  stale: boolean;
+  report: AnalystReview;
+  focus: string;
+};
 function download(notes: Partial<Record<Mode, Note>>, name: string) {
   const lines = [
     name,
@@ -50,7 +57,16 @@ function download(notes: Partial<Record<Mode, Note>>, name: string) {
   for (const mode of order) {
     const note = notes[mode];
     if (!note) continue;
-    lines.push("", modes[mode][0].toUpperCase(), note.report.asOf, note.focus);
+    lines.push(
+      "",
+      modes[mode][0].toUpperCase(),
+      note.report.asOf,
+      note.stale
+        ? "HISTORICAL · evidence changed or expired"
+        : "Saved snapshot",
+      note.report.warning ?? "",
+      note.focus,
+    );
     for (const f of note.report.findings)
       lines.push(
         "",
@@ -78,10 +94,30 @@ export function DealAnalyst({
   name: string;
 }) {
   const [mode, setMode] = useState<Mode>("screening");
-  const [notes, setNotes] = useState<Partial<Record<Mode, Note>>>({});
+  const history = useGetAnalystHistory(id, { query: { staleTime: 0 } });
+  const [selected, pick] = useState<Partial<Record<Mode, string>>>({});
+  const [progress, step] = useState("");
+  const notes: Partial<Record<Mode, Note>> = {};
+  const versions = (history.data ?? []).filter((v) => v.mode === mode);
+  for (const row of history.data ?? []) {
+    if (!notes[row.mode] || selected[row.mode] === row.id)
+      notes[row.mode] = row;
+  }
   const [questions, setQuestions] = useState<Partial<Record<Mode, string>>>({});
-  const question = questions[mode] ?? "";
-  const run = useReviewDeal();
+  const question = questions[mode] ?? notes[mode]?.focus ?? "";
+  const run = useMutation({
+    mutationFn: (input: AnalystInput) => streamReview(id, input, step),
+    onSuccess: async (report, input) => {
+      const { data } = await history.refetch();
+      const selected = data?.find(
+        (v) =>
+          v.mode === input.mode &&
+          v.focus === (input.question ?? "") &&
+          v.report.asOf === report.asOf,
+      );
+      pick((prev) => ({ ...prev, [input.mode]: selected?.id }));
+    },
+  });
   const note = notes[mode],
     report = note?.report;
   const count = Object.values(notes).filter(Boolean).length;
@@ -96,9 +132,7 @@ export function DealAnalyst({
         <strong className="font-mono uppercase tracking-wider text-xs">
           Deal analysts
         </strong>
-        <span className="eyebrow ml-auto">
-          {count} / 6 reviewed · this session
-        </span>
+        <span className="eyebrow ml-auto">{count} / 6 with saved notes</span>
         {count > 0 && !unsaved && (
           <Btn variant="line" onClick={() => download(notes, name)}>
             <Download size={14} />
@@ -121,7 +155,7 @@ export function DealAnalyst({
           >
             <span className="flex justify-between mb-1 font-mono text-[10px] tracking-widest opacity-75">
               0{i + 1}
-              {notes[k] && <Check size={14} />}
+              {notes[k] && !notes[k]?.stale && <Check size={14} />}
             </span>
             {modes[k][0]}
           </button>
@@ -130,19 +164,51 @@ export function DealAnalyst({
       <p className="px-4 pt-3 text-sm text-muted-foreground">
         {modes[mode][2]}
       </p>
+      {history.isError && (
+        <p role="alert" className="px-4 text-sm text-signal">
+          Could not load saved reviews.{" "}
+          <button onClick={() => history.refetch()} className="underline">
+            Retry
+          </button>
+        </p>
+      )}
+      {history.isLoading && (
+        <p className="px-4 text-sm">Loading saved reviews…</p>
+      )}
+      {versions.length > 1 && (
+        <label className="block px-4 pt-3 text-xs">
+          Saved versions{" "}
+          <select
+            className="field max-w-full sm:!w-auto"
+            disabled={run.isPending}
+            value={note?.id}
+            onChange={(e) => {
+              pick({ ...selected, [mode]: e.target.value });
+              setQuestions({ ...questions, [mode]: undefined });
+            }}
+          >
+            {versions.map((v) => (
+              <option key={v.id} value={v.id}>
+                {new Date(v.report.asOf).toLocaleString()} ·{" "}
+                {v.stale ? "Historical" : "Saved"} · {v.focus || "General"}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <form
         className="flex flex-wrap gap-3 px-4 py-3 items-center"
         onSubmit={(e) => {
           e.preventDefault();
-          if (run.isPending || unsaved) return;
+          if (run.isPending || unsaved || history.isLoading || history.isError)
+            return;
           const focus = question.trim();
-          run.mutate(
-            { id, data: { mode, question: focus } },
-            {
-              onSuccess: (report) =>
-                setNotes((old) => ({ ...old, [mode]: { report, focus } })),
-            },
-          );
+          step("Checking saved notes…");
+          run.mutate({
+            mode,
+            question: focus,
+            refresh: !!note && !note.stale && note.focus === focus,
+          });
         }}
       >
         <input
@@ -157,7 +223,12 @@ export function DealAnalyst({
             setQuestions({ ...questions, [mode]: e.target.value });
           }}
         />
-        <Btn type="submit" disabled={run.isPending || unsaved}>
+        <Btn
+          type="submit"
+          disabled={
+            run.isPending || unsaved || history.isLoading || history.isError
+          }
+        >
           {run.isPending
             ? "Reviewing…"
             : report
@@ -172,96 +243,96 @@ export function DealAnalyst({
         </p>
       ) : (
         <div aria-live="polite">
-          {run.isPending && (
-            <p className="px-4 pb-3 text-sm">
-              Checking the saved deal and matching findings to sources…
-            </p>
-          )}
+          {run.isPending && <p className="px-4 pb-3 text-sm">{progress}</p>}
           {run.isError && (
             <p role="alert" className="px-4 pb-3 text-sm text-signal">
               {(run.error as { status?: number }).status === 429
                 ? "Analyst busy. Retry in a minute."
-                : "Could not generate a cited review. Please retry."}
+                : run.error.message}
             </p>
           )}
-          {report && (
-            <div className="border-t border-ink/40 px-4 pb-3">
-              <div className="flex justify-between items-center py-2">
-                <span className="eyebrow">
-                  {modes[mode][0]} · Saved deal as of{" "}
-                  {new Date(report.asOf).toLocaleString()} · Read only
-                </span>
-                <Btn
-                  variant="ghost"
-                  onClick={() => {
-                    setNotes({ ...notes, [mode]: undefined });
-                    run.reset();
-                  }}
-                >
-                  Dismiss
-                </Btn>
-              </div>
-              {note && (
-                <p className="mb-3 text-xs text-muted-foreground">
-                  {note.focus
-                    ? `Reviewed question: ${note.focus}`
-                    : "General review"}
-                  {note.focus !== question.trim()
-                    ? " · Run again to review your new question."
-                    : ""}
+          {report && note && (
+            <div>
+              {note.stale && (
+                <p className="px-4 py-2 bg-muted text-signal text-sm">
+                  Historical review · saved inputs changed or public evidence
+                  expired. Run a new review before relying on these findings.
                 </p>
               )}
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {report.findings.map((f, i) => (
-                  <article
-                    key={i}
-                    className="border-t-2 border-gold pt-3 text-sm leading-relaxed break-words min-w-0"
-                  >
-                    <h3 className="font-semibold text-base leading-snug mb-2">
-                      {f.title}
-                    </h3>
-                    <p>{f.assessment}</p>
-                    <p className="mt-2">
-                      <strong className="text-signal">Next: </strong>
-                      {f.action}
-                    </p>
-                    <details className="mt-3">
-                      <summary className="cursor-pointer text-xs font-mono uppercase tracking-wider">
-                        Evidence ({f.evidence.length})
-                      </summary>
-                      {f.evidence.map((text, j) => (
-                        <p
-                          key={j}
-                          className="border-t border-border py-2 text-xs leading-relaxed [overflow-wrap:anywhere]"
-                        >
-                          {text.split(/(https:\/\/[^\s]+)/).map((part, n) =>
-                            part.startsWith("https://") &&
-                            /^https:\/\/(fred\.stlouisfed\.org|www\.zillow\.com|maps\.wakegov\.com|traded\.co|tbbwmag\.com|www\.realistcapital\.com)\//.test(
-                              part,
-                            ) ? (
-                              <a
-                                key={n}
-                                href={part}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="underline"
-                              >
-                                Open source
-                              </a>
-                            ) : (
-                              part
-                            ),
-                          )}
-                        </p>
-                      ))}
-                    </details>
-                  </article>
-                ))}
+              {report.warning && (
+                <p className="px-4 py-2 text-sm text-signal">
+                  {report.warning}
+                </p>
+              )}
+              <div className="border-t border-ink/40 px-4 pb-3">
+                <div className="flex justify-between items-center py-2">
+                  <span className="eyebrow">
+                    {modes[mode][0]} · Saved deal as of{" "}
+                    {new Date(report.asOf).toLocaleString()} · Read only
+                  </span>
+                </div>
+                {note && (
+                  <p className="mb-3 text-xs text-muted-foreground">
+                    {note.focus
+                      ? `Reviewed question: ${note.focus}`
+                      : "General review"}
+                    {note.focus !== question.trim()
+                      ? " · Run again to review your new question."
+                      : ""}
+                  </p>
+                )}
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  {report.findings.map((f, i) => (
+                    <article
+                      key={i}
+                      className="border-t-2 border-gold pt-3 text-sm leading-relaxed break-words min-w-0"
+                    >
+                      <h3 className="font-semibold text-base leading-snug mb-2">
+                        {f.title}
+                      </h3>
+                      <p>{f.assessment}</p>
+                      <p className="mt-2">
+                        <strong className="text-signal">Next: </strong>
+                        {f.action}
+                      </p>
+                      <details className="mt-3">
+                        <summary className="cursor-pointer text-xs font-mono uppercase tracking-wider">
+                          Evidence ({f.evidence.length})
+                        </summary>
+                        {f.evidence.map((text, j) => (
+                          <p
+                            key={j}
+                            className="border-t border-border py-2 text-xs leading-relaxed [overflow-wrap:anywhere]"
+                          >
+                            {text.split(/(https:\/\/[^\s]+)/).map((part, n) =>
+                              part.startsWith("https://") &&
+                              /^https:\/\/(fred\.stlouisfed\.org|www\.zillow\.com|maps\.wakegov\.com|traded\.co|tbbwmag\.com|www\.realistcapital\.com)\//.test(
+                                part,
+                              ) ? (
+                                <a
+                                  key={n}
+                                  href={part}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="underline"
+                                >
+                                  Open source
+                                </a>
+                              ) : (
+                                part
+                              ),
+                            )}
+                          </p>
+                        ))}
+                      </details>
+                    </article>
+                  ))}
+                </div>
+                <p className="mt-4 text-xs text-muted-foreground">
+                  AI interpretation only. Verify citations before relying on a
+                  finding. This review does not change the deal or verdict.
+                </p>
               </div>
-              <p className="mt-4 text-xs text-muted-foreground">
-                AI interpretation only. Verify citations before relying on a
-                finding. This review does not change the deal or verdict.
-              </p>
             </div>
           )}
         </div>

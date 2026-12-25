@@ -38,7 +38,7 @@ export function permits(
 ) {
   const read = method === "GET" || method === "HEAD";
   if (role === "viewer")
-    return read && ["/deals", "/portfolio/summary"].includes(path);
+    return read && ["/deals", "/portfolio/summary","/portfolio/benchmarks"].includes(path);
   if (read) return true;
   if (method === "POST" && /^\/committee\/[^/]+$/.test(path))
     return ["analyst", "reviewer", "approver"].includes(role);

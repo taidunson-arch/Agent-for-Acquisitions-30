@@ -9,7 +9,7 @@ import type {
   DealRow,
 } from "@workspace/db";
 
-const BENCHMARK_AGENCY_RATE_PCT = 6.35;
+import {agencyRate as BENCHMARK_AGENCY_RATE_PCT} from "./ratePolicy";
 
 const clamp = (v: number, lo: number, hi: number): number =>
   Math.max(lo, Math.min(hi, v));
@@ -1075,13 +1075,13 @@ export function buildUnderwritingReport(params: ModelInputs, signedGrids?: Grids
       note: `Sized to $${(core.seniorLoan / 1e6).toFixed(2)}M (${core.debtSizing.actualLtcPct}% LTC / ${core.debtSizing.stabilizedDscr}x stab. DSCR).`,
     },
     {
-      item: "Interest Rate Freshness vs. Agency Benchmark",
+      item: "Rate difference from model assumption",
       status:
         Math.abs(rateFreshnessBps) <= 35
           ? ("verified" as const)
           : ("flagged" as const),
-      source: `Freddie/Fannie 5Y Benchmark (${BENCHMARK_AGENCY_RATE_PCT}%)`,
-      note: `Modeled ${a.ratePct.toFixed(2)}% (${rateFreshnessBps >= 0 ? "+" : ""}${rateFreshnessBps} bps vs. current agency quote).`,
+      source: `ACQ assumption · 2026-12-24 (${BENCHMARK_AGENCY_RATE_PCT}%)`,
+      note: `Modeled ${a.ratePct.toFixed(2)}% (${rateFreshnessBps >= 0 ? "+" : ""}${rateFreshnessBps} bps vs. assumption, not a quote).`,
     },
     {
       item: "Verified Sales & Rent Comps",

@@ -1,5 +1,5 @@
 import { markets, download, rentUrl, type City } from "./marketSources";
-import { fredRows, rentRows } from "./markets";
+import { fred, rentRows } from "./markets";
 import type { Calibration, CalibrationPoint } from "@workspace/api-zod";
 // One observation per year, using the same calendar month for each endpoint.
 export function annualSigma(
@@ -56,15 +56,10 @@ async function load(city: City) {
     id: string,
   ) {
     try {
-      const csv = await (
-        await download(
-          id
-            ? "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + id
-            : rentUrl,
-        )
-      ).text();
       const stats = annualSigma(
-        id ? fredRows(csv, id) : rentRows(csv, name),
+        id
+          ? await fred(id)
+          : rentRows(await (await download(rentUrl)).text(), name),
         metric,
       );
       if (!stats.usable)

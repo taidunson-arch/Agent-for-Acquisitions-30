@@ -7,6 +7,7 @@ import express from "express";
 import { inArray, eq } from "drizzle-orm";
 import {
   db,
+  aiReservations,
   dealsTable,
   dealDocumentsTable,
   activity,
@@ -16,7 +17,8 @@ import {
   learningTable,
 } from "@workspace/db";
 import access, { resolveMember, sessionMember } from "./access";
-import acquisitions from "./acquisitions";
+import { reviewRoutes } from "./reviews";
+import acquisitions, { assembleDealDetail } from "./acquisitions";
 import { scope, type Role } from "../lib/access";
 const sample = {
   dealName: "Synthetic",
@@ -64,6 +66,7 @@ test("firm isolation, lifecycle, activity and transaction rollback", async (t) =
   const firms = ["test-" + randomUUID(), "test-" + randomUUID()];
   const [one, two] = firms;
   const servers = [] as ReturnType<ReturnType<typeof express>["listen"]>[];
+  let generations = 0;
   async function as(firm: string, role: Role) {
     const app = express();
     app.use(express.json());
@@ -73,7 +76,27 @@ test("firm isolation, lifecycle, activity and transaction rollback", async (t) =
         next,
       ),
     );
-    app.use(access, acquisitions);
+    const mockReviews = reviewRoutes(
+      assembleDealDetail,
+      async (deal, input, progress) => {
+        generations++;
+        progress?.("Checking citations");
+        if (input.question === "timeout")
+          throw new DOMException("Deadline", "TimeoutError");
+        return {
+          asOf: deal.report.generatedAt,
+          findings: [
+            {
+              title: "Price",
+              assessment: "Check lender terms.",
+              action: "Ask for quote.",
+              evidence: ["Synthetic evidence"],
+            },
+          ],
+        };
+      },
+    );
+    app.use(access, mockReviews, acquisitions);
     app.use(((err, _req, res, next) => {
       if (err.cause?.code === "23505")
         res.status(500).json({ error: "duplicate test key" });
@@ -89,13 +112,23 @@ test("firm isolation, lifecycle, activity and transaction rollback", async (t) =
       method = "GET",
       body?: unknown,
       status = 200,
+      stream = false,
     ) => {
       const r = await fetch(`http://127.0.0.1:${address.port}${path}`, {
         method,
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          accept: stream ? "application/x-ndjson" : "application/json",
+        },
         body: JSON.stringify(body),
       });
-      const data = JSON.parse(await r.text());
+      const text = await r.text();
+      const data = stream
+        ? text
+            .trim()
+            .split("\n")
+            .map((line) => JSON.parse(line))
+        : JSON.parse(text);
       assert.equal(r.status, status, `${method} ${path} ${data?.error ?? ""}`);
       return data;
     };
@@ -118,6 +151,24 @@ test("firm isolation, lifecycle, activity and transaction rollback", async (t) =
     );
     const x = await a("/deals", "POST", sample, 201);
     assert.equal(x.report.metrics.year1Noi, 90000);
+    const path = `/deals/${x.id}/review`;
+    const data = { mode: "screening" };
+    const events = await analyst(path, "POST", data, 200, true);
+    assert.ok(events[0].step && !events[0].report);
+    assert.deepEqual(events[1].report, await a(path, "POST", data));
+    assert.equal(generations, 1);
+    assert.equal((await a(path))[0].stale, false);
+    await b(path, "GET", undefined, 404);
+    await viewer(path, "GET", undefined, 403);
+    const timeout = await a(
+      path,
+      "POST",
+      { ...data, question: "timeout" },
+      200,
+      true,
+    );
+    assert.match(timeout.at(-1).error, /timed out/);
+    assert.equal((await a(path)).length, 1);
     const docId = randomUUID();
     await db.insert(dealDocumentsTable).values({
       id: docId,
@@ -129,6 +180,12 @@ test("firm isolation, lifecycle, activity and transaction rollback", async (t) =
       summary: "test",
     });
     assert.equal((await a("/deals/" + x.id)).documents.length, 1);
+    assert.equal((await a(path))[0].stale, true);
+    await analyst(path, "POST", data);
+    assert.deepEqual(
+      (await a(path)).map((n: { stale: boolean }) => n.stale),
+      [false, true],
+    );
     assert.equal((await viewer("/deals")).length, 1);
     await viewer("/deals/" + x.id, "GET", undefined, 403);
     await viewer("/operations", "GET", undefined, 403);
@@ -416,6 +473,7 @@ test("firm isolation, lifecycle, activity and transaction rollback", async (t) =
       servers.map((s) => new Promise<void>((r) => s.close(() => r()))),
     );
     for (const t of [
+      aiReservations,
       learningTable,
       dealsTable,
       buyBoxesTable,

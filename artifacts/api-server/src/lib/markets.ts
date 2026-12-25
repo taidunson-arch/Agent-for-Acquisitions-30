@@ -1,3 +1,5 @@
+import {agency} from "./ratePolicy";
+export {agency};
 import type { MarketIntel, MarketSignal } from "@workspace/api-zod";
 import {
   cityFor,
@@ -25,13 +27,25 @@ export function fredRows(csv: string, id: string) {
   }
   return map;
 }
-const fred = async (id: string) =>
+const parseFred = async (id: string) =>
   fredRows(
     await (
       await download("https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + id)
     ).text(),
     id,
   );
+const seriesCache = new Map<
+  string,
+  { until: number; request: Promise<Series> }
+>();
+export function fred(id: string) {
+  const old = seriesCache.get(id);
+  if (old && old.until > Date.now()) return old.request;
+  const entry = { until: Date.now() + 900000, request: parseFred(id) };
+  seriesCache.set(id, entry);
+  entry.request.catch(() => seriesCache.delete(id));
+  return entry.request;
+}
 export function rentRows(csv: string, name: string) {
   const lines = csv.split(/\r?\n/),
     dates = lines[0].split(",");
@@ -86,7 +100,7 @@ export function latest(series: Series, days: number) {
     stale: Date.now() - Date.parse(date) > days * 86400000,
   };
 }
-async function load(city: City): Promise<MarketIntel> {
+async function load(city: City, mode = "directory"): Promise<MarketIntel> {
   const m = markets[city],
     market = `${m.name}, ${m.state}`,
     scope = m.metro + " metro";
@@ -101,6 +115,9 @@ async function load(city: City): Promise<MarketIntel> {
     provider?: () => Promise<Series>,
     scale = 1,
   ): Promise<MarketSignal | undefined> {
+    const national = area === "US";
+    if ((national && mode === "market") || (!national && mode === "debt"))
+      return;
     try {
       const s = latest(await (provider ? provider() : fred(id)), days);
       const rent = key === "rent";
@@ -178,14 +195,18 @@ async function load(city: City): Promise<MarketIntel> {
         },
       ),
     ]),
-    sales(city).catch(() => {
-      warnings.push("Sale records unavailable");
-      return [];
-    }),
-    prospects(city).catch(() => {
-      warnings.push("HUD property directory unavailable");
-      return { date: "", leads: [] };
-    }),
+    mode === "debt"
+      ? []
+      : sales(city).catch(() => {
+          warnings.push("Sale records unavailable");
+          return [];
+        }),
+    mode !== "directory"
+      ? { date: "", leads: [] }
+      : prospects(city).catch(() => {
+          warnings.push("HUD property directory unavailable");
+          return { date: "", leads: [] };
+        }),
   ]);
   return {
     city,
@@ -198,28 +219,16 @@ async function load(city: City): Promise<MarketIntel> {
     warnings,
   };
 }
-const cache = new Map<
-  City,
-  { expires: number; request: Promise<MarketIntel> }
->();
 export function marketIntel(city: City) {
-  const hit = cache.get(city);
-  if (hit && hit.expires > Date.now()) return hit.request;
-  const request = load(city);
-  const entry = { request, expires: Date.now() + 15 * 60000 };
-  cache.set(city, entry);
-  request.then(
-    (r) => {
-      if (r.warnings.length) entry.expires = Date.now() + 60000;
-    },
-    () => cache.delete(city),
-  );
-  return request;
+  return load(city);
 }
 export async function marketEvidence(market: string, mode: string) {
+  if (!["debt", "market", "committee"].includes(mode)) return [];
   const key = cityFor(market);
-  if (!key) return ["External market series not mapped for this geography."];
-  const data = await marketIntel(key);
+  if (!key && mode === "market")
+    return ["External market series not mapped for this geography."];
+  // National rates do not depend on a city. Never substitute local observations.
+  const data = await load(key ?? "raleigh", key ? mode : "debt");
   const lines = data.indicators
     .filter((s) =>
       mode === "debt"
@@ -237,5 +246,27 @@ export async function marketEvidence(market: string, mode: string) {
       lines.push(
         `${t.source} · ${t.recorded ? "Recorded parcel" : "Reported transaction"} · ${t.property} · ${t.date} · $${t.price.toLocaleString("en-US")} · ${t.units} units · ${t.url}`,
       );
-  return lines.length ? lines : ["Public market feeds unavailable."];
+  if (data.warnings.length)
+    lines.push(`Unavailable: ${data.warnings.sort().join("; ")}`);
+  if (!key && mode === "committee")
+    lines.push("Local data not mapped for this geography.");
+  return lines;
+}
+export async function benchmarks() {
+  const rates = await Promise.all(
+    ["DGS10", "SOFR"].map(async (id) => {
+      const label = id === "DGS10" ? "10-year Treasury" : "Overnight SOFR";
+      try {
+        const { date, value, stale } = latest(await fred(id), 10);
+        return {
+          label,
+          value: value.toFixed(2) + "%",
+          delta: `FRED · ${id} · ${date}${stale ? " · STALE" : ""}`,
+        };
+      } catch {
+        return { label, value: "Unavailable", delta: "FRED · " + id };
+      }
+    }),
+  );
+  return [...rates, agency];
 }

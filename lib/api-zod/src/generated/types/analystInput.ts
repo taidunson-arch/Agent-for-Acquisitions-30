@@ -11,4 +11,5 @@ export interface AnalystInput {
   mode: AnalystInputMode;
   /** @maxLength 400 */
   question?: string;
+  refresh?: boolean;
 }

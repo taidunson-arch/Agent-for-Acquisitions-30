@@ -54,3 +54,7 @@ Run `pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/lib/c
 ### DCF 12.0 compatibility
 
 The corrected debt sizing and reconciliation rules change the case version. Open approvals signed on earlier versions require fresh submission, review and approval before closing. Historical snapshots retain their original inputs and results; do not rewrite them. A change in another deal's price updates displayed exposure but not a signature. The 35% market and 60% asset shares are advisory; buy-box count limits are binding and checked again at closing. The deal audit cross-checks rounded cash flows and financing; the committee's frozen Excel benchmarks are separate external references.
+
+### Analyst notes and public data
+
+See [audit closeout](docs/audit-closeout.md) for limits, operational policy and measurement scope. Run `pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/market.bench.ts` to time live public debt evidence only. Agency pricing is a dated model assumption, not an external quote. The analyst response is advisory. The review route accepts JSON or progress via `Accept: application/x-ndjson`; only validated notes are saved. Keep the HUD worker next to the built server module.

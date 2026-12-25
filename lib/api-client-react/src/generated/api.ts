@@ -60,11 +60,13 @@ import type {
   EvidenceRecord,
   ExecutionEdit,
   ExecutionFile,
+  GetAnalystHistory200Item,
   GetOperationsParams,
   HealthStatus,
   IcMemoExport,
   LearningReport,
   ListDealsParams,
+  MarketBenchmark,
   MarketIntel,
   MemberEdit,
   OfferTerms,
@@ -1712,6 +1714,100 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
 
 
 
+export const getGetBenchmarksUrl = () => {
+
+
+
+
+  return `/api/portfolio/benchmarks`
+}
+
+export const getBenchmarks = async ( options?: Parameters<typeof customFetch>[1]): Promise<MarketBenchmark[]> => {
+
+  return customFetch<MarketBenchmark[]>(getGetBenchmarksUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBenchmarksQueryKey = () => {
+    return [
+    `/api/portfolio/benchmarks`
+    ] as const;
+    }
+
+
+export const getGetBenchmarksQueryOptions = <TData = Awaited<ReturnType<typeof getBenchmarks>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBenchmarks>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBenchmarksQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBenchmarks>>> = ({ signal }) => getBenchmarks({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBenchmarks>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBenchmarksQueryResult = NonNullable<Awaited<ReturnType<typeof getBenchmarks>>>
+export type GetBenchmarksQueryError = ErrorType<unknown>
+
+
+export function useGetBenchmarks<TData = Awaited<ReturnType<typeof getBenchmarks>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBenchmarks>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBenchmarks>>,
+          TError,
+          Awaited<ReturnType<typeof getBenchmarks>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBenchmarks<TData = Awaited<ReturnType<typeof getBenchmarks>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBenchmarks>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBenchmarks>>,
+          TError,
+          Awaited<ReturnType<typeof getBenchmarks>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBenchmarks<TData = Awaited<ReturnType<typeof getBenchmarks>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBenchmarks>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBenchmarks<TData = Awaited<ReturnType<typeof getBenchmarks>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBenchmarks>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBenchmarksQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getGetPortfolioSummaryUrl = () => {
 
 
@@ -2310,6 +2406,100 @@ export const useDeleteDeal = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getDeleteDealMutationOptions(options), queryClient);
     }
+
+export const getGetAnalystHistoryUrl = (id: string,) => {
+
+
+
+
+  return `/api/deals/${id}/review`
+}
+
+export const getAnalystHistory = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<GetAnalystHistory200Item[]> => {
+
+  return customFetch<GetAnalystHistory200Item[]>(getGetAnalystHistoryUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAnalystHistoryQueryKey = (id: string,) => {
+    return [
+    `/api/deals/${id}/review`
+    ] as const;
+    }
+
+
+export const getGetAnalystHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getAnalystHistory>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalystHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAnalystHistoryQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAnalystHistory>>> = ({ signal }) => getAnalystHistory(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAnalystHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAnalystHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getAnalystHistory>>>
+export type GetAnalystHistoryQueryError = ErrorType<unknown>
+
+
+export function useGetAnalystHistory<TData = Awaited<ReturnType<typeof getAnalystHistory>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalystHistory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAnalystHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getAnalystHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAnalystHistory<TData = Awaited<ReturnType<typeof getAnalystHistory>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalystHistory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAnalystHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getAnalystHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAnalystHistory<TData = Awaited<ReturnType<typeof getAnalystHistory>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalystHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAnalystHistory<TData = Awaited<ReturnType<typeof getAnalystHistory>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalystHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAnalystHistoryQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getReviewDealUrl = (id: string,) => {
 

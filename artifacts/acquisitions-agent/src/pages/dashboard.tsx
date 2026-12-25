@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { useGetPortfolioSummary } from "@workspace/api-client-react";
+import { useGetPortfolioSummary,useGetBenchmarks } from "@workspace/api-client-react";
 import { ArrowUpRight } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -19,6 +19,7 @@ import { usd, pct, bps, num, STAGE_LABEL, ASSET_LABEL } from "@/lib/fmt";
 
 export default function Dashboard() {
   const { data, isLoading, isError, refetch } = useGetPortfolioSummary();
+  const rates=useGetBenchmarks({query:{staleTime:900000}});
   if (isError) return <ErrorState onRetry={() => refetch()} />;
 
   const activeStages = (data?.stageBreakdown ?? []).filter(
@@ -261,15 +262,17 @@ export default function Dashboard() {
             </div>
             {/* 2-Column Archival Benchmark Ledger Strip */}
             <div className="grid sm:grid-cols-2 border-t border-ink/80 divide-y sm:divide-y-0 sm:divide-x divide-ink/25">
-              {(data?.benchmarks ?? []).slice(0, 4).map((b) => (
+              {rates.isError && <p role="alert" className="p-3 text-xs">FRED rates unavailable</p>}
+              {rates.isLoading && <p className="p-3 text-xs">Loading FRED rates…</p>}
+              {(rates.data ?? data?.benchmarks ?? []).slice(0, 4).map((b) => (
                 <div
                   key={b.label}
-                  className="flex items-center justify-between px-4 py-2 border-b border-border last:border-b-0"
+                  className="flex flex-wrap gap-1 items-center justify-between px-4 py-2 border-b border-border last:border-b-0"
                 >
                   <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
                     {b.label}
                   </span>
-                  <span className="flex items-baseline gap-2.5">
+                  <span className="flex flex-wrap items-baseline gap-2.5">
                     <span className="num text-[12px] font-semibold text-foreground">
                       {b.value}
                     </span>

@@ -1,4 +1,4 @@
-import {prospectFromUrl} from "@/lib/market";
+import { prospectFromUrl } from "@/lib/market";
 import { useRef, useState } from "react";
 import { Link, useParams } from "wouter";
 import {
@@ -36,7 +36,7 @@ export default function Intake() {
   return <Workspace key={id} existing={deal.data} />;
 }
 function Workspace({ existing }: { existing?: DealDetail }) {
-  const lead=!existing?prospectFromUrl():undefined;
+  const lead = !existing ? prospectFromUrl() : undefined;
   const input = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<Source[]>([]),
     [busy, status] = useState(""),
@@ -53,22 +53,30 @@ function Workspace({ existing }: { existing?: DealDetail }) {
     if (!list?.length || busy) return;
     const next = [...files],
       issues: string[] = [];
-    for (const file of Array.from(list)) {
-      status(`Reading ${file.name}…`);
-      try {
-        for (const f of await readSource(file)) {
-          if (f.text.length > 1500000)
-            throw Error("Export a smaller range (1.5M characters per sheet).");
+    const selected = Array.from(list);
+    status(`Reading ${selected.length} files…`);
+    for (let i = 0; i < selected.length; i += 3) {
+      const results = await Promise.allSettled(
+        selected.slice(i, i + 3).map((file) => readSource(file)),
+      );
+      results.forEach((result, j) => {
+        if (result.status === "rejected") {
+          issues.push(
+            `${selected[i + j].name}: ${result.reason?.message ?? "Unreadable file."}`,
+          );
+          return;
+        }
+        for (const f of result.value) {
+          if (f.text.length > 1500000) {
+            issues.push(
+              `${f.fileName}: Export a smaller range (1.5M characters per sheet).`,
+            );
+            continue;
+          }
           if (next.some((x) => x.kind === f.kind)) f.kind = "skip";
           next.push(f);
         }
-      } catch (e) {
-        issues.push(
-          file.name +
-            ": " +
-            (e instanceof Error ? e.message : "Unreadable file."),
-        );
-      }
+      });
     }
     setFiles(next);
     error(issues);
@@ -80,28 +88,40 @@ function Workspace({ existing }: { existing?: DealDetail }) {
     const docs: BrokerExtract[] = [];
     error([]);
     freeze(existing);
-    for (const [i, f] of active.entries()) {
-      status(`Extracting ${i + 1} of ${active.length} · ${f.fileName}`);
-      try {
-        const d =
-          cache.current.get(f) ??
-          (await extractBrokerFile({
-            docType: f.kind as Kind,
-            fileName: f.fileName,
-            text: f.text,
-          }));
-        cache.current.set(f, d);
-        docs.push(d);
-      } catch (e) {
-        status("");
-        error([
-          f.fileName +
-            ": " +
-            ((e as any)?.data?.error ||
-              "Extraction failed. Check the document and retry."),
-        ]);
-        return;
-      }
+    // A package permits exactly one of each of the three file types.
+    let done = 0;
+    status(`Extracting 0 of ${active.length}…`);
+    const results = await Promise.allSettled(
+      active.map(async (f) => {
+        try {
+          const hit = cache.current.get(f);
+          if (hit?.docType === f.kind) return hit;
+          const d = await extractBrokerFile(
+            { docType: f.kind as Kind, fileName: f.fileName, text: f.text },
+            { signal: AbortSignal.timeout(55000) },
+          );
+          cache.current.set(f, d);
+          return d;
+        } finally {
+          status(`Processed ${++done} of ${active.length} · ${f.fileName}`);
+        }
+      }),
+    );
+    const issues: string[] = [];
+    results.forEach((result, i) => {
+      if (result.status === "fulfilled") docs.push(result.value);
+      else
+        issues.push(
+          `${active[i].fileName}: ${result.reason?.data?.error ?? "Extraction failed. Check the document and retry."}`,
+        );
+    });
+    if (issues.length) {
+      error([
+        ...issues,
+        `${docs.length} of ${active.length} ready. Retry failed files or mark them Skip. Successful results will be reused.`,
+      ]);
+      status("");
+      return;
     }
     review(docs);
     status("");
@@ -115,7 +135,9 @@ function Workspace({ existing }: { existing?: DealDetail }) {
         subtitle={
           existing
             ? `Update ${existing.dealName}`
-            : lead?`Prospect: ${lead.name} · ${lead.address} · HUD ${lead.id}`:"Prepare a new deal from the broker’s documents."
+            : lead
+              ? `Prospect: ${lead.name} · ${lead.address} · HUD ${lead.id}`
+              : "Prepare a new deal from the broker’s documents."
         }
       >
         <Link

@@ -1,3 +1,4 @@
+import {agency,benchmarks} from "../lib/markets";
 import {inFirm,owned,principal} from '../lib/access';
 import {committee,confirmed,closeApproved,approvalRecords,signedGrids} from "./committee";
 import {learningTable} from "@workspace/db";
@@ -13,7 +14,9 @@ import {StressPortfolioBody, StressPortfolioResponse} from "@workspace/api-zod";
 import {extractBrokerFile} from "../lib/brokerIntake";
 import {ExtractBrokerFileResponse,ExtractBrokerFileBody,CommitBrokerPackageBody} from "@workspace/api-zod";
 import { planError } from "../lib/monthly";
-import { review } from "../lib/analyst";
+import {reviewRoutes} from "./reviews";
+import {reserve} from "../lib/limits";
+import {failure} from "../lib/ai";
 import { Router, type IRouter } from "express";
 import crypto from "node:crypto";
 import { eq, desc, sql } from "drizzle-orm";
@@ -28,7 +31,7 @@ import {
   type DealRow,
 } from "@workspace/db";
 import {
-  ReviewDealParams, ReviewDealBody,
+
   CreateDealBody,
   UpdateDealBody,
   RunUnderwritingBody,
@@ -88,7 +91,7 @@ const summariesCache=computedCache<ReturnType<typeof summarize>>(1024);
 export function clearPortfolioCaches(){reports.clear();stressRows.clear();summariesCache.clear()}
 const snapshot={isolationLevel:'repeatable read',accessMode:'read only'} as const;
 
-async function assembleDealDetail(dealId:string, store?:Pick<typeof db,'select'>,raw=false):Promise<ReturnType<typeof serializeDetail>|null>{
+export async function assembleDealDetail(dealId:string, store?:Pick<typeof db,'select'>,raw=false):Promise<ReturnType<typeof serializeDetail>|null>{
   if(!store)return db.transaction(tx=>assembleDealDetail(dealId,tx,raw),snapshot);
   const allDeals=await store.select().from(dealsTable).where(inFirm(dealsTable));
   const deal=allDeals.find(d=>d.id===dealId);
@@ -258,6 +261,7 @@ router.post("/portfolio/stress", async (req, res): Promise<void> => {
   res.json(StressPortfolioResponse.parse(rows));
 });
 
+router.get("/portfolio/benchmarks",async (_req,res)=>{res.json(await benchmarks())});
 router.get("/portfolio/summary", async (_req, res, next) => {
   try {
     const summaries = await buildDealSummaries();
@@ -345,13 +349,7 @@ router.get("/portfolio/summary", async (_req, res, next) => {
       strongAdvantageCount,
       stageBreakdown,
       marketExposure,
-      benchmarks: [
-        { label: "5Y US Treasury", value: "4.28%", delta: "-6 bps WoW" },
-        { label: "SOFR 30-Day Avg", value: "4.35%", delta: "Flat" },
-        { label: "Freddie Mac 5Y Agency", value: "6.35%", delta: "+185–210 bps" },
-        { label: "Construction Debt (SOFR+)", value: "6.95%", delta: "+260 bps" },
-        { label: "Sun Belt MF Exit Cap", value: "5.25%", delta: "-10 bps QoQ" },
-      ],
+      benchmarks: [agency],
       topDeals,
     });
   } catch (err) {
@@ -400,7 +398,7 @@ router.get("/deals", async (req, res, next) => {
   }
 });
 
-const brokerRuns = new Set<string>();
+
 router.post("/intake/extract", async (req, res): Promise<void> => {
   const input = ExtractBrokerFileBody.safeParse(req.body);
   if (!input.success) {
@@ -411,15 +409,18 @@ router.post("/intake/extract", async (req, res): Promise<void> => {
       });
     return;
   }
-  if (brokerRuns.size >= 6) {
+  const release=await reserve("intake");
+  if (!release) {
     res.status(429).json({ error: "Intake is busy. Try again shortly." });
     return;
   }
-  const run = crypto.randomUUID();
-  brokerRuns.add(run);
+
   try {
     res.json(await extractBrokerFile(input.data));
-  } catch {
+  } catch (err) {
+    const kind=failure(err);
+    req.log?.warn({kind,docType:input.data.docType},"Intake extraction failed");
+    if(kind==="timeout"){res.status(504).json({error:"Extraction timed out. Try a smaller range or CSV."});return;}
     res
       .status(422)
       .json({
@@ -427,7 +428,7 @@ router.post("/intake/extract", async (req, res): Promise<void> => {
           "Could not verify extracted fields. Check the selected type or use a clean CSV with column headings.",
       });
   } finally {
-    brokerRuns.delete(run);
+    await release();
   }
 });
 router.post("/intake/commit", async (req, res, next): Promise<void> => {
@@ -691,29 +692,7 @@ router.get("/deals/:id", async (req, res, next) => {
 });
 
 export type SavedDeal = NonNullable<Awaited<ReturnType<typeof assembleDealDetail>>>;
-const reviews = new Set<string>();
-let starts: number[] = [];
-router.post("/deals/:id/review", async (req, res): Promise<void> => {
-  const params = ReviewDealParams.safeParse(req.params);
-  const input = ReviewDealBody.safeParse(req.body);
-  if (!params.success || !input.success) {
-    res.status(400).json({error:"Invalid review request"}); return;
-  }
-  const deal = await assembleDealDetail(params.data.id);
-  if (!deal) { res.status(404).json({error:"Deal not found"}); return; }
-  starts = starts.filter(t => Date.now()-t < 60000);
-  if (starts.length >= 12 || reviews.has(deal.id)) {
-    res.status(429).json({error:"Review busy. Try again in a minute."}); return;
-  }
-  reviews.add(deal.id);
-  starts.push(Date.now());
-  try {
-    res.json(await review(deal, input.data));
-  } catch (err) {
-    req.log.warn({kind:err instanceof Error ? err.name : 'Unknown'},"Deal review unavailable");
-    res.status(502).json({error:"Could not produce a cited review. Please retry."});
-  } finally { reviews.delete(deal.id); }
-});
+router.use(reviewRoutes(assembleDealDetail));
 
 router.patch("/deals/:id", async (req, res, next) => {
   try {
@@ -849,8 +828,13 @@ router.post("/deals/:id/documents/parse", async (req, res, next) => {
 
     const { docType, fileName, rawContent, applyToAssumptions } = parsed.data;
     if(applyToAssumptions && deal.assumptions.operatingPlan?.enabled){res.status(400).json({error:"Review inputs manually when using the monthly plan."}); return;}
-    const extracted = await parseRealEstateDocument(docType, fileName, rawContent);
+    const release=await reserve('intake');
+    if(!release){res.status(429).json({error:'Too many active uploads. Try again shortly.'});return;}
+    const extracted = await parseRealEstateDocument(docType, fileName, rawContent).finally(release);
 
+    if(applyToAssumptions && extracted.redFlags.some(f=>f.startsWith('Partial coverage:'))){
+      res.status(422).json({error:'Partial coverage. Turn off automatic application and verify the extracted fields first.'});return;
+    }
     // Validate extraction independently from storage. Missing values stay null,
     // and valid zeroes must not be mistaken for missing fields.
     const fields = Object.fromEntries(Object.entries(extracted).filter(([,v])=>v!==null));
