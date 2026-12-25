@@ -1,3 +1,4 @@
+import {useIdentity} from "../access/identity";
 import { useState } from "react";
 import { Link, useParams, useSearch } from "wouter";
 import { useGetLearning } from "@workspace/api-client-react";
@@ -17,6 +18,7 @@ const tabs = [
   "Policy versions",
 ];
 export default function Learning() {
+  const {role}=useIdentity();
   const q = useGetLearning({ query: { staleTime: 0 } });
   const { id } = useParams<{ id: string }>();
   const [tab, select] = useState(
@@ -79,7 +81,7 @@ export default function Learning() {
         ))}
       </div>
       <nav className="flex flex-wrap gap-1 mb-4">
-        {tabs.map((t, i) => (
+        {(role==="admin"?tabs:tabs.slice(0,4)).map((t, i) => (
           <Btn
             key={t}
             variant={i === tab ? "ink" : "line"}

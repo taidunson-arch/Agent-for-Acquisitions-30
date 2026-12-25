@@ -18,6 +18,68 @@ tags:
   - name: buyboxes
     description: Versioned Buy Box investment criteria
 paths:
+  /access:
+    get:
+      operationId: getAccess
+      tags: [portfolio]
+      responses:
+        '200':
+          description: Firm access
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccessInfo' }
+        '403':
+          description: Permission required
+  /operations:
+    get:
+      operationId: getOperations
+      tags: [portfolio]
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: Firm access
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Operations' }
+        '403':
+          description: Permission required
+  /operations/member:
+    post:
+      operationId: setMembership
+      tags: [portfolio]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MemberEdit' }
+      responses:
+        '200':
+          description: Firm access
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActionDone' }
+        '403':
+          description: Permission required
+  /operations/check:
+    post:
+      operationId: recordReadiness
+      tags: [portfolio]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckEdit' }
+      responses:
+        '200':
+          description: Firm access
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActionDone' }
+        '403':
+          description: Permission required
   /committee/{id}:
     parameters:
       - in: path
@@ -847,6 +909,69 @@ components:
         basis: { type: number }
         prefShortfall: { type: number }
         warnings: { type: array, maxItems: 500, items: { type: string } }
+    AccessInfo:
+      type: object
+      required: [email, actor, firm, role]
+      properties:
+        email: { type: string }
+        actor: { type: string }
+        firm: { type: string }
+        role: { type: string }
+    MemberEdit:
+      type: object
+      required: [email, role]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        role: { type: string, enum: [viewer, analyst, reviewer, approver, admin, removed] }
+    FirmMember:
+      type: object
+      required: [email, role, actor, updatedAt]
+      properties:
+        email: { type: string }
+        role: { type: string }
+        actor: { type: string }
+        updatedAt: { type: string }
+    AuditEvent:
+      type: object
+      required: [id, at, actor, role, action, details, status]
+      properties:
+        id: { type: string }
+        at: { type: string }
+        actor: { type: string }
+        role: { type: string }
+        action: { type: string }
+        details: { type: string }
+        status: { type: integer }
+    CheckEdit:
+      type: object
+      required: [step, note]
+      properties:
+        step: { type: string, enum: [restore, access, approval, finance, release] }
+        note: { type: string, maxLength: 500 }
+    CheckRecord:
+      type: object
+      required: [step, note, actor, at]
+      properties:
+        step: { type: string }
+        note: { type: string }
+        actor: { type: string }
+        at: { type: string }
+    Operations:
+      type: object
+      required: [members, activity, more, checks, deals, documents, signed]
+      properties:
+        members: { type: array, items: { $ref: "#/components/schemas/FirmMember" } }
+        activity: { type: array, items: { $ref: "#/components/schemas/AuditEvent" } }
+        more: { type: boolean }
+        checks: { type: array, items: { $ref: "#/components/schemas/CheckRecord" } }
+        deals: { type: integer }
+        documents: { type: integer }
+        signed: { type: integer }
+    ActionDone:
+      type: object
+      required: [saved]
+      properties:
+        saved: { type: boolean }
     AuditRow:
       type: object
       required: [label, formula, expected, reported, tolerance, pass]

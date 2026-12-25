@@ -1,3 +1,4 @@
+import {inFirm,owned,principal} from '../lib/access';
 import {committee,confirmed,closeApproved} from "./committee";
 import {learningTable} from "@workspace/db";
 import {and} from "drizzle-orm";
@@ -43,20 +44,11 @@ import {
 } from "../lib/underwritingEngine";
 import { parseRealEstateDocument } from "../lib/documentParser";
 import { buildExcelUnderwritingModel } from "../lib/excelExport";
-import { ensureSeeded } from "../lib/seedData";
+
 
 const router: IRouter = Router();
 
-// Ensure seed data exists on first API hit
-router.use(async (_req, _res, next) => {
-  try {
-    await ensureSeeded();
-    next();
-  } catch (err) {
-    next(err);
-  }
-});
-
+// Existing records belong to primary. Provisioned firms always start empty.
 router.use(execution);
 router.use(risk);
 router.use(learning);
@@ -86,26 +78,26 @@ async function assembleDealDetail(dealId: string, store:Pick<typeof db,"select">
   const [deal] = await store
     .select()
     .from(dealsTable)
-    .where(eq(dealsTable.id, dealId));
+    .where(inFirm(dealsTable, eq(dealsTable.id, dealId)));
   if (!deal) return null;
 
   const [allDeals, allBuyBoxes, documents, comps, checklist] =
     await Promise.all([
-      store.select().from(dealsTable),
-      store.select().from(buyBoxesTable),
+      store.select().from(dealsTable).where(inFirm(dealsTable)),
+      store.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
       store
         .select()
         .from(dealDocumentsTable)
-        .where(eq(dealDocumentsTable.dealId, dealId))
+        .where(inFirm(dealDocumentsTable, eq(dealDocumentsTable.dealId, dealId)))
         .orderBy(desc(dealDocumentsTable.uploadedAt),dealDocumentsTable.id),
       store
         .select()
         .from(dealCompsTable)
-        .where(eq(dealCompsTable.dealId, dealId)).orderBy(dealCompsTable.id),
+        .where(inFirm(dealCompsTable, eq(dealCompsTable.dealId, dealId))).orderBy(dealCompsTable.id),
       store
         .select()
         .from(ddChecklistItemsTable)
-        .where(eq(ddChecklistItemsTable.dealId, dealId)).orderBy(ddChecklistItemsTable.id),
+        .where(inFirm(ddChecklistItemsTable, eq(ddChecklistItemsTable.dealId, dealId))).orderBy(ddChecklistItemsTable.id),
     ]);
 
   const buyBox = await resolveBuyBox(deal.buyBoxId, deal.strategy, allBuyBoxes);
@@ -179,10 +171,10 @@ async function assembleDealDetail(dealId: string, store:Pick<typeof db,"select">
 
 async function buildDealSummaries(deals: DealRow[]) {
   const [allBuyBoxes, allDocs, allComps, allChecklist] = await Promise.all([
-    db.select().from(buyBoxesTable),
-    db.select().from(dealDocumentsTable),
-    db.select().from(dealCompsTable),
-    db.select().from(ddChecklistItemsTable),
+    db.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
+    db.select().from(dealDocumentsTable).where(inFirm(dealDocumentsTable)),
+    db.select().from(dealCompsTable).where(inFirm(dealCompsTable)),
+    db.select().from(ddChecklistItemsTable).where(inFirm(ddChecklistItemsTable)),
   ]);
 
   return Promise.all(
@@ -241,8 +233,8 @@ router.post("/portfolio/stress", async (req, res): Promise<void> => {
     return;
   }
   const [deals, boxes, flags] = await Promise.all([
-    db.select().from(dealsTable), db.select().from(buyBoxesTable),
-    db.select({dealId: ddChecklistItemsTable.dealId}).from(ddChecklistItemsTable).where(eq(ddChecklistItemsTable.status, "flagged")),
+    db.select().from(dealsTable).where(inFirm(dealsTable)), db.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
+    db.select({dealId: ddChecklistItemsTable.dealId}).from(ddChecklistItemsTable).where(inFirm(ddChecklistItemsTable, eq(ddChecklistItemsTable.status, "flagged"))),
   ]);
   const rows = await Promise.all(deals.filter(d => d.stage !== "passed").map(async d =>
     candidate(d, await resolveBuyBox(d.buyBoxId, d.strategy, boxes), input.data, flags.filter(f=>f.dealId===d.id).length)
@@ -254,7 +246,7 @@ router.get("/portfolio/summary", async (_req, res, next) => {
   try {
     const allDeals = await db
       .select()
-      .from(dealsTable)
+      .from(dealsTable).where(inFirm(dealsTable))
       .orderBy(desc(dealsTable.updatedAt));
     const summaries = await buildDealSummaries(allDeals);
     const active = summaries.filter((d) => d.stage !== "passed");
@@ -360,7 +352,7 @@ router.get("/deals", async (req, res, next) => {
   try {
     const allDeals = await db
       .select()
-      .from(dealsTable)
+      .from(dealsTable).where(inFirm(dealsTable))
       .orderBy(desc(dealsTable.updatedAt));
     let summaries = await buildDealSummaries(allDeals);
 
@@ -494,19 +486,19 @@ router.post("/intake/commit", async (req, res, next): Promise<void> => {
         const [prior] = await tx
           .select()
           .from(dealsTable)
-          .where(eq(dealsTable.id, id))
+          .where(inFirm(dealsTable, eq(dealsTable.id, id)))
           .for("update");
         if (!prior || prior.updatedAt.toISOString() !== expectedUpdate)
           return false;
         await tx
           .update(dealsTable)
           .set({ assumptions: a, updatedAt: new Date() })
-          .where(eq(dealsTable.id, id));
-      } else await tx.insert(dealsTable).values({ ...d, id, stage: "intake" });
+          .where(inFirm(dealsTable, eq(dealsTable.id, id)));
+      } else await tx.insert(dealsTable).values(owned({ ...d, id, stage: "intake" }));
       await tx
         .insert(dealDocumentsTable)
         .values(
-          documents.map(
+          owned(documents.map(
             ({
               leases,
               costs,
@@ -528,12 +520,12 @@ router.post("/intake/commit", async (req, res, next): Promise<void> => {
                 totalSqft,
               }),
             }),
-          ),
+          )),
         );
       const previous = await tx
         .select()
         .from(ddChecklistItemsTable)
-        .where(eq(ddChecklistItemsTable.dealId, id));
+        .where(inFirm(ddChecklistItemsTable, eq(ddChecklistItemsTable.dealId, id)));
       const fresh = [...new Set(requests)].filter(
         (t) => !previous.some((x) => x.title === t),
       );
@@ -541,7 +533,7 @@ router.post("/intake/commit", async (req, res, next): Promise<void> => {
         await tx
           .insert(ddChecklistItemsTable)
           .values(
-            fresh.map((title) => ({
+            owned(fresh.map((title) => ({
               id: `dd-${crypto.randomUUID()}`,
               dealId: id,
               title,
@@ -555,7 +547,7 @@ router.post("/intake/commit", async (req, res, next): Promise<void> => {
               notes:
                 "Broker package · " +
                 documents.map((d) => d.fileName).join(", "),
-            })),
+            }))),
           );
       return true;
     });
@@ -586,7 +578,7 @@ router.post("/deals", async (req, res, next) => {
     if(d.stage==='ic_approved'||d.stage==='closed'){res.status(403).json({error:'Committee approval required.'});return;}
     const issue = d.assumptions && planError(d.assumptions);
     if(issue){res.status(400).json({error:issue});return;}
-    await db.insert(dealsTable).values({
+    await db.insert(dealsTable).values(owned({
       id,
       dealName: d.dealName,
       address: d.address,
@@ -600,10 +592,10 @@ router.post("/deals", async (req, res, next) => {
       buyBoxId: d.buyBoxId ?? null,
       notes: d.notes ?? null,
       assumptions: d.assumptions,
-    });
+    }));
 
     // Auto-seed starter institutional due diligence checklist items
-    await db.insert(ddChecklistItemsTable).values([
+    await db.insert(ddChecklistItemsTable).values(owned([
       {
         id: `dd-${crypto.randomUUID().slice(0, 8)}`,
         dealId: id,
@@ -634,7 +626,7 @@ router.post("/deals", async (req, res, next) => {
         dueDate: null,
         notes: null,
       },
-    ]);
+    ]));
 
     const detail = await assembleDealDetail(id);
     res.status(201).json(detail);
@@ -723,7 +715,7 @@ router.patch("/deals/:id", async (req, res, next) => {
     const [existing] = await db
       .select()
       .from(dealsTable)
-      .where(eq(dealsTable.id, req.params.id));
+      .where(inFirm(dealsTable, eq(dealsTable.id, req.params.id)));
     if (!existing) {
       res.status(404).json({ error: "Deal not found" });
       return;
@@ -754,7 +746,7 @@ router.patch("/deals/:id", async (req, res, next) => {
         ...(u.assumptions !== undefined ? { assumptions: u.assumptions } : {}),
         updatedAt: new Date(),
       })
-      .where(eq(dealsTable.id, req.params.id));
+      .where(inFirm(dealsTable, eq(dealsTable.id, req.params.id)));
 
     const detail = await assembleDealDetail(req.params.id);
     res.json(detail);
@@ -767,11 +759,11 @@ router.delete("/deals/:id", async (req, res, next) => {
   try {
     const id=req.params.id;
     const status=await db.transaction(async tx=>{
-      const [existing]=await tx.select().from(dealsTable).where(eq(dealsTable.id,id)).for('update');
+      const [existing]=await tx.select().from(dealsTable).where(inFirm(dealsTable, eq(dealsTable.id,id))).for('update');
       if(!existing)return 404;
-      const [signed]=await tx.select({id:learningTable.id}).from(learningTable).where(and(eq(learningTable.kind,'committee'),eq(learningTable.dealId,id))).limit(1);
+      const [signed]=await tx.select({id:learningTable.id}).from(learningTable).where(inFirm(learningTable, and(eq(learningTable.kind,'committee'),eq(learningTable.dealId,id)))).limit(1);
       if(signed)return 409;
-      await tx.delete(dealsTable).where(eq(dealsTable.id,id));return 200;
+      await tx.delete(dealsTable).where(inFirm(dealsTable, eq(dealsTable.id,id)));return 200;
     });
     if(status===200)res.json({deleted:true,id});else res.status(status).json({error:status===409?'Committee records are retained. Mark this deal passed instead.':'Deal not found'});
   } catch (err) {
@@ -789,22 +781,22 @@ router.post("/deals/:id/underwrite", async (req, res, next) => {
     const [deal] = await db
       .select()
       .from(dealsTable)
-      .where(eq(dealsTable.id, req.params.id));
+      .where(inFirm(dealsTable, eq(dealsTable.id, req.params.id)));
     if (!deal) {
       res.status(404).json({ error: "Deal not found" });
       return;
     }
     const [allDeals, allBuyBoxes, documents, comps] = await Promise.all([
-      db.select().from(dealsTable),
-      db.select().from(buyBoxesTable),
+      db.select().from(dealsTable).where(inFirm(dealsTable)),
+      db.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
       db
         .select()
         .from(dealDocumentsTable)
-        .where(eq(dealDocumentsTable.dealId, deal.id)),
+        .where(inFirm(dealDocumentsTable, eq(dealDocumentsTable.dealId, deal.id))),
       db
         .select()
         .from(dealCompsTable)
-        .where(eq(dealCompsTable.dealId, deal.id)),
+        .where(inFirm(dealCompsTable, eq(dealCompsTable.dealId, deal.id))),
     ]);
 
     const issue = parsed.data.assumptionsOverride && planError(parsed.data.assumptionsOverride);
@@ -839,7 +831,7 @@ router.post("/deals/:id/documents/parse", async (req, res, next) => {
     const [deal] = await db
       .select()
       .from(dealsTable)
-      .where(eq(dealsTable.id, req.params.id));
+      .where(inFirm(dealsTable, eq(dealsTable.id, req.params.id)));
     if (!deal) {
       res.status(404).json({ error: "Deal not found" });
       return;
@@ -850,7 +842,7 @@ router.post("/deals/:id/documents/parse", async (req, res, next) => {
     const extracted = await parseRealEstateDocument(docType, fileName, rawContent);
 
     const docId = `doc-${crypto.randomUUID().slice(0, 8)}`;
-    await db.insert(dealDocumentsTable).values({
+    await db.insert(dealDocumentsTable).values(owned({
       id: docId,
       dealId: deal.id,
       docType,
@@ -866,7 +858,7 @@ router.post("/deals/:id/documents/parse", async (req, res, next) => {
       extractedVacancyPct: extracted.extractedVacancyPct,
       redFlags: extracted.redFlags,
       summary: extracted.summary,
-    });
+    }));
 
     if (applyToAssumptions) {
       const nextAssumptions = { ...deal.assumptions };
@@ -891,7 +883,7 @@ router.post("/deals/:id/documents/parse", async (req, res, next) => {
       await db
         .update(dealsTable)
         .set({ assumptions: nextAssumptions, updatedAt: new Date() })
-        .where(eq(dealsTable.id, deal.id));
+        .where(inFirm(dealsTable, eq(dealsTable.id, deal.id)));
     }
 
     const detail = await assembleDealDetail(deal.id);
@@ -905,7 +897,7 @@ router.delete("/deals/:id/documents/:docId", async (req, res, next) => {
   try {
     await db
       .delete(dealDocumentsTable)
-      .where(eq(dealDocumentsTable.id, req.params.docId));
+      .where(inFirm(dealDocumentsTable, and(eq(dealDocumentsTable.id, req.params.docId),eq(dealDocumentsTable.dealId,req.params.id))));
     const detail = await assembleDealDetail(req.params.id);
     if (!detail) {
       res.status(404).json({ error: "Deal not found" });
@@ -928,7 +920,7 @@ router.post("/deals/:id/checklist", async (req, res, next) => {
     const id = `dd-${crypto.randomUUID().slice(0, 8)}`;
     const [inserted] = await db
       .insert(ddChecklistItemsTable)
-      .values({
+      .values(owned({
         id,
         dealId: req.params.id,
         category: parsed.data.category,
@@ -937,7 +929,7 @@ router.post("/deals/:id/checklist", async (req, res, next) => {
         owner: parsed.data.owner ?? "Acquisitions",
         dueDate: parsed.data.dueDate ?? null,
         notes: parsed.data.notes ?? null,
-      })
+      }))
       .returning();
 
     res.status(201).json(inserted);
@@ -962,7 +954,7 @@ router.patch("/deals/:id/checklist/:itemId", async (req, res, next) => {
         ...(u.dueDate !== undefined ? { dueDate: u.dueDate } : {}),
         ...(u.notes !== undefined ? { notes: u.notes } : {}),
       })
-      .where(eq(ddChecklistItemsTable.id, req.params.itemId))
+      .where(inFirm(ddChecklistItemsTable, and(eq(ddChecklistItemsTable.id, req.params.itemId),eq(ddChecklistItemsTable.dealId,req.params.id))))
       .returning();
 
     if (!updated) {
@@ -986,7 +978,7 @@ router.post("/deals/:id/comps", async (req, res, next) => {
     const id = `comp-${crypto.randomUUID().slice(0, 8)}`;
     const [inserted] = await db
       .insert(dealCompsTable)
-      .values({
+      .values(owned({
         id,
         dealId: req.params.id,
         address: parsed.data.address,
@@ -998,7 +990,7 @@ router.post("/deals/:id/comps", async (req, res, next) => {
         avgRent: parsed.data.avgRent,
         saleDate: parsed.data.saleDate,
         source: parsed.data.source ?? "Verified Comp",
-      })
+      }))
       .returning();
 
     res.status(201).json(inserted);
@@ -1011,7 +1003,7 @@ router.delete("/deals/:id/comps/:compId", async (req, res, next) => {
   try {
     await db
       .delete(dealCompsTable)
-      .where(eq(dealCompsTable.id, req.params.compId));
+      .where(inFirm(dealCompsTable, and(eq(dealCompsTable.id, req.params.compId),eq(dealCompsTable.dealId,req.params.id))));
     res.json({ deleted: true, id: req.params.compId });
   } catch (err) {
     next(err);
@@ -1029,7 +1021,7 @@ router.get("/deals/:id/export/ic-memo", async (req, res, next) => {
     const [deal] = await db
       .select()
       .from(dealsTable)
-      .where(eq(dealsTable.id, req.params.id));
+      .where(inFirm(dealsTable, eq(dealsTable.id, req.params.id)));
     const memo = generateIcMemoAndLoi(deal, detail.report);
     res.json(memo);
   } catch (err) {
@@ -1047,7 +1039,7 @@ router.get("/deals/:id/export/excel", async (req, res, next) => {
     const [deal] = await db
       .select()
       .from(dealsTable)
-      .where(eq(dealsTable.id, req.params.id));
+      .where(inFirm(dealsTable, eq(dealsTable.id, req.params.id)));
     const buf = await buildExcelUnderwritingModel(deal, detail.report);
     const safeName = deal.dealName
       .replace(/[^a-zA-Z0-9]+/g, "_")
@@ -1071,7 +1063,7 @@ router.get("/buy-boxes", async (_req, res, next) => {
   try {
     const rows = await db
       .select()
-      .from(buyBoxesTable)
+      .from(buyBoxesTable).where(inFirm(buyBoxesTable))
       .orderBy(desc(buyBoxesTable.isDefault), desc(buyBoxesTable.updatedAt));
     res.json(rows.map(serializeBuyBox));
   } catch (err) {
@@ -1089,11 +1081,11 @@ router.post("/buy-boxes", async (req, res, next) => {
     const b = parsed.data;
     const id = `bb-${crypto.randomUUID().slice(0, 8)}`;
     if (b.isDefault) {
-      await db.update(buyBoxesTable).set({ isDefault: false });
+      await db.update(buyBoxesTable).set({ isDefault: false }).where(inFirm(buyBoxesTable));
     }
     const [inserted] = await db
       .insert(buyBoxesTable)
-      .values({
+      .values(owned({
         id,
         name: b.name,
         versionTag: b.versionTag,
@@ -1108,7 +1100,7 @@ router.post("/buy-boxes", async (req, res, next) => {
         strongAdvantageScore: b.strongAdvantageScore ?? 72,
         negotiateScore: b.negotiateScore ?? 52,
         isDefault: b.isDefault ?? false,
-      })
+      }))
       .returning();
 
     res.status(201).json(serializeBuyBox(inserted));
@@ -1127,7 +1119,7 @@ router.patch("/buy-boxes/:id", async (req, res, next) => {
     }
     const u = parsed.data;
     if (u.isDefault) {
-      await db.update(buyBoxesTable).set({ isDefault: false });
+      await db.update(buyBoxesTable).set({ isDefault: false }).where(inFirm(buyBoxesTable));
     }
     const [updated] = await db
       .update(buyBoxesTable)
@@ -1161,7 +1153,7 @@ router.patch("/buy-boxes/:id", async (req, res, next) => {
         ...(u.isDefault !== undefined ? { isDefault: u.isDefault } : {}),
         updatedAt: new Date(),
       })
-      .where(eq(buyBoxesTable.id, req.params.id))
+      .where(inFirm(buyBoxesTable, eq(buyBoxesTable.id, req.params.id)))
       .returning();
 
     if (!updated) {

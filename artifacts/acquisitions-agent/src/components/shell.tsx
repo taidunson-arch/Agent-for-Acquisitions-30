@@ -1,6 +1,8 @@
+import {useIdentity,visible} from "../access/identity";
+import {SignOut} from "../access/FrontDoor";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutGrid, ListFilter, Columns3, ShieldCheck, Menu, FolderInput, Radar, BriefcaseBusiness, Activity, BookOpen, Landmark } from "lucide-react";
+import { LayoutGrid, ListFilter, Columns3, ShieldCheck, Menu, FolderInput, Radar, BriefcaseBusiness, Activity, BookOpen, Landmark, Settings2 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -15,9 +17,11 @@ const NAV = [
   {href:"/risk",label:"Risk",icon:Activity,code:"08"},
   {href:"/learning",label:"Learning",icon:BookOpen,code:"09"},
   {href:"/committee",label:"Committee",icon:Landmark,code:"10"},
+  {href:"/operations",label:"Operations",icon:Settings2,code:"11"},
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
+  const {role,firm}=useIdentity();
   const [loc] = useLocation();
   const [open, setOpen] = useState(false);
   const active = (h: string) =>
@@ -44,8 +48,8 @@ export function Shell({ children }: { children: ReactNode }) {
             Office of Acquisitions
           </div>
         </div>
-        <nav className="flex-1 py-3">
-          {NAV.map((n) => (
+        <nav className="flex-1 py-3 overflow-auto">
+          {NAV.filter(n=>visible(role,n.href)).map((n) => (
             <Link
               key={n.href}
               href={n.href}
@@ -73,14 +77,7 @@ export function Shell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="p-5 border-t border-sidebar-border">
-          <div className="eyebrow !text-sidebar-foreground/45">Registry Engine</div>
-          <div className="font-mono text-[10.5px] text-sidebar-foreground/75 mt-1">
-            DCF v4.0 · Live Formulas
-          </div>
-          <div className="flex items-center gap-1.5 mt-2 font-mono text-[10px] uppercase tracking-wider text-gold">
-            <span className="h-1.5 w-1.5 bg-gold animate-pulse" />
-            Market research
-          </div>
+          <div className="eyebrow !text-gold mb-2 truncate">{firm} · {role}</div><SignOut/>
         </div>
       </aside>
 

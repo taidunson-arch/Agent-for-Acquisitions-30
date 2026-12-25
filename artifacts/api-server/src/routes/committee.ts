@@ -1,5 +1,6 @@
+import {inFirm,owned,principal} from '../lib/access';
 import { Router, type Request } from "express";
-import { getAuth, clerkClient } from "@clerk/express";
+
 import { db, buyBoxesTable, learningTable, dealsTable } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
 import {
@@ -23,21 +24,7 @@ type Loader = (
   raw: boolean,
 ) => Promise<SavedDeal | null>;
 type Entry = { event: CommitteeEvent; snapshot?: CommitteeCase };
-async function identity(req: Request) {
-  const { userId } = getAuth(req);
-  if (!userId) return { actor: "", role: "guest" };
-  const u = await clerkClient.users.getUser(userId);
-  const role = u.publicMetadata.icRole;
-  return {
-    actor: userId,
-    role:
-      typeof role === "string" &&
-      ["analyst", "reviewer", "approver"].includes(role) &&
-      u.primaryEmailAddress?.verification?.status === "verified"
-        ? role
-        : "unassigned",
-  };
-}
+async function identity(_req: Request) {return principal()}
 async function load(tx: Tx, id: string, loader: Loader) {
   const detail = await loader(id, tx, true);
   if (!detail) return null;
@@ -45,7 +32,7 @@ async function load(tx: Tx, id: string, loader: Loader) {
   const b = await resolveBuyBox(
     deal.buyBoxId,
     deal.strategy,
-    await tx.select().from(buyBoxesTable),
+    await tx.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
   );
   const box = PublishPolicyVersionResponse.parse({
     ...b,
@@ -57,7 +44,7 @@ async function load(tx: Tx, id: string, loader: Loader) {
   const records = await tx
     .select()
     .from(learningTable)
-    .where(eq(learningTable.dealId, id))
+    .where(inFirm(learningTable, eq(learningTable.dealId, id)))
     .orderBy(desc(learningTable.at));
   const history = records
     .filter((r) => r.kind === "committee")
@@ -142,7 +129,7 @@ export async function closeApproved(req: Request, id: string, loader: Loader) {
       const [row] = await tx
         .select()
         .from(dealsTable)
-        .where(eq(dealsTable.id, id))
+        .where(inFirm(dealsTable, eq(dealsTable.id, id)))
         .for("update");
       if (row?.stage !== "ic_approved") return false;
       const f = await load(tx, id, loader);
@@ -155,7 +142,7 @@ export async function closeApproved(req: Request, id: string, loader: Loader) {
       await tx
         .update(dealsTable)
         .set({ stage: "closed" })
-        .where(eq(dealsTable.id, id));
+        .where(inFirm(dealsTable, eq(dealsTable.id, id)));
       return true;
     },
     { isolationLevel: "serializable" },
@@ -201,7 +188,7 @@ export function committee(loader: Loader) {
   });
   router.post("/committee/:id", async (req, res) => {
     const { actor, role } = await identity(req);
-    if (!actor || role === "unassigned") {
+    if (!actor) {
       res.status(403).json({ error: "A verified committee role is required." });
       return;
     }
@@ -218,7 +205,7 @@ export function committee(loader: Loader) {
           const [row] = await tx
             .select()
             .from(dealsTable)
-            .where(eq(dealsTable.id, id))
+            .where(inFirm(dealsTable, eq(dealsTable.id, id)))
             .for("update");
           if (!row || ["closed", "passed"].includes(row.stage)) return null;
           const f = await load(tx, id, loader);
@@ -252,19 +239,19 @@ export function committee(loader: Loader) {
             event,
             snapshot: action === "submit" ? f.current : undefined,
           };
-          await tx.insert(learningTable).values({
+          await tx.insert(learningTable).values(owned({
             id: event.id,
             kind: "committee",
             record: entry,
             dealId: id,
             at,
-          });
+          }));
           await tx
             .update(dealsTable)
             .set({
               stage: action === "approve" ? "ic_approved" : "due_diligence",
             })
-            .where(eq(dealsTable.id, id));
+            .where(inFirm(dealsTable, eq(dealsTable.id, id)));
           return event;
         },
         { isolationLevel: "serializable" },

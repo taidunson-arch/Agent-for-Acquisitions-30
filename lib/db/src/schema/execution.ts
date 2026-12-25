@@ -1,6 +1,7 @@
 import { pgTable, text, jsonb, integer } from "drizzle-orm/pg-core";
 import { dealsTable } from "./acquisitions";
 export const executionTable = pgTable("deal_execution", {
+  firm: text("firm").notNull().default("primary"),
   dealId: text("deal_id")
     .primaryKey()
     .references(() => dealsTable.id, { onDelete: "cascade" }),

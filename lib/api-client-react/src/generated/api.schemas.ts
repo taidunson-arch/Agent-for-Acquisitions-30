@@ -235,6 +235,86 @@ export interface TermsReport {
   cases: FinancingCase[];
 }
 
+export interface AccessInfo {
+  email: string;
+  actor: string;
+  firm: string;
+  role: string;
+}
+
+export type MemberEditRole = typeof MemberEditRole[keyof typeof MemberEditRole];
+
+
+export const MemberEditRole = {
+  viewer: 'viewer',
+  analyst: 'analyst',
+  reviewer: 'reviewer',
+  approver: 'approver',
+  admin: 'admin',
+  removed: 'removed',
+} as const;
+
+export interface MemberEdit {
+  /** @maxLength 254 */
+  email: string;
+  role: MemberEditRole;
+}
+
+export interface FirmMember {
+  email: string;
+  role: string;
+  actor: string;
+  updatedAt: string;
+}
+
+export interface AuditEvent {
+  id: string;
+  at: string;
+  actor: string;
+  role: string;
+  action: string;
+  details: string;
+  status: number;
+}
+
+export type CheckEditStep = typeof CheckEditStep[keyof typeof CheckEditStep];
+
+
+export const CheckEditStep = {
+  restore: 'restore',
+  access: 'access',
+  approval: 'approval',
+  finance: 'finance',
+  release: 'release',
+} as const;
+
+export interface CheckEdit {
+  step: CheckEditStep;
+  /** @maxLength 500 */
+  note: string;
+}
+
+export interface CheckRecord {
+  step: string;
+  note: string;
+  actor: string;
+  at: string;
+}
+
+export interface Operations {
+  members: FirmMember[];
+  activity: AuditEvent[];
+  more: boolean;
+  checks: CheckRecord[];
+  deals: number;
+  documents: number;
+  signed: number;
+}
+
+export interface ActionDone {
+  saved: boolean;
+}
+
 export interface AuditRow {
   label: string;
   formula: string;
@@ -1802,6 +1882,11 @@ export interface IcMemoExport {
   icMemoMarkdown: string;
   loiDraftMarkdown: string;
 }
+
+export type GetOperationsParams = {
+  /** @minimum 0 */
+  page?: number;
+};
 
 export type ListDealsParams = {
   stage?: string;

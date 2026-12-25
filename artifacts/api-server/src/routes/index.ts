@@ -1,3 +1,4 @@
+import access,{authenticate} from "./access";
 import { marketIntel } from "../lib/markets";
 import { markets, type City } from "../lib/marketSources";
 import { GetMarketIntelResponse } from "@workspace/api-zod";
@@ -8,6 +9,7 @@ import acquisitionsRouter from "./acquisitions";
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(authenticate,access);
 router.get("/markets/:city", async (req, res) => {
   const city = req.params.city;
   if (!Object.hasOwn(markets, city)) {

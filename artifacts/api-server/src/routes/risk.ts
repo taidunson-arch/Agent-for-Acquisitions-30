@@ -1,3 +1,4 @@
+import {inFirm,owned,principal} from '../lib/access';
 import { Router } from "express";
 import { db, buyBoxesTable, dealsTable } from "@workspace/db";
 import { inArray } from "drizzle-orm";
@@ -29,8 +30,8 @@ router.post("/portfolio/risk", async (req, res): Promise<void> => {
   try {
     const s = parsed.data;
     const [rows, boxes] = await Promise.all([
-      db.select().from(dealsTable).where(inArray(dealsTable.id, s.ids)),
-      db.select().from(buyBoxesTable),
+      db.select().from(dealsTable).where(inFirm(dealsTable, inArray(dealsTable.id, s.ids))),
+      db.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
     ]);
     if (rows.length !== s.ids.length) {
       res

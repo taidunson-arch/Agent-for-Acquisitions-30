@@ -1,3 +1,4 @@
+import {usePrivateKey} from "../access/identity";
 import { useState } from "react";
 import { Link } from "wouter";
 import { Bookmark } from "lucide-react";
@@ -10,8 +11,9 @@ type Baseline = {
   ceiling: number;
   changes: (number | null)[];
 };
-const key = "acq.strategy.watch.v1";
+
 export function useWatch() {
+  const key=usePrivateKey("acq.strategy.watch.v1");
   const [saved, save] = useState<Baseline[]>(() => {
     try {
       const a = JSON.parse(localStorage.getItem(key) || "[]");

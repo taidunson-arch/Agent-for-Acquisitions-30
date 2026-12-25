@@ -1,3 +1,4 @@
+import { useUpdateDeal } from "@workspace/api-client-react";
 import { useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { useClerk } from "@clerk/react";
@@ -215,7 +216,7 @@ function FileView({ data }: { data: CommitteeFile }) {
                 )}
               </div>
             ))}
-            {!historic && (
+            {!historic && ["analyst", "admin"].includes(data.role) && (
               <div className="flex flex-wrap gap-4 underline">
                 <Link href={"/deals/" + d.id}>Review underwriting →</Link>
                 <Link href={"/execution/" + d.id}>Due diligence →</Link>
@@ -299,6 +300,7 @@ function FileView({ data }: { data: CommitteeFile }) {
 }
 function Signing({ data }: { data: CommitteeFile }) {
   const { role, current, events, allowed } = data;
+  const close = useUpdateDeal();
   const { signOut } = useClerk();
   const [note, setNote] = useState("");
   const qc = useQueryClient(),
@@ -310,6 +312,25 @@ function Signing({ data }: { data: CommitteeFile }) {
         blocked case for feedback. The reviewer and approver can return it, but
         cannot waive blockers. Submitted records prevent deal deletion.
       </p>
+      {role === "approver" &&
+        current.deal.stage === "ic_approved" &&
+        events[0]?.action === "approve" &&
+        events[0].revision === current.revision && (
+          <Btn
+            disabled={close.isPending}
+            onClick={() => {
+              if (confirm("Mark this approved deal closed?"))
+                close.mutate(
+                  { id: current.deal.id, data: { stage: "closed" } },
+                  { onSuccess: () => qc.invalidateQueries() },
+                );
+            }}
+          >
+            Mark deal closed
+          </Btn>
+        )}
+      {close.isError && <p>Unable to close. Refresh the signed case.</p>}
+      {close.isSuccess && <p>Deal marked closed.</p>}
       {role === "guest" ? (
         <Link
           className="underline font-bold"

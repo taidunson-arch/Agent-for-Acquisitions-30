@@ -1,3 +1,4 @@
+import {useIdentity} from "../access/identity";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -12,6 +13,7 @@ import { usd, pct, bps, num, STAGES, STAGE_LABEL, STRATEGIES, STRATEGY_LABEL, AS
 import { cn } from "@/lib/utils";
 
 export default function Pipeline() {
+  const {role}=useIdentity();
   const [search, setSearch] = useState("");
   const [stage, setStage] = useState("");
   const [strategy, setStrategy] = useState("");
@@ -89,7 +91,7 @@ export default function Pipeline() {
                       <td className="text-gain">{pct(d.leveredIrrPct)}</td><td>{d.equityMultiple.toFixed(2)}x</td><td>{pct(d.stabilizedYocPct, 2)}</td><td>{bps(d.devSpreadBps)}</td>
                       <td className={d.year1Dscr < 1.25 ? "text-signal" : ""}>{d.year1Dscr.toFixed(2)}</td><td>{pct(d.modelConfidencePct, 0)}</td>
                       <td><span className="inline-flex items-center gap-2"><span className="inline-flex items-center gap-0.5"><FileText className="h-3 w-3" />{d.documentsCount}</span><span className={cn("inline-flex items-center gap-0.5", d.openFlagsCount && "text-signal")}><Flag className="h-3 w-3" />{d.openFlagsCount}</span></span></td>
-                      <td><button data-testid={`button-delete-${d.id}`} onClick={() => setDel({ id: d.id, name: d.dealName })} className="p-1 text-muted-foreground hover:text-signal transition-colors"><Trash2 className="h-3.5 w-3.5" /></button></td>
+                      <td>{role==="admin"&&<button data-testid={`button-delete-${d.id}`} onClick={() => setDel({ id: d.id, name: d.dealName })} className="p-1 text-muted-foreground hover:text-signal transition-colors"><Trash2 className="h-3.5 w-3.5" /></button>}</td>
                     </tr>);
                 })}</tbody>
               </table>)}

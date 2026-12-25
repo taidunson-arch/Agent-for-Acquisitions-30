@@ -1,3 +1,4 @@
+import {inFirm,owned,principal} from '../lib/access';
 import { randomUUID } from "node:crypto";
 import { learningTable } from "@workspace/db";
 import { Router } from "express";
@@ -73,28 +74,28 @@ async function file(id: string, edit?: ExecutionEdit) {
     const [d] = await tx
       .select()
       .from(dealsTable)
-      .where(eq(dealsTable.id, id))
+      .where(inFirm(dealsTable, eq(dealsTable.id, id)))
       .for("update");
     if (!d) return fail(404, "Deal not found");
     const b = await resolveBuyBox(
       d.buyBoxId,
       d.strategy,
-      await tx.select().from(buyBoxesTable),
+      await tx.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
     );
     const [saved] = await tx
       .select()
       .from(executionTable)
-      .where(eq(executionTable.dealId, id));
+      .where(inFirm(executionTable, eq(executionTable.dealId, id)));
     const checklist = await tx
       .select()
       .from(ddChecklistItemsTable)
-      .where(eq(ddChecklistItemsTable.dealId, id))
+      .where(inFirm(ddChecklistItemsTable, eq(ddChecklistItemsTable.dealId, id)))
       .orderBy(ddChecklistItemsTable.id)
       .for("update");
     const docs = await tx
       .select({ id: dealDocumentsTable.id, kind: dealDocumentsTable.docType })
       .from(dealDocumentsTable)
-      .where(eq(dealDocumentsTable.dealId, id))
+      .where(inFirm(dealDocumentsTable, eq(dealDocumentsTable.dealId, id)))
       .orderBy(dealDocumentsTable.id);
     const stamp = (version: number, items: unknown) =>
       createHash("sha256")
@@ -179,19 +180,19 @@ async function file(id: string, edit?: ExecutionEdit) {
     const record = { version: version + 1, plan, baseline, lockedAt };
     await tx
       .insert(executionTable)
-      .values({ dealId: id, ...record })
+      .values(owned({ dealId: id, ...record }))
       .onConflictDoUpdate({ target: executionTable.dealId, set: record });
     if (JSON.stringify(plan.actuals) !== JSON.stringify(current.plan.actuals)) {
       const at = new Date();
       await tx
         .insert(learningTable)
-        .values({
+        .values(owned({
           id: randomUUID(),
           dealId: id,
           at,
           kind: "outcome",
           record: { dealId: id, at: at.toISOString(), actuals: plan.actuals },
-        });
+        }));
     }
     for (const x of edit.checklist) {
       const { status, owner, dueDate, notes } = x;
@@ -199,16 +200,16 @@ async function file(id: string, edit?: ExecutionEdit) {
         .update(ddChecklistItemsTable)
         .set({ status, owner, dueDate, notes })
         .where(
-          and(
+          inFirm(ddChecklistItemsTable, and(
             eq(ddChecklistItemsTable.dealId, id),
             eq(ddChecklistItemsTable.id, x.id),
-          ),
+          )),
         );
     }
     const updated = await tx
       .select()
       .from(ddChecklistItemsTable)
-      .where(eq(ddChecklistItemsTable.dealId, id))
+      .where(inFirm(ddChecklistItemsTable, eq(ddChecklistItemsTable.dealId, id)))
       .orderBy(ddChecklistItemsTable.id);
     return {
       status: 200,
@@ -242,7 +243,7 @@ router.post("/deals/:id/terms", async (req, res) => {
   const [d] = await db
     .select()
     .from(dealsTable)
-    .where(eq(dealsTable.id, req.params.id));
+    .where(inFirm(dealsTable, eq(dealsTable.id, req.params.id)));
   if (!d) {
     res.status(404).json({ error: "Deal not found" });
     return;
@@ -250,7 +251,7 @@ router.post("/deals/:id/terms", async (req, res) => {
   const b = await resolveBuyBox(
     d.buyBoxId,
     d.strategy,
-    await db.select().from(buyBoxesTable),
+    await db.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
   );
   try {
     res.json(CompareTermsResponse.parse({ cases: compare(d, b, v.data) }));

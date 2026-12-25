@@ -81,19 +81,19 @@ export function Session({ children }: { children: ReactNode }) {
       appearance={appearance}
       signInUrl={`${basePath}/sign-in`}
       signUpUrl={`${basePath}/sign-up`}
-      signInFallbackRedirectUrl={`${basePath}/committee`}
-      signUpFallbackRedirectUrl={`${basePath}/committee`}
+      signInFallbackRedirectUrl={`${basePath}/`}
+      signUpFallbackRedirectUrl={`${basePath}/`}
       localization={{
         signIn: {
           start: {
-            title: "Committee sign-in",
+            title: "Portfolio sign-in",
             subtitle: "Use your assigned investment team account.",
           },
         },
         signUp: {
           start: {
             title: "Register your account",
-            subtitle: "Committee roles require separate authorization.",
+            subtitle: "Your firm must authorize your verified email.",
           },
         },
       }}

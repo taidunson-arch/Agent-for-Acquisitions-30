@@ -8,6 +8,79 @@
 import * as zod from 'zod';
 
 
+export const GetAccessResponse = zod.object({
+  "email": zod.string(),
+  "actor": zod.string(),
+  "firm": zod.string(),
+  "role": zod.string()
+})
+
+
+export const getOperationsQueryPageMin = 0;
+
+
+
+export const GetOperationsQueryParams = zod.object({
+  "page": zod.coerce.number().int().min(getOperationsQueryPageMin).optional()
+})
+
+export const GetOperationsResponse = zod.object({
+  "members": zod.array(zod.object({
+  "email": zod.string(),
+  "role": zod.string(),
+  "actor": zod.string(),
+  "updatedAt": zod.string()
+})),
+  "activity": zod.array(zod.object({
+  "id": zod.string(),
+  "at": zod.string(),
+  "actor": zod.string(),
+  "role": zod.string(),
+  "action": zod.string(),
+  "details": zod.string(),
+  "status": zod.int()
+})),
+  "more": zod.boolean(),
+  "checks": zod.array(zod.object({
+  "step": zod.string(),
+  "note": zod.string(),
+  "actor": zod.string(),
+  "at": zod.string()
+})),
+  "deals": zod.int(),
+  "documents": zod.int(),
+  "signed": zod.int()
+})
+
+
+export const setMembershipBodyEmailMax = 254;
+
+
+
+export const SetMembershipBody = zod.object({
+  "email": zod.email().max(setMembershipBodyEmailMax),
+  "role": zod.enum(['viewer', 'analyst', 'reviewer', 'approver', 'admin', 'removed'])
+})
+
+export const SetMembershipResponse = zod.object({
+  "saved": zod.boolean()
+})
+
+
+export const recordReadinessBodyNoteMax = 500;
+
+
+
+export const RecordReadinessBody = zod.object({
+  "step": zod.enum(['restore', 'access', 'approval', 'finance', 'release']),
+  "note": zod.string().max(recordReadinessBodyNoteMax)
+})
+
+export const RecordReadinessResponse = zod.object({
+  "saved": zod.boolean()
+})
+
+
 export const ReadCommitteeParams = zod.object({
   "id": zod.coerce.string()
 })

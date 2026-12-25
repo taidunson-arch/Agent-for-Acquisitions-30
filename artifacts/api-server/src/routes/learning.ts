@@ -1,3 +1,4 @@
+import {inFirm,owned,principal} from '../lib/access';
 import { Router } from "express";
 import { eq, desc } from "drizzle-orm";
 import { randomUUID, createHash } from "node:crypto";
@@ -100,11 +101,11 @@ router.get("/learning/calibration/:city", async (req, res) => {
 });
 router.get("/learning", async (_req, res) => {
   const [rows, boxes, files, execution, events] = await Promise.all([
-    db.select().from(dealsTable),
-    db.select().from(buyBoxesTable),
-    db.select(columns).from(docs).orderBy(docs.id),
-    db.select().from(executionTable),
-    db.select().from(learningTable).orderBy(desc(learningTable.at)),
+    db.select().from(dealsTable).where(inFirm(dealsTable)),
+    db.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
+    db.select(columns).from(docs).where(inFirm(docs)).orderBy(docs.id),
+    db.select().from(executionTable).where(inFirm(executionTable)),
+    db.select().from(learningTable).where(inFirm(learningTable)).orderBy(desc(learningTable.at)),
   ]);
   const deals = await Promise.all(
     rows.map(async (d) =>
@@ -148,23 +149,23 @@ for (const kind of ["decision", "evidence"])
         const [d] = await tx
           .select()
           .from(dealsTable)
-          .where(eq(dealsTable.id, v.dealId))
+          .where(inFirm(dealsTable, eq(dealsTable.id, v.dealId)))
           .for("update");
         if (!d) return error(404, "Deal not found.");
         const b = await resolveBuyBox(
           d.buyBoxId,
           d.strategy,
-          await tx.select().from(buyBoxesTable),
+          await tx.select().from(buyBoxesTable).where(inFirm(buyBoxesTable)),
         );
         const files = await tx
           .select(columns)
           .from(docs)
-          .where(eq(docs.dealId, d.id))
+          .where(inFirm(docs, eq(docs.dealId, d.id)))
           .orderBy(docs.id);
         const [execution] = await tx
           .select()
           .from(executionTable)
-          .where(eq(executionTable.dealId, d.id));
+          .where(inFirm(executionTable, eq(executionTable.dealId, d.id)));
         const ctx = context(d, b, files, execution);
         if (ctx.revision !== v.revision)
           return error(
@@ -195,7 +196,7 @@ for (const kind of ["decision", "evidence"])
           const previous = await tx
             .select({ kind: learningTable.kind })
             .from(learningTable)
-            .where(eq(learningTable.dealId, d.id));
+            .where(inFirm(learningTable, eq(learningTable.dealId, d.id)));
           record = RecordDecisionResponse.parse({
             ...v,
             ...base,
@@ -236,7 +237,7 @@ for (const kind of ["decision", "evidence"])
         }
         await tx
           .insert(learningTable)
-          .values({ id, kind, dealId: d.id, at, record });
+          .values(owned({ id, kind, dealId: d.id, at, record }));
         return { status: 200, data: record };
       });
       res.status(out.status).json(out.data);
@@ -255,7 +256,7 @@ router.post("/learning/policies", async (req, res) => {
     const [parent] = await tx
       .select()
       .from(buyBoxesTable)
-      .where(eq(buyBoxesTable.id, v.parentId))
+      .where(inFirm(buyBoxesTable, eq(buyBoxesTable.id, v.parentId)))
       .for("update");
     if (!parent || parent.updatedAt.toISOString() !== v.updatedAt)
       return error(409, "Policy changed. Refresh first.");
@@ -263,13 +264,13 @@ router.post("/learning/policies", async (req, res) => {
     const [duplicate] = await tx
       .select()
       .from(buyBoxesTable)
-      .where(eq(buyBoxesTable.versionTag, tag));
+      .where(inFirm(buyBoxesTable, eq(buyBoxesTable.versionTag, tag)));
     if (duplicate) return error(409, "Use a unique version tag.");
     const id = "policy-" + randomUUID(),
       at = new Date();
     const [child] = await tx
       .insert(buyBoxesTable)
-      .values({
+      .values(owned({
         ...parent,
         id,
         name: parent.name.split(" · revision ")[0] + " · revision " + tag,
@@ -279,16 +280,16 @@ router.post("/learning/policies", async (req, res) => {
         maxLtcPct: v.ltc,
         isDefault: false,
         updatedAt: at,
-      })
+      }))
       .returning();
     await tx
       .insert(learningTable)
-      .values({
+      .values(owned({
         id,
         at,
         kind: "policy",
         record: { ...v, tag, parent: policy(parent), id, at: at.toISOString() },
-      });
+      }));
     return {
       status: 200,
       data: PublishPolicyVersionResponse.parse(policy(child)),

@@ -16,7 +16,7 @@ export async function resolveBuyBox(
   if (def) return def;
   return (
     allBuyBoxes[0] ?? {
-      id: "bb-fallback",
+      firm: "", id: "bb-fallback",
       name: "Default Institutional Buy Box",
       versionTag: "acq3-default-2026",
       strategy: "value_add",

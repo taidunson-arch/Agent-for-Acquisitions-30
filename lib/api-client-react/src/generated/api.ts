@@ -25,6 +25,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccessInfo,
+  ActionDone,
   AnalystInput,
   AnalystReview,
   BrokerExtract,
@@ -34,6 +36,7 @@ import type {
   BuyBoxInput,
   BuyBoxUpdate,
   Calibration,
+  CheckEdit,
   ChecklistItem,
   ChecklistItemInput,
   ChecklistItemUpdate,
@@ -57,12 +60,15 @@ import type {
   EvidenceRecord,
   ExecutionEdit,
   ExecutionFile,
+  GetOperationsParams,
   HealthStatus,
   IcMemoExport,
   LearningReport,
   ListDealsParams,
   MarketIntel,
+  MemberEdit,
   OfferTerms,
+  Operations,
   PolicyEntry,
   PortfolioScenario,
   PortfolioSummary,
@@ -120,6 +126,337 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetAccessUrl = () => {
+
+
+
+
+  return `/api/access`
+}
+
+export const getAccess = async ( options?: Parameters<typeof customFetch>[1]): Promise<AccessInfo> => {
+
+  return customFetch<AccessInfo>(getGetAccessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAccessQueryKey = () => {
+    return [
+    `/api/access`
+    ] as const;
+    }
+
+
+export const getGetAccessQueryOptions = <TData = Awaited<ReturnType<typeof getAccess>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccess>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAccessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAccess>>> = ({ signal }) => getAccess({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAccess>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAccessQueryResult = NonNullable<Awaited<ReturnType<typeof getAccess>>>
+export type GetAccessQueryError = ErrorType<void>
+
+
+export function useGetAccess<TData = Awaited<ReturnType<typeof getAccess>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccess>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAccess>>,
+          TError,
+          Awaited<ReturnType<typeof getAccess>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAccess<TData = Awaited<ReturnType<typeof getAccess>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccess>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAccess>>,
+          TError,
+          Awaited<ReturnType<typeof getAccess>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAccess<TData = Awaited<ReturnType<typeof getAccess>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccess>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAccess<TData = Awaited<ReturnType<typeof getAccess>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccess>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAccessQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetOperationsUrl = (params?: GetOperationsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/operations?${stringifiedParams}` : `/api/operations`
+}
+
+export const getOperations = async (params?: GetOperationsParams, options?: Parameters<typeof customFetch>[1]): Promise<Operations> => {
+
+  return customFetch<Operations>(getGetOperationsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOperationsQueryKey = (params?: GetOperationsParams,) => {
+    return [
+    `/api/operations`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetOperationsQueryOptions = <TData = Awaited<ReturnType<typeof getOperations>>, TError = ErrorType<void>>(params?: GetOperationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOperations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOperationsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOperations>>> = ({ signal }) => getOperations(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOperations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetOperationsQueryResult = NonNullable<Awaited<ReturnType<typeof getOperations>>>
+export type GetOperationsQueryError = ErrorType<void>
+
+
+export function useGetOperations<TData = Awaited<ReturnType<typeof getOperations>>, TError = ErrorType<void>>(
+ params: undefined |  GetOperationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOperations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOperations>>,
+          TError,
+          Awaited<ReturnType<typeof getOperations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOperations<TData = Awaited<ReturnType<typeof getOperations>>, TError = ErrorType<void>>(
+ params?: GetOperationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOperations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOperations>>,
+          TError,
+          Awaited<ReturnType<typeof getOperations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOperations<TData = Awaited<ReturnType<typeof getOperations>>, TError = ErrorType<void>>(
+ params?: GetOperationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOperations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOperations<TData = Awaited<ReturnType<typeof getOperations>>, TError = ErrorType<void>>(
+ params?: GetOperationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOperations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetOperationsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSetMembershipUrl = () => {
+
+
+
+
+  return `/api/operations/member`
+}
+
+export const setMembership = async (memberEdit: MemberEdit, options?: Parameters<typeof customFetch>[1]): Promise<ActionDone> => {
+
+  return customFetch<ActionDone>(getSetMembershipUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(memberEdit)
+  }
+);}
+
+
+
+
+
+export const getSetMembershipMutationKey = () => ['setMembership'] as const;
+
+export const getSetMembershipMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setMembership>>, TError,SetMembershipMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setMembership>>, TError,SetMembershipMutationVariables, TContext> => {
+
+const mutationKey = getSetMembershipMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setMembership>>, SetMembershipMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  setMembership(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetMembershipMutationResult = NonNullable<Awaited<ReturnType<typeof setMembership>>>
+    export type SetMembershipMutationBody = BodyType<MemberEdit>
+    export type SetMembershipMutationError = ErrorType<void>
+    export type SetMembershipMutationVariables = {data: BodyType<MemberEdit>}
+
+    export const useSetMembership = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setMembership>>, TError,SetMembershipMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setMembership>>,
+        TError,
+        SetMembershipMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetMembershipMutationOptions(options), queryClient);
+    }
+
+export const getRecordReadinessUrl = () => {
+
+
+
+
+  return `/api/operations/check`
+}
+
+export const recordReadiness = async (checkEdit: CheckEdit, options?: Parameters<typeof customFetch>[1]): Promise<ActionDone> => {
+
+  return customFetch<ActionDone>(getRecordReadinessUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(checkEdit)
+  }
+);}
+
+
+
+
+
+export const getRecordReadinessMutationKey = () => ['recordReadiness'] as const;
+
+export const getRecordReadinessMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordReadiness>>, TError,RecordReadinessMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordReadiness>>, TError,RecordReadinessMutationVariables, TContext> => {
+
+const mutationKey = getRecordReadinessMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordReadiness>>, RecordReadinessMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recordReadiness(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordReadinessMutationResult = NonNullable<Awaited<ReturnType<typeof recordReadiness>>>
+    export type RecordReadinessMutationBody = BodyType<CheckEdit>
+    export type RecordReadinessMutationError = ErrorType<void>
+    export type RecordReadinessMutationVariables = {data: BodyType<CheckEdit>}
+
+    export const useRecordReadiness = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordReadiness>>, TError,RecordReadinessMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordReadiness>>,
+        TError,
+        RecordReadinessMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordReadinessMutationOptions(options), queryClient);
+    }
 
 export const getReadCommitteeUrl = (id: string,) => {
 

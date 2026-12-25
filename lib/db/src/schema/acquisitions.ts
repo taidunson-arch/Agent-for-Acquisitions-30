@@ -66,6 +66,7 @@ export interface DealAssumptionsRecord {
 }
 
 export const buyBoxesTable = pgTable("buy_boxes", {
+  firm: text("firm").notNull().default("primary"),
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   versionTag: text("version_tag").notNull(),
@@ -88,6 +89,7 @@ export const buyBoxesTable = pgTable("buy_boxes", {
 });
 
 export const dealsTable = pgTable("deals", {
+  firm: text("firm").notNull().default("primary"),
   id: text("id").primaryKey(),
   dealName: text("deal_name").notNull(),
   address: text("address").notNull(),
@@ -108,6 +110,7 @@ export const dealsTable = pgTable("deals", {
 });
 
 export const dealDocumentsTable = pgTable("deal_documents", {
+  firm: text("firm").notNull().default("primary"),
   id: text("id").primaryKey(),
   dealId: text("deal_id")
     .notNull()
@@ -129,6 +132,7 @@ export const dealDocumentsTable = pgTable("deal_documents", {
 });
 
 export const dealCompsTable = pgTable("deal_comps", {
+  firm: text("firm").notNull().default("primary"),
   id: text("id").primaryKey(),
   dealId: text("deal_id")
     .notNull()
@@ -145,6 +149,7 @@ export const dealCompsTable = pgTable("deal_comps", {
 });
 
 export const ddChecklistItemsTable = pgTable("dd_checklist_items", {
+  firm: text("firm").notNull().default("primary"),
   id: text("id").primaryKey(),
   dealId: text("deal_id")
     .notNull()

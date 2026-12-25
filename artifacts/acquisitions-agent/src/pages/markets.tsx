@@ -1,3 +1,4 @@
+import {usePrivateKey} from "../access/identity";
 import { useState } from "react";
 import { Link, useLocation, useParams, useSearch } from "wouter";
 import { ArrowUpRight, Bookmark, RefreshCw, Search } from "lucide-react";
@@ -253,7 +254,7 @@ function Sourcing({ data }: { data: MarketIntel }) {
   const [sales, setSales] = useState(false),
     [term, search] = useState(""),
     [only, filter] = useState(false);
-  const storage = "acq-shortlist-" + data.city;
+  const storage = usePrivateKey("acq-shortlist-" + data.city);
   const [saved, setSaved] = useState<string[]>(() => {
     try {
       const a = JSON.parse(localStorage.getItem(storage) || "[]");
