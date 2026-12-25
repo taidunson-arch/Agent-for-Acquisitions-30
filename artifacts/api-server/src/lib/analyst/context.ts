@@ -49,6 +49,8 @@ export function resolveEvidence(d: SavedDeal, mode: AnalystInput["mode"]) {
     records.push(
       `Base waterfall · LP IRR ${r.waterfall.lpIrrPct}% · GP IRR ${r.waterfall.gpIrrPct}% · Promote ${dollars(r.waterfall.gpPromoteDollars)}`,
     );
+    const p=r.waterfall.partnership;
+    if(p)records.push(`Preferred equity ${dollars(p.preferredCapital)} · unpaid at sale ${dollars(p.shortfall)} · GP catch-up ${dollars(p.catchup)} · sponsor profit including fees ${dollars(p.sponsorProfit)} · net refinance ${dollars(p.refiNet)} (excluded from acquisition bid)`);
     for (const x of d.checklist
       .filter((x) => x.status === "flagged")
       .slice(0, 5))

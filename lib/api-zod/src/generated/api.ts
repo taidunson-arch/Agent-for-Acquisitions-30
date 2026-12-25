@@ -119,6 +119,36 @@ export const createDealBodyAddressMin = 1;
 
 export const createDealBodyMarketMin = 1;
 
+export const createDealBodyAssumptionsPartnershipPreferredPctMin = 0;
+export const createDealBodyAssumptionsPartnershipPreferredPctMax = 90;
+
+export const createDealBodyAssumptionsPartnershipCouponPctMin = 0;
+export const createDealBodyAssumptionsPartnershipCouponPctMax = 50;
+
+export const createDealBodyAssumptionsPartnershipCatchupPctMin = 0;
+export const createDealBodyAssumptionsPartnershipCatchupPctMax = 90;
+
+export const createDealBodyAssumptionsPartnershipResidualLpPctMin = 0;
+export const createDealBodyAssumptionsPartnershipResidualLpPctMax = 100;
+
+export const createDealBodyAssumptionsPartnershipManagementPctMin = 0;
+export const createDealBodyAssumptionsPartnershipManagementPctMax = 10;
+
+export const createDealBodyAssumptionsPartnershipRefiYearMin = 0;
+export const createDealBodyAssumptionsPartnershipRefiYearMax = 9;
+
+export const createDealBodyAssumptionsPartnershipRefiLtvPctMin = 0;
+export const createDealBodyAssumptionsPartnershipRefiLtvPctMax = 90;
+
+export const createDealBodyAssumptionsPartnershipRefiRatePctMin = 0;
+export const createDealBodyAssumptionsPartnershipRefiRatePctMax = 40;
+
+export const createDealBodyAssumptionsPartnershipRefiCapPctMin = 0;
+export const createDealBodyAssumptionsPartnershipRefiCapPctMax = 30;
+
+export const createDealBodyAssumptionsPartnershipRefiFeePctMin = 0;
+export const createDealBodyAssumptionsPartnershipRefiFeePctMax = 10;
+
 export const createDealBodyAssumptionsOperatingPlanRentRollItemLabelMin = 1;
 export const createDealBodyAssumptionsOperatingPlanRentRollItemLabelMax = 80;
 
@@ -218,6 +248,18 @@ export const CreateDealBody = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "partnership": zod.object({
+  "preferredPct": zod.number().min(createDealBodyAssumptionsPartnershipPreferredPctMin).max(createDealBodyAssumptionsPartnershipPreferredPctMax),
+  "couponPct": zod.number().min(createDealBodyAssumptionsPartnershipCouponPctMin).max(createDealBodyAssumptionsPartnershipCouponPctMax),
+  "catchupPct": zod.number().min(createDealBodyAssumptionsPartnershipCatchupPctMin).max(createDealBodyAssumptionsPartnershipCatchupPctMax),
+  "residualLpPct": zod.number().min(createDealBodyAssumptionsPartnershipResidualLpPctMin).max(createDealBodyAssumptionsPartnershipResidualLpPctMax),
+  "managementPct": zod.number().min(createDealBodyAssumptionsPartnershipManagementPctMin).max(createDealBodyAssumptionsPartnershipManagementPctMax),
+  "refiYear": zod.int().min(createDealBodyAssumptionsPartnershipRefiYearMin).max(createDealBodyAssumptionsPartnershipRefiYearMax),
+  "refiLtvPct": zod.number().min(createDealBodyAssumptionsPartnershipRefiLtvPctMin).max(createDealBodyAssumptionsPartnershipRefiLtvPctMax),
+  "refiRatePct": zod.number().min(createDealBodyAssumptionsPartnershipRefiRatePctMin).max(createDealBodyAssumptionsPartnershipRefiRatePctMax),
+  "refiCapPct": zod.number().min(createDealBodyAssumptionsPartnershipRefiCapPctMin).max(createDealBodyAssumptionsPartnershipRefiCapPctMax),
+  "refiFeePct": zod.number().min(createDealBodyAssumptionsPartnershipRefiFeePctMin).max(createDealBodyAssumptionsPartnershipRefiFeePctMax)
+}).optional(),
   "operatingPlan": zod.object({
   "enabled": zod.boolean(),
   "rentRoll": zod.array(zod.object({
@@ -251,6 +293,36 @@ export const CreateDealBody = zod.object({
   "hurdle2LpSplitPct": zod.number()
 })
 })
+
+export const createDealResponseAssumptionsPartnershipPreferredPctMin = 0;
+export const createDealResponseAssumptionsPartnershipPreferredPctMax = 90;
+
+export const createDealResponseAssumptionsPartnershipCouponPctMin = 0;
+export const createDealResponseAssumptionsPartnershipCouponPctMax = 50;
+
+export const createDealResponseAssumptionsPartnershipCatchupPctMin = 0;
+export const createDealResponseAssumptionsPartnershipCatchupPctMax = 90;
+
+export const createDealResponseAssumptionsPartnershipResidualLpPctMin = 0;
+export const createDealResponseAssumptionsPartnershipResidualLpPctMax = 100;
+
+export const createDealResponseAssumptionsPartnershipManagementPctMin = 0;
+export const createDealResponseAssumptionsPartnershipManagementPctMax = 10;
+
+export const createDealResponseAssumptionsPartnershipRefiYearMin = 0;
+export const createDealResponseAssumptionsPartnershipRefiYearMax = 9;
+
+export const createDealResponseAssumptionsPartnershipRefiLtvPctMin = 0;
+export const createDealResponseAssumptionsPartnershipRefiLtvPctMax = 90;
+
+export const createDealResponseAssumptionsPartnershipRefiRatePctMin = 0;
+export const createDealResponseAssumptionsPartnershipRefiRatePctMax = 40;
+
+export const createDealResponseAssumptionsPartnershipRefiCapPctMin = 0;
+export const createDealResponseAssumptionsPartnershipRefiCapPctMax = 30;
+
+export const createDealResponseAssumptionsPartnershipRefiFeePctMin = 0;
+export const createDealResponseAssumptionsPartnershipRefiFeePctMax = 10;
 
 export const createDealResponseAssumptionsOperatingPlanRentRollItemLabelMin = 1;
 export const createDealResponseAssumptionsOperatingPlanRentRollItemLabelMax = 80;
@@ -352,6 +424,18 @@ export const CreateDealResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "partnership": zod.object({
+  "preferredPct": zod.number().min(createDealResponseAssumptionsPartnershipPreferredPctMin).max(createDealResponseAssumptionsPartnershipPreferredPctMax),
+  "couponPct": zod.number().min(createDealResponseAssumptionsPartnershipCouponPctMin).max(createDealResponseAssumptionsPartnershipCouponPctMax),
+  "catchupPct": zod.number().min(createDealResponseAssumptionsPartnershipCatchupPctMin).max(createDealResponseAssumptionsPartnershipCatchupPctMax),
+  "residualLpPct": zod.number().min(createDealResponseAssumptionsPartnershipResidualLpPctMin).max(createDealResponseAssumptionsPartnershipResidualLpPctMax),
+  "managementPct": zod.number().min(createDealResponseAssumptionsPartnershipManagementPctMin).max(createDealResponseAssumptionsPartnershipManagementPctMax),
+  "refiYear": zod.int().min(createDealResponseAssumptionsPartnershipRefiYearMin).max(createDealResponseAssumptionsPartnershipRefiYearMax),
+  "refiLtvPct": zod.number().min(createDealResponseAssumptionsPartnershipRefiLtvPctMin).max(createDealResponseAssumptionsPartnershipRefiLtvPctMax),
+  "refiRatePct": zod.number().min(createDealResponseAssumptionsPartnershipRefiRatePctMin).max(createDealResponseAssumptionsPartnershipRefiRatePctMax),
+  "refiCapPct": zod.number().min(createDealResponseAssumptionsPartnershipRefiCapPctMin).max(createDealResponseAssumptionsPartnershipRefiCapPctMax),
+  "refiFeePct": zod.number().min(createDealResponseAssumptionsPartnershipRefiFeePctMin).max(createDealResponseAssumptionsPartnershipRefiFeePctMax)
+}).optional(),
   "operatingPlan": zod.object({
   "enabled": zod.boolean(),
   "rentRoll": zod.array(zod.object({
@@ -518,6 +602,35 @@ export const CreateDealResponse = zod.object({
   "totalDistributions": zod.number(),
   "lpDistributions": zod.number(),
   "gpDistributions": zod.number(),
+  "partnership": zod.object({
+  "preferredCapital": zod.number(),
+  "preferredPaid": zod.number(),
+  "preferredIrrPct": zod.number(),
+  "shortfall": zod.number(),
+  "fees": zod.number(),
+  "sponsorProfit": zod.number(),
+  "catchup": zod.number(),
+  "refiLoan": zod.number(),
+  "refiPayoff": zod.number(),
+  "refiFees": zod.number(),
+  "refiNet": zod.number(),
+  "refiYear": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "rows": zod.array(zod.object({
+  "period": zod.number(),
+  "available": zod.number(),
+  "preferred": zod.number(),
+  "accrued": zod.number(),
+  "outstanding": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number(),
+  "catchup": zod.number(),
+  "fees": zod.number(),
+  "refi": zod.number(),
+  "service": zod.number(),
+  "payoff": zod.number()
+}))
+}).optional(),
   "gpPromoteDollars": zod.number(),
   "lpIrrPct": zod.number(),
   "gpIrrPct": zod.number(),
@@ -678,6 +791,36 @@ export const CompareDealsBody = zod.object({
   "dealIds": zod.array(zod.string()).min(compareDealsBodyDealIdsMin).max(compareDealsBodyDealIdsMax)
 })
 
+export const compareDealsResponseDealsItemAssumptionsPartnershipPreferredPctMin = 0;
+export const compareDealsResponseDealsItemAssumptionsPartnershipPreferredPctMax = 90;
+
+export const compareDealsResponseDealsItemAssumptionsPartnershipCouponPctMin = 0;
+export const compareDealsResponseDealsItemAssumptionsPartnershipCouponPctMax = 50;
+
+export const compareDealsResponseDealsItemAssumptionsPartnershipCatchupPctMin = 0;
+export const compareDealsResponseDealsItemAssumptionsPartnershipCatchupPctMax = 90;
+
+export const compareDealsResponseDealsItemAssumptionsPartnershipResidualLpPctMin = 0;
+export const compareDealsResponseDealsItemAssumptionsPartnershipResidualLpPctMax = 100;
+
+export const compareDealsResponseDealsItemAssumptionsPartnershipManagementPctMin = 0;
+export const compareDealsResponseDealsItemAssumptionsPartnershipManagementPctMax = 10;
+
+export const compareDealsResponseDealsItemAssumptionsPartnershipRefiYearMin = 0;
+export const compareDealsResponseDealsItemAssumptionsPartnershipRefiYearMax = 9;
+
+export const compareDealsResponseDealsItemAssumptionsPartnershipRefiLtvPctMin = 0;
+export const compareDealsResponseDealsItemAssumptionsPartnershipRefiLtvPctMax = 90;
+
+export const compareDealsResponseDealsItemAssumptionsPartnershipRefiRatePctMin = 0;
+export const compareDealsResponseDealsItemAssumptionsPartnershipRefiRatePctMax = 40;
+
+export const compareDealsResponseDealsItemAssumptionsPartnershipRefiCapPctMin = 0;
+export const compareDealsResponseDealsItemAssumptionsPartnershipRefiCapPctMax = 30;
+
+export const compareDealsResponseDealsItemAssumptionsPartnershipRefiFeePctMin = 0;
+export const compareDealsResponseDealsItemAssumptionsPartnershipRefiFeePctMax = 10;
+
 export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemLabelMin = 1;
 export const compareDealsResponseDealsItemAssumptionsOperatingPlanRentRollItemLabelMax = 80;
 
@@ -779,6 +922,18 @@ export const CompareDealsResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "partnership": zod.object({
+  "preferredPct": zod.number().min(compareDealsResponseDealsItemAssumptionsPartnershipPreferredPctMin).max(compareDealsResponseDealsItemAssumptionsPartnershipPreferredPctMax),
+  "couponPct": zod.number().min(compareDealsResponseDealsItemAssumptionsPartnershipCouponPctMin).max(compareDealsResponseDealsItemAssumptionsPartnershipCouponPctMax),
+  "catchupPct": zod.number().min(compareDealsResponseDealsItemAssumptionsPartnershipCatchupPctMin).max(compareDealsResponseDealsItemAssumptionsPartnershipCatchupPctMax),
+  "residualLpPct": zod.number().min(compareDealsResponseDealsItemAssumptionsPartnershipResidualLpPctMin).max(compareDealsResponseDealsItemAssumptionsPartnershipResidualLpPctMax),
+  "managementPct": zod.number().min(compareDealsResponseDealsItemAssumptionsPartnershipManagementPctMin).max(compareDealsResponseDealsItemAssumptionsPartnershipManagementPctMax),
+  "refiYear": zod.int().min(compareDealsResponseDealsItemAssumptionsPartnershipRefiYearMin).max(compareDealsResponseDealsItemAssumptionsPartnershipRefiYearMax),
+  "refiLtvPct": zod.number().min(compareDealsResponseDealsItemAssumptionsPartnershipRefiLtvPctMin).max(compareDealsResponseDealsItemAssumptionsPartnershipRefiLtvPctMax),
+  "refiRatePct": zod.number().min(compareDealsResponseDealsItemAssumptionsPartnershipRefiRatePctMin).max(compareDealsResponseDealsItemAssumptionsPartnershipRefiRatePctMax),
+  "refiCapPct": zod.number().min(compareDealsResponseDealsItemAssumptionsPartnershipRefiCapPctMin).max(compareDealsResponseDealsItemAssumptionsPartnershipRefiCapPctMax),
+  "refiFeePct": zod.number().min(compareDealsResponseDealsItemAssumptionsPartnershipRefiFeePctMin).max(compareDealsResponseDealsItemAssumptionsPartnershipRefiFeePctMax)
+}).optional(),
   "operatingPlan": zod.object({
   "enabled": zod.boolean(),
   "rentRoll": zod.array(zod.object({
@@ -945,6 +1100,35 @@ export const CompareDealsResponse = zod.object({
   "totalDistributions": zod.number(),
   "lpDistributions": zod.number(),
   "gpDistributions": zod.number(),
+  "partnership": zod.object({
+  "preferredCapital": zod.number(),
+  "preferredPaid": zod.number(),
+  "preferredIrrPct": zod.number(),
+  "shortfall": zod.number(),
+  "fees": zod.number(),
+  "sponsorProfit": zod.number(),
+  "catchup": zod.number(),
+  "refiLoan": zod.number(),
+  "refiPayoff": zod.number(),
+  "refiFees": zod.number(),
+  "refiNet": zod.number(),
+  "refiYear": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "rows": zod.array(zod.object({
+  "period": zod.number(),
+  "available": zod.number(),
+  "preferred": zod.number(),
+  "accrued": zod.number(),
+  "outstanding": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number(),
+  "catchup": zod.number(),
+  "fees": zod.number(),
+  "refi": zod.number(),
+  "service": zod.number(),
+  "payoff": zod.number()
+}))
+}).optional(),
   "gpPromoteDollars": zod.number(),
   "lpIrrPct": zod.number(),
   "gpIrrPct": zod.number(),
@@ -1103,6 +1287,36 @@ export const GetDealParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const getDealResponseAssumptionsPartnershipPreferredPctMin = 0;
+export const getDealResponseAssumptionsPartnershipPreferredPctMax = 90;
+
+export const getDealResponseAssumptionsPartnershipCouponPctMin = 0;
+export const getDealResponseAssumptionsPartnershipCouponPctMax = 50;
+
+export const getDealResponseAssumptionsPartnershipCatchupPctMin = 0;
+export const getDealResponseAssumptionsPartnershipCatchupPctMax = 90;
+
+export const getDealResponseAssumptionsPartnershipResidualLpPctMin = 0;
+export const getDealResponseAssumptionsPartnershipResidualLpPctMax = 100;
+
+export const getDealResponseAssumptionsPartnershipManagementPctMin = 0;
+export const getDealResponseAssumptionsPartnershipManagementPctMax = 10;
+
+export const getDealResponseAssumptionsPartnershipRefiYearMin = 0;
+export const getDealResponseAssumptionsPartnershipRefiYearMax = 9;
+
+export const getDealResponseAssumptionsPartnershipRefiLtvPctMin = 0;
+export const getDealResponseAssumptionsPartnershipRefiLtvPctMax = 90;
+
+export const getDealResponseAssumptionsPartnershipRefiRatePctMin = 0;
+export const getDealResponseAssumptionsPartnershipRefiRatePctMax = 40;
+
+export const getDealResponseAssumptionsPartnershipRefiCapPctMin = 0;
+export const getDealResponseAssumptionsPartnershipRefiCapPctMax = 30;
+
+export const getDealResponseAssumptionsPartnershipRefiFeePctMin = 0;
+export const getDealResponseAssumptionsPartnershipRefiFeePctMax = 10;
+
 export const getDealResponseAssumptionsOperatingPlanRentRollItemLabelMin = 1;
 export const getDealResponseAssumptionsOperatingPlanRentRollItemLabelMax = 80;
 
@@ -1203,6 +1417,18 @@ export const GetDealResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "partnership": zod.object({
+  "preferredPct": zod.number().min(getDealResponseAssumptionsPartnershipPreferredPctMin).max(getDealResponseAssumptionsPartnershipPreferredPctMax),
+  "couponPct": zod.number().min(getDealResponseAssumptionsPartnershipCouponPctMin).max(getDealResponseAssumptionsPartnershipCouponPctMax),
+  "catchupPct": zod.number().min(getDealResponseAssumptionsPartnershipCatchupPctMin).max(getDealResponseAssumptionsPartnershipCatchupPctMax),
+  "residualLpPct": zod.number().min(getDealResponseAssumptionsPartnershipResidualLpPctMin).max(getDealResponseAssumptionsPartnershipResidualLpPctMax),
+  "managementPct": zod.number().min(getDealResponseAssumptionsPartnershipManagementPctMin).max(getDealResponseAssumptionsPartnershipManagementPctMax),
+  "refiYear": zod.int().min(getDealResponseAssumptionsPartnershipRefiYearMin).max(getDealResponseAssumptionsPartnershipRefiYearMax),
+  "refiLtvPct": zod.number().min(getDealResponseAssumptionsPartnershipRefiLtvPctMin).max(getDealResponseAssumptionsPartnershipRefiLtvPctMax),
+  "refiRatePct": zod.number().min(getDealResponseAssumptionsPartnershipRefiRatePctMin).max(getDealResponseAssumptionsPartnershipRefiRatePctMax),
+  "refiCapPct": zod.number().min(getDealResponseAssumptionsPartnershipRefiCapPctMin).max(getDealResponseAssumptionsPartnershipRefiCapPctMax),
+  "refiFeePct": zod.number().min(getDealResponseAssumptionsPartnershipRefiFeePctMin).max(getDealResponseAssumptionsPartnershipRefiFeePctMax)
+}).optional(),
   "operatingPlan": zod.object({
   "enabled": zod.boolean(),
   "rentRoll": zod.array(zod.object({
@@ -1369,6 +1595,35 @@ export const GetDealResponse = zod.object({
   "totalDistributions": zod.number(),
   "lpDistributions": zod.number(),
   "gpDistributions": zod.number(),
+  "partnership": zod.object({
+  "preferredCapital": zod.number(),
+  "preferredPaid": zod.number(),
+  "preferredIrrPct": zod.number(),
+  "shortfall": zod.number(),
+  "fees": zod.number(),
+  "sponsorProfit": zod.number(),
+  "catchup": zod.number(),
+  "refiLoan": zod.number(),
+  "refiPayoff": zod.number(),
+  "refiFees": zod.number(),
+  "refiNet": zod.number(),
+  "refiYear": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "rows": zod.array(zod.object({
+  "period": zod.number(),
+  "available": zod.number(),
+  "preferred": zod.number(),
+  "accrued": zod.number(),
+  "outstanding": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number(),
+  "catchup": zod.number(),
+  "fees": zod.number(),
+  "refi": zod.number(),
+  "service": zod.number(),
+  "payoff": zod.number()
+}))
+}).optional(),
   "gpPromoteDollars": zod.number(),
   "lpIrrPct": zod.number(),
   "gpIrrPct": zod.number(),
@@ -1524,6 +1779,36 @@ export const UpdateDealParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const updateDealBodyAssumptionsPartnershipPreferredPctMin = 0;
+export const updateDealBodyAssumptionsPartnershipPreferredPctMax = 90;
+
+export const updateDealBodyAssumptionsPartnershipCouponPctMin = 0;
+export const updateDealBodyAssumptionsPartnershipCouponPctMax = 50;
+
+export const updateDealBodyAssumptionsPartnershipCatchupPctMin = 0;
+export const updateDealBodyAssumptionsPartnershipCatchupPctMax = 90;
+
+export const updateDealBodyAssumptionsPartnershipResidualLpPctMin = 0;
+export const updateDealBodyAssumptionsPartnershipResidualLpPctMax = 100;
+
+export const updateDealBodyAssumptionsPartnershipManagementPctMin = 0;
+export const updateDealBodyAssumptionsPartnershipManagementPctMax = 10;
+
+export const updateDealBodyAssumptionsPartnershipRefiYearMin = 0;
+export const updateDealBodyAssumptionsPartnershipRefiYearMax = 9;
+
+export const updateDealBodyAssumptionsPartnershipRefiLtvPctMin = 0;
+export const updateDealBodyAssumptionsPartnershipRefiLtvPctMax = 90;
+
+export const updateDealBodyAssumptionsPartnershipRefiRatePctMin = 0;
+export const updateDealBodyAssumptionsPartnershipRefiRatePctMax = 40;
+
+export const updateDealBodyAssumptionsPartnershipRefiCapPctMin = 0;
+export const updateDealBodyAssumptionsPartnershipRefiCapPctMax = 30;
+
+export const updateDealBodyAssumptionsPartnershipRefiFeePctMin = 0;
+export const updateDealBodyAssumptionsPartnershipRefiFeePctMax = 10;
+
 export const updateDealBodyAssumptionsOperatingPlanRentRollItemLabelMin = 1;
 export const updateDealBodyAssumptionsOperatingPlanRentRollItemLabelMax = 80;
 
@@ -1623,6 +1908,18 @@ export const UpdateDealBody = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "partnership": zod.object({
+  "preferredPct": zod.number().min(updateDealBodyAssumptionsPartnershipPreferredPctMin).max(updateDealBodyAssumptionsPartnershipPreferredPctMax),
+  "couponPct": zod.number().min(updateDealBodyAssumptionsPartnershipCouponPctMin).max(updateDealBodyAssumptionsPartnershipCouponPctMax),
+  "catchupPct": zod.number().min(updateDealBodyAssumptionsPartnershipCatchupPctMin).max(updateDealBodyAssumptionsPartnershipCatchupPctMax),
+  "residualLpPct": zod.number().min(updateDealBodyAssumptionsPartnershipResidualLpPctMin).max(updateDealBodyAssumptionsPartnershipResidualLpPctMax),
+  "managementPct": zod.number().min(updateDealBodyAssumptionsPartnershipManagementPctMin).max(updateDealBodyAssumptionsPartnershipManagementPctMax),
+  "refiYear": zod.int().min(updateDealBodyAssumptionsPartnershipRefiYearMin).max(updateDealBodyAssumptionsPartnershipRefiYearMax),
+  "refiLtvPct": zod.number().min(updateDealBodyAssumptionsPartnershipRefiLtvPctMin).max(updateDealBodyAssumptionsPartnershipRefiLtvPctMax),
+  "refiRatePct": zod.number().min(updateDealBodyAssumptionsPartnershipRefiRatePctMin).max(updateDealBodyAssumptionsPartnershipRefiRatePctMax),
+  "refiCapPct": zod.number().min(updateDealBodyAssumptionsPartnershipRefiCapPctMin).max(updateDealBodyAssumptionsPartnershipRefiCapPctMax),
+  "refiFeePct": zod.number().min(updateDealBodyAssumptionsPartnershipRefiFeePctMin).max(updateDealBodyAssumptionsPartnershipRefiFeePctMax)
+}).optional(),
   "operatingPlan": zod.object({
   "enabled": zod.boolean(),
   "rentRoll": zod.array(zod.object({
@@ -1656,6 +1953,36 @@ export const UpdateDealBody = zod.object({
   "hurdle2LpSplitPct": zod.number()
 }).optional()
 })
+
+export const updateDealResponseAssumptionsPartnershipPreferredPctMin = 0;
+export const updateDealResponseAssumptionsPartnershipPreferredPctMax = 90;
+
+export const updateDealResponseAssumptionsPartnershipCouponPctMin = 0;
+export const updateDealResponseAssumptionsPartnershipCouponPctMax = 50;
+
+export const updateDealResponseAssumptionsPartnershipCatchupPctMin = 0;
+export const updateDealResponseAssumptionsPartnershipCatchupPctMax = 90;
+
+export const updateDealResponseAssumptionsPartnershipResidualLpPctMin = 0;
+export const updateDealResponseAssumptionsPartnershipResidualLpPctMax = 100;
+
+export const updateDealResponseAssumptionsPartnershipManagementPctMin = 0;
+export const updateDealResponseAssumptionsPartnershipManagementPctMax = 10;
+
+export const updateDealResponseAssumptionsPartnershipRefiYearMin = 0;
+export const updateDealResponseAssumptionsPartnershipRefiYearMax = 9;
+
+export const updateDealResponseAssumptionsPartnershipRefiLtvPctMin = 0;
+export const updateDealResponseAssumptionsPartnershipRefiLtvPctMax = 90;
+
+export const updateDealResponseAssumptionsPartnershipRefiRatePctMin = 0;
+export const updateDealResponseAssumptionsPartnershipRefiRatePctMax = 40;
+
+export const updateDealResponseAssumptionsPartnershipRefiCapPctMin = 0;
+export const updateDealResponseAssumptionsPartnershipRefiCapPctMax = 30;
+
+export const updateDealResponseAssumptionsPartnershipRefiFeePctMin = 0;
+export const updateDealResponseAssumptionsPartnershipRefiFeePctMax = 10;
 
 export const updateDealResponseAssumptionsOperatingPlanRentRollItemLabelMin = 1;
 export const updateDealResponseAssumptionsOperatingPlanRentRollItemLabelMax = 80;
@@ -1757,6 +2084,18 @@ export const UpdateDealResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "partnership": zod.object({
+  "preferredPct": zod.number().min(updateDealResponseAssumptionsPartnershipPreferredPctMin).max(updateDealResponseAssumptionsPartnershipPreferredPctMax),
+  "couponPct": zod.number().min(updateDealResponseAssumptionsPartnershipCouponPctMin).max(updateDealResponseAssumptionsPartnershipCouponPctMax),
+  "catchupPct": zod.number().min(updateDealResponseAssumptionsPartnershipCatchupPctMin).max(updateDealResponseAssumptionsPartnershipCatchupPctMax),
+  "residualLpPct": zod.number().min(updateDealResponseAssumptionsPartnershipResidualLpPctMin).max(updateDealResponseAssumptionsPartnershipResidualLpPctMax),
+  "managementPct": zod.number().min(updateDealResponseAssumptionsPartnershipManagementPctMin).max(updateDealResponseAssumptionsPartnershipManagementPctMax),
+  "refiYear": zod.int().min(updateDealResponseAssumptionsPartnershipRefiYearMin).max(updateDealResponseAssumptionsPartnershipRefiYearMax),
+  "refiLtvPct": zod.number().min(updateDealResponseAssumptionsPartnershipRefiLtvPctMin).max(updateDealResponseAssumptionsPartnershipRefiLtvPctMax),
+  "refiRatePct": zod.number().min(updateDealResponseAssumptionsPartnershipRefiRatePctMin).max(updateDealResponseAssumptionsPartnershipRefiRatePctMax),
+  "refiCapPct": zod.number().min(updateDealResponseAssumptionsPartnershipRefiCapPctMin).max(updateDealResponseAssumptionsPartnershipRefiCapPctMax),
+  "refiFeePct": zod.number().min(updateDealResponseAssumptionsPartnershipRefiFeePctMin).max(updateDealResponseAssumptionsPartnershipRefiFeePctMax)
+}).optional(),
   "operatingPlan": zod.object({
   "enabled": zod.boolean(),
   "rentRoll": zod.array(zod.object({
@@ -1923,6 +2262,35 @@ export const UpdateDealResponse = zod.object({
   "totalDistributions": zod.number(),
   "lpDistributions": zod.number(),
   "gpDistributions": zod.number(),
+  "partnership": zod.object({
+  "preferredCapital": zod.number(),
+  "preferredPaid": zod.number(),
+  "preferredIrrPct": zod.number(),
+  "shortfall": zod.number(),
+  "fees": zod.number(),
+  "sponsorProfit": zod.number(),
+  "catchup": zod.number(),
+  "refiLoan": zod.number(),
+  "refiPayoff": zod.number(),
+  "refiFees": zod.number(),
+  "refiNet": zod.number(),
+  "refiYear": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "rows": zod.array(zod.object({
+  "period": zod.number(),
+  "available": zod.number(),
+  "preferred": zod.number(),
+  "accrued": zod.number(),
+  "outstanding": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number(),
+  "catchup": zod.number(),
+  "fees": zod.number(),
+  "refi": zod.number(),
+  "service": zod.number(),
+  "payoff": zod.number()
+}))
+}).optional(),
   "gpPromoteDollars": zod.number(),
   "lpIrrPct": zod.number(),
   "gpIrrPct": zod.number(),
@@ -2139,6 +2507,36 @@ export const RunUnderwritingParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const runUnderwritingBodyAssumptionsOverridePartnershipPreferredPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverridePartnershipPreferredPctMax = 90;
+
+export const runUnderwritingBodyAssumptionsOverridePartnershipCouponPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverridePartnershipCouponPctMax = 50;
+
+export const runUnderwritingBodyAssumptionsOverridePartnershipCatchupPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverridePartnershipCatchupPctMax = 90;
+
+export const runUnderwritingBodyAssumptionsOverridePartnershipResidualLpPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverridePartnershipResidualLpPctMax = 100;
+
+export const runUnderwritingBodyAssumptionsOverridePartnershipManagementPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverridePartnershipManagementPctMax = 10;
+
+export const runUnderwritingBodyAssumptionsOverridePartnershipRefiYearMin = 0;
+export const runUnderwritingBodyAssumptionsOverridePartnershipRefiYearMax = 9;
+
+export const runUnderwritingBodyAssumptionsOverridePartnershipRefiLtvPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverridePartnershipRefiLtvPctMax = 90;
+
+export const runUnderwritingBodyAssumptionsOverridePartnershipRefiRatePctMin = 0;
+export const runUnderwritingBodyAssumptionsOverridePartnershipRefiRatePctMax = 40;
+
+export const runUnderwritingBodyAssumptionsOverridePartnershipRefiCapPctMin = 0;
+export const runUnderwritingBodyAssumptionsOverridePartnershipRefiCapPctMax = 30;
+
+export const runUnderwritingBodyAssumptionsOverridePartnershipRefiFeePctMin = 0;
+export const runUnderwritingBodyAssumptionsOverridePartnershipRefiFeePctMax = 10;
+
 export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemLabelMin = 1;
 export const runUnderwritingBodyAssumptionsOverrideOperatingPlanRentRollItemLabelMax = 80;
 
@@ -2228,6 +2626,18 @@ export const RunUnderwritingBody = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "partnership": zod.object({
+  "preferredPct": zod.number().min(runUnderwritingBodyAssumptionsOverridePartnershipPreferredPctMin).max(runUnderwritingBodyAssumptionsOverridePartnershipPreferredPctMax),
+  "couponPct": zod.number().min(runUnderwritingBodyAssumptionsOverridePartnershipCouponPctMin).max(runUnderwritingBodyAssumptionsOverridePartnershipCouponPctMax),
+  "catchupPct": zod.number().min(runUnderwritingBodyAssumptionsOverridePartnershipCatchupPctMin).max(runUnderwritingBodyAssumptionsOverridePartnershipCatchupPctMax),
+  "residualLpPct": zod.number().min(runUnderwritingBodyAssumptionsOverridePartnershipResidualLpPctMin).max(runUnderwritingBodyAssumptionsOverridePartnershipResidualLpPctMax),
+  "managementPct": zod.number().min(runUnderwritingBodyAssumptionsOverridePartnershipManagementPctMin).max(runUnderwritingBodyAssumptionsOverridePartnershipManagementPctMax),
+  "refiYear": zod.int().min(runUnderwritingBodyAssumptionsOverridePartnershipRefiYearMin).max(runUnderwritingBodyAssumptionsOverridePartnershipRefiYearMax),
+  "refiLtvPct": zod.number().min(runUnderwritingBodyAssumptionsOverridePartnershipRefiLtvPctMin).max(runUnderwritingBodyAssumptionsOverridePartnershipRefiLtvPctMax),
+  "refiRatePct": zod.number().min(runUnderwritingBodyAssumptionsOverridePartnershipRefiRatePctMin).max(runUnderwritingBodyAssumptionsOverridePartnershipRefiRatePctMax),
+  "refiCapPct": zod.number().min(runUnderwritingBodyAssumptionsOverridePartnershipRefiCapPctMin).max(runUnderwritingBodyAssumptionsOverridePartnershipRefiCapPctMax),
+  "refiFeePct": zod.number().min(runUnderwritingBodyAssumptionsOverridePartnershipRefiFeePctMin).max(runUnderwritingBodyAssumptionsOverridePartnershipRefiFeePctMax)
+}).optional(),
   "operatingPlan": zod.object({
   "enabled": zod.boolean(),
   "rentRoll": zod.array(zod.object({
@@ -2396,6 +2806,35 @@ export const RunUnderwritingResponse = zod.object({
   "totalDistributions": zod.number(),
   "lpDistributions": zod.number(),
   "gpDistributions": zod.number(),
+  "partnership": zod.object({
+  "preferredCapital": zod.number(),
+  "preferredPaid": zod.number(),
+  "preferredIrrPct": zod.number(),
+  "shortfall": zod.number(),
+  "fees": zod.number(),
+  "sponsorProfit": zod.number(),
+  "catchup": zod.number(),
+  "refiLoan": zod.number(),
+  "refiPayoff": zod.number(),
+  "refiFees": zod.number(),
+  "refiNet": zod.number(),
+  "refiYear": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "rows": zod.array(zod.object({
+  "period": zod.number(),
+  "available": zod.number(),
+  "preferred": zod.number(),
+  "accrued": zod.number(),
+  "outstanding": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number(),
+  "catchup": zod.number(),
+  "fees": zod.number(),
+  "refi": zod.number(),
+  "service": zod.number(),
+  "payoff": zod.number()
+}))
+}).optional(),
   "gpPromoteDollars": zod.number(),
   "lpIrrPct": zod.number(),
   "gpIrrPct": zod.number(),
@@ -2521,6 +2960,36 @@ export const ParseDealDocumentBody = zod.object({
   "applyToAssumptions": zod.boolean().optional()
 })
 
+export const parseDealDocumentResponseAssumptionsPartnershipPreferredPctMin = 0;
+export const parseDealDocumentResponseAssumptionsPartnershipPreferredPctMax = 90;
+
+export const parseDealDocumentResponseAssumptionsPartnershipCouponPctMin = 0;
+export const parseDealDocumentResponseAssumptionsPartnershipCouponPctMax = 50;
+
+export const parseDealDocumentResponseAssumptionsPartnershipCatchupPctMin = 0;
+export const parseDealDocumentResponseAssumptionsPartnershipCatchupPctMax = 90;
+
+export const parseDealDocumentResponseAssumptionsPartnershipResidualLpPctMin = 0;
+export const parseDealDocumentResponseAssumptionsPartnershipResidualLpPctMax = 100;
+
+export const parseDealDocumentResponseAssumptionsPartnershipManagementPctMin = 0;
+export const parseDealDocumentResponseAssumptionsPartnershipManagementPctMax = 10;
+
+export const parseDealDocumentResponseAssumptionsPartnershipRefiYearMin = 0;
+export const parseDealDocumentResponseAssumptionsPartnershipRefiYearMax = 9;
+
+export const parseDealDocumentResponseAssumptionsPartnershipRefiLtvPctMin = 0;
+export const parseDealDocumentResponseAssumptionsPartnershipRefiLtvPctMax = 90;
+
+export const parseDealDocumentResponseAssumptionsPartnershipRefiRatePctMin = 0;
+export const parseDealDocumentResponseAssumptionsPartnershipRefiRatePctMax = 40;
+
+export const parseDealDocumentResponseAssumptionsPartnershipRefiCapPctMin = 0;
+export const parseDealDocumentResponseAssumptionsPartnershipRefiCapPctMax = 30;
+
+export const parseDealDocumentResponseAssumptionsPartnershipRefiFeePctMin = 0;
+export const parseDealDocumentResponseAssumptionsPartnershipRefiFeePctMax = 10;
+
 export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemLabelMin = 1;
 export const parseDealDocumentResponseAssumptionsOperatingPlanRentRollItemLabelMax = 80;
 
@@ -2621,6 +3090,18 @@ export const ParseDealDocumentResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "partnership": zod.object({
+  "preferredPct": zod.number().min(parseDealDocumentResponseAssumptionsPartnershipPreferredPctMin).max(parseDealDocumentResponseAssumptionsPartnershipPreferredPctMax),
+  "couponPct": zod.number().min(parseDealDocumentResponseAssumptionsPartnershipCouponPctMin).max(parseDealDocumentResponseAssumptionsPartnershipCouponPctMax),
+  "catchupPct": zod.number().min(parseDealDocumentResponseAssumptionsPartnershipCatchupPctMin).max(parseDealDocumentResponseAssumptionsPartnershipCatchupPctMax),
+  "residualLpPct": zod.number().min(parseDealDocumentResponseAssumptionsPartnershipResidualLpPctMin).max(parseDealDocumentResponseAssumptionsPartnershipResidualLpPctMax),
+  "managementPct": zod.number().min(parseDealDocumentResponseAssumptionsPartnershipManagementPctMin).max(parseDealDocumentResponseAssumptionsPartnershipManagementPctMax),
+  "refiYear": zod.int().min(parseDealDocumentResponseAssumptionsPartnershipRefiYearMin).max(parseDealDocumentResponseAssumptionsPartnershipRefiYearMax),
+  "refiLtvPct": zod.number().min(parseDealDocumentResponseAssumptionsPartnershipRefiLtvPctMin).max(parseDealDocumentResponseAssumptionsPartnershipRefiLtvPctMax),
+  "refiRatePct": zod.number().min(parseDealDocumentResponseAssumptionsPartnershipRefiRatePctMin).max(parseDealDocumentResponseAssumptionsPartnershipRefiRatePctMax),
+  "refiCapPct": zod.number().min(parseDealDocumentResponseAssumptionsPartnershipRefiCapPctMin).max(parseDealDocumentResponseAssumptionsPartnershipRefiCapPctMax),
+  "refiFeePct": zod.number().min(parseDealDocumentResponseAssumptionsPartnershipRefiFeePctMin).max(parseDealDocumentResponseAssumptionsPartnershipRefiFeePctMax)
+}).optional(),
   "operatingPlan": zod.object({
   "enabled": zod.boolean(),
   "rentRoll": zod.array(zod.object({
@@ -2787,6 +3268,35 @@ export const ParseDealDocumentResponse = zod.object({
   "totalDistributions": zod.number(),
   "lpDistributions": zod.number(),
   "gpDistributions": zod.number(),
+  "partnership": zod.object({
+  "preferredCapital": zod.number(),
+  "preferredPaid": zod.number(),
+  "preferredIrrPct": zod.number(),
+  "shortfall": zod.number(),
+  "fees": zod.number(),
+  "sponsorProfit": zod.number(),
+  "catchup": zod.number(),
+  "refiLoan": zod.number(),
+  "refiPayoff": zod.number(),
+  "refiFees": zod.number(),
+  "refiNet": zod.number(),
+  "refiYear": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "rows": zod.array(zod.object({
+  "period": zod.number(),
+  "available": zod.number(),
+  "preferred": zod.number(),
+  "accrued": zod.number(),
+  "outstanding": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number(),
+  "catchup": zod.number(),
+  "fees": zod.number(),
+  "refi": zod.number(),
+  "service": zod.number(),
+  "payoff": zod.number()
+}))
+}).optional(),
   "gpPromoteDollars": zod.number(),
   "lpIrrPct": zod.number(),
   "gpIrrPct": zod.number(),
@@ -2943,6 +3453,36 @@ export const DeleteDealDocumentParams = zod.object({
   "docId": zod.coerce.string()
 })
 
+export const deleteDealDocumentResponseAssumptionsPartnershipPreferredPctMin = 0;
+export const deleteDealDocumentResponseAssumptionsPartnershipPreferredPctMax = 90;
+
+export const deleteDealDocumentResponseAssumptionsPartnershipCouponPctMin = 0;
+export const deleteDealDocumentResponseAssumptionsPartnershipCouponPctMax = 50;
+
+export const deleteDealDocumentResponseAssumptionsPartnershipCatchupPctMin = 0;
+export const deleteDealDocumentResponseAssumptionsPartnershipCatchupPctMax = 90;
+
+export const deleteDealDocumentResponseAssumptionsPartnershipResidualLpPctMin = 0;
+export const deleteDealDocumentResponseAssumptionsPartnershipResidualLpPctMax = 100;
+
+export const deleteDealDocumentResponseAssumptionsPartnershipManagementPctMin = 0;
+export const deleteDealDocumentResponseAssumptionsPartnershipManagementPctMax = 10;
+
+export const deleteDealDocumentResponseAssumptionsPartnershipRefiYearMin = 0;
+export const deleteDealDocumentResponseAssumptionsPartnershipRefiYearMax = 9;
+
+export const deleteDealDocumentResponseAssumptionsPartnershipRefiLtvPctMin = 0;
+export const deleteDealDocumentResponseAssumptionsPartnershipRefiLtvPctMax = 90;
+
+export const deleteDealDocumentResponseAssumptionsPartnershipRefiRatePctMin = 0;
+export const deleteDealDocumentResponseAssumptionsPartnershipRefiRatePctMax = 40;
+
+export const deleteDealDocumentResponseAssumptionsPartnershipRefiCapPctMin = 0;
+export const deleteDealDocumentResponseAssumptionsPartnershipRefiCapPctMax = 30;
+
+export const deleteDealDocumentResponseAssumptionsPartnershipRefiFeePctMin = 0;
+export const deleteDealDocumentResponseAssumptionsPartnershipRefiFeePctMax = 10;
+
 export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemLabelMin = 1;
 export const deleteDealDocumentResponseAssumptionsOperatingPlanRentRollItemLabelMax = 80;
 
@@ -3043,6 +3583,18 @@ export const DeleteDealDocumentResponse = zod.object({
   "ioMonths": zod.int(),
   "minDscr": zod.number(),
   "minDebtYieldPct": zod.number(),
+  "partnership": zod.object({
+  "preferredPct": zod.number().min(deleteDealDocumentResponseAssumptionsPartnershipPreferredPctMin).max(deleteDealDocumentResponseAssumptionsPartnershipPreferredPctMax),
+  "couponPct": zod.number().min(deleteDealDocumentResponseAssumptionsPartnershipCouponPctMin).max(deleteDealDocumentResponseAssumptionsPartnershipCouponPctMax),
+  "catchupPct": zod.number().min(deleteDealDocumentResponseAssumptionsPartnershipCatchupPctMin).max(deleteDealDocumentResponseAssumptionsPartnershipCatchupPctMax),
+  "residualLpPct": zod.number().min(deleteDealDocumentResponseAssumptionsPartnershipResidualLpPctMin).max(deleteDealDocumentResponseAssumptionsPartnershipResidualLpPctMax),
+  "managementPct": zod.number().min(deleteDealDocumentResponseAssumptionsPartnershipManagementPctMin).max(deleteDealDocumentResponseAssumptionsPartnershipManagementPctMax),
+  "refiYear": zod.int().min(deleteDealDocumentResponseAssumptionsPartnershipRefiYearMin).max(deleteDealDocumentResponseAssumptionsPartnershipRefiYearMax),
+  "refiLtvPct": zod.number().min(deleteDealDocumentResponseAssumptionsPartnershipRefiLtvPctMin).max(deleteDealDocumentResponseAssumptionsPartnershipRefiLtvPctMax),
+  "refiRatePct": zod.number().min(deleteDealDocumentResponseAssumptionsPartnershipRefiRatePctMin).max(deleteDealDocumentResponseAssumptionsPartnershipRefiRatePctMax),
+  "refiCapPct": zod.number().min(deleteDealDocumentResponseAssumptionsPartnershipRefiCapPctMin).max(deleteDealDocumentResponseAssumptionsPartnershipRefiCapPctMax),
+  "refiFeePct": zod.number().min(deleteDealDocumentResponseAssumptionsPartnershipRefiFeePctMin).max(deleteDealDocumentResponseAssumptionsPartnershipRefiFeePctMax)
+}).optional(),
   "operatingPlan": zod.object({
   "enabled": zod.boolean(),
   "rentRoll": zod.array(zod.object({
@@ -3209,6 +3761,35 @@ export const DeleteDealDocumentResponse = zod.object({
   "totalDistributions": zod.number(),
   "lpDistributions": zod.number(),
   "gpDistributions": zod.number(),
+  "partnership": zod.object({
+  "preferredCapital": zod.number(),
+  "preferredPaid": zod.number(),
+  "preferredIrrPct": zod.number(),
+  "shortfall": zod.number(),
+  "fees": zod.number(),
+  "sponsorProfit": zod.number(),
+  "catchup": zod.number(),
+  "refiLoan": zod.number(),
+  "refiPayoff": zod.number(),
+  "refiFees": zod.number(),
+  "refiNet": zod.number(),
+  "refiYear": zod.number(),
+  "leveredIrrPct": zod.number(),
+  "rows": zod.array(zod.object({
+  "period": zod.number(),
+  "available": zod.number(),
+  "preferred": zod.number(),
+  "accrued": zod.number(),
+  "outstanding": zod.number(),
+  "lp": zod.number(),
+  "gp": zod.number(),
+  "catchup": zod.number(),
+  "fees": zod.number(),
+  "refi": zod.number(),
+  "service": zod.number(),
+  "payoff": zod.number()
+}))
+}).optional(),
   "gpPromoteDollars": zod.number(),
   "lpIrrPct": zod.number(),
   "gpIrrPct": zod.number(),

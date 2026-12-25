@@ -148,7 +148,7 @@ export function WaterfallPanel({ r }: { r: UnderwritingReport }) {
               <div className="mt-3 text-[12px] space-y-1"><div className="flex justify-between"><span className="text-muted-foreground">Equity</span><span className="num">{usd(eq as number)}</span></div><div className="flex justify-between"><span className="text-muted-foreground">Distributions</span><span className="num">{usd(dist as number)}</span></div></div></div>))}
         </div>
         <div className="p-4 border-t-2 border-ink flex justify-between items-baseline"><span className="eyebrow">GP promote earned</span><span className="num text-2xl text-signal">{usd(w.gpPromoteDollars)}</span></div>
-        <div className="px-4 pb-4 text-[12px] text-muted-foreground">Total equity {usd(w.totalEquity)} · distributions {usd(w.totalDistributions)}</div>
+        <div className="px-4 pb-4 text-[12px] text-muted-foreground">{w.partnership?"Common equity":"Total equity"} {usd(w.totalEquity)} · distributions {usd(w.totalDistributions)}</div>
       </Section>
       <Section title="Tier splits" kicker="Distribution by hurdle" className="xl:col-span-7">
         <div className="overflow-x-auto"><table className="dt w-full"><thead><tr><th className="!pl-4">Tier</th><th>LP %</th><th>GP %</th><th>LP $</th><th>GP $</th><th>Total</th></tr></thead>
@@ -158,7 +158,7 @@ export function WaterfallPanel({ r }: { r: UnderwritingReport }) {
           <div className="flex gap-4 text-[10px] font-mono uppercase text-muted-foreground pt-1"><span className="flex items-center gap-1"><span className="h-2 w-2 bg-ink" />LP</span><span className="flex items-center gap-1"><span className="h-2 w-2 bg-signal" />GP</span></div>
         </div>
       </Section>
-      <Section title="Partner cash flows" kicker={r.monthlyFlows?"Annual totals · IRRs from monthly flows":"By year · basis for partner IRRs"} className="xl:col-span-12">
+      <Section title={w.partnership?"Common partner cash flows · excludes preferred and fees":"Partner cash flows"} kicker={r.monthlyFlows?"Annual totals · IRRs from monthly flows":"By year · basis for partner IRRs"} className="xl:col-span-12">
         <div className="overflow-x-auto"><table className="dt w-full"><thead><tr><th className="!pl-4">Year</th><th>LP</th><th>GP</th><th>Total</th></tr></thead>
           <tbody>
             {w.partnerCashFlows.map((f) => <tr key={f.year}><td className="!pl-4">{f.year}</td><td>{money(f.lp)}</td><td>{money(f.gp)}</td><td className="font-semibold">{money(f.lp + f.gp)}</td></tr>)}

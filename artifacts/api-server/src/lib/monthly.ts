@@ -1,6 +1,9 @@
+import {partnershipIssue} from "./partnership";
 import type { DealAssumptionsRecord as Assumptions } from "@workspace/db";
 
 export function planError(a: Assumptions) {
+  const issue=partnershipIssue(a);
+  if(issue)return issue;
   const plan = a.operatingPlan;
   if (!plan?.enabled) return;
   if (!Number.isInteger(a.holdYears) || a.holdYears < 3 || a.holdYears > 10)

@@ -1,3 +1,4 @@
+import {Partnership,partnershipIssue} from "@/components/partnership";
 import {MonthlyPlan,monthlyIssue} from "@/components/monthly-plan";
 import { BidCalculator } from "@/components/bid-calculator";
 import { DealAnalyst } from "@/components/deal-analyst";
@@ -13,7 +14,7 @@ import { VerdictPanel, DcfPanel, WaterfallPanel, ScenarioPanel, DocsPanel, Comps
 import { usd, pct, bps, mult, STAGES, STAGE_LABEL, STRATEGY_LABEL, ASSET_LABEL } from "@/lib/fmt";
 import { cn } from "@/lib/utils";
 
-const GROUPS: [string, [Exclude<keyof DealAssumptions,"operatingPlan">, string][]][] = [
+const GROUPS: [string, [Exclude<keyof DealAssumptions,"operatingPlan"|"partnership">, string][]][] = [
   ["Basis", [["askingPrice", "Asking price"], ["landOrArvValue", "Land / ARV"], ["hardCosts", "Hard costs"], ["softCostsPct", "Soft costs %"], ["contingencyPct", "Contingency %"], ["closingCostPct", "Closing %"]]],
   ["Physical", [["units", "Units"], ["totalSqft", "Total SF"]]],
   ["Revenue", [["currentRent", "In-place rent"], ["marketRent", "Market rent"], ["vacancyPct", "Vacancy %"], ["concessionsPct", "Concessions %"], ["ancillaryPct", "Ancillary %"], ["rentGrowthPct", "Rent growth %"]]],
@@ -53,8 +54,8 @@ export default function DealPage() {
   const busy = run.isPending || update.isPending;
   const reset = () => { setA(deal.assumptions); setPreview(null); };
   const change = (next:DealAssumptions) => { setPreview(null); setA(next); };
-  const issue = monthlyIssue(a);
-  const warn = () => toast({title:"Check monthly plan",description:issue,variant:"destructive"});
+  const issue = partnershipIssue(a)||monthlyIssue(a);
+  const warn = () => toast({title:"Check deal assumptions",description:issue,variant:"destructive"});
   const save = () => issue ? warn() : patch({ assumptions: a }, "Saved · re-underwritten");
   const runPreview = () => issue ? warn() : run.mutate({ id, data: { assumptionsOverride: a, buyBoxId: deal.buyBoxId ?? undefined } }, { onError: () => toast({title:"Could not calculate bid. Check the assumptions.",variant:"destructive"}), onSuccess: (rep) => { setPreview(rep); setPulse((p) => p + 1); toast({ title: "Scenario run", description: `${rep.verdict} · IRR ${pct(rep.metrics.leveredIrrPct)} (unsaved)` }); } });
   const excel = async () => {
@@ -132,6 +133,7 @@ export default function DealPage() {
       <p className="font-editorial text-[19px] italic mb-5 border-l-[3px] border-gold pl-4 text-foreground/90">“{r.verdictLine}”</p>
 
       <MonthlyPlan key={id} a={a} change={change} dirty={dirty} preview={!!preview} run={runPreview} save={save} reset={reset} busy={busy} flows={r.monthlyFlows}/>
+      <Partnership key={`partnership-${id}`} a={a} change={change} w={r.waterfall} dirty={dirty} preview={!!preview} run={runPreview} save={save} reset={reset} busy={busy} issue={issue}/>
       <BidCalculator report={r} values={a} box={boxes?.find(b=>b.versionTag===r.buyBoxVersion)} change={change} solve={runPreview} save={save} reset={reset} dirty={dirty} preview={!!preview} busy={busy} />
       <DealAnalyst key={JSON.stringify([id,deal.updatedAt,deal.documents,deal.checklist,deal.report.buyBoxVersion,deal.report.metrics])} id={id} unsaved={dirty || update.isPending} />
 

@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.3.0
  */
 import type { PartnerCashFlow } from './partnerCashFlow';
+import type { PartnershipOutcome } from './partnershipOutcome';
 import type { WaterfallTier } from './waterfallTier';
 
 export interface WaterfallResult {
@@ -15,6 +16,7 @@ export interface WaterfallResult {
   totalDistributions: number;
   lpDistributions: number;
   gpDistributions: number;
+  partnership?: PartnershipOutcome;
   gpPromoteDollars: number;
   lpIrrPct: number;
   gpIrrPct: number;

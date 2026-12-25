@@ -36,6 +36,18 @@ export interface DealAssumptionsRecord {
   ioMonths: number;
   minDscr: number;
   minDebtYieldPct: number;
+  partnership?: {
+    preferredPct: number;
+    couponPct: number;
+    catchupPct: number;
+    residualLpPct: number;
+    managementPct: number;
+    refiYear: number;
+    refiLtvPct: number;
+    refiRatePct: number;
+    refiCapPct: number;
+    refiFeePct: number;
+  };
   operatingPlan?: {
     enabled: boolean;
     rentRoll: {label:string;count:number;rent:number;market:number;start:number;pace:number;downtime:number;budget:number}[];

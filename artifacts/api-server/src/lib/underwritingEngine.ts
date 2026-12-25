@@ -1,3 +1,4 @@
+import { allocate } from "./partnership";
 import { effectiveRents, financeMonths, monthlyIrr, operatingMonths, renoBudget } from "./monthly";
 import { reverseUnderwrite } from "./reverseUnderwriting";
 import type {
@@ -206,6 +207,7 @@ export interface CoreDcfOutput {
     debtYieldPct: number;
   }>;
   waterfall: {
+    partnership?: ReturnType<typeof allocate>["partnership"];
     totalEquity: number;
     lpEquity: number;
     gpEquity: number;
@@ -321,7 +323,7 @@ export function projectDcf(
     monthlyPayment(seniorLoan, a.ratePct, a.amortYears) * 12;
 
   // Multi-year cash flows
-  const annual: {noi:number; debtService:number}[] = [];
+  const annual: {noi:number; debtService:number; egi:number; loanPayoff:number; totalUnleveredCf:number}[] = [];
   const cashFlows: CoreDcfOutput["cashFlows"] = [];
   const unleveredSeries: number[] = [-totalDevelopmentCost];
   const leveredSeries: number[] = [-totalEquity];
@@ -343,8 +345,8 @@ export function projectDcf(
       const debtService=rows.reduce((s,r)=>s+r.debtService,0);
       const cashFlowBeforeTax=ops.noi-debtService;
       totalOperatingCf+=cashFlowBeforeTax;
-      annual.push({noi:ops.noi,debtService});
       const {loanPayoff,exitProceedsNet}=rows[11];
+      annual.push({noi:ops.noi,debtService,egi:ops.egi,loanPayoff,totalUnleveredCf:ops.noi+exitProceedsNet});
       cashFlows.push({year,...ops,debtService,cashFlowBeforeTax,exitProceedsNet,loanPayoff,
         totalUnleveredCf:ops.noi+exitProceedsNet,totalLeveredCf:cashFlowBeforeTax+exitProceedsNet-loanPayoff,
         dscr:round2(debtService>0?ops.noi/debtService:0),debtYieldPct:round2(seniorLoan>0?ops.noi*100/seniorLoan:0)});
@@ -420,7 +422,7 @@ export function projectDcf(
     unleveredSeries.push(totalUnleveredCf);
     leveredSeries.push(totalLeveredCf);
 
-    annual.push({noi,debtService});
+    annual.push({noi,debtService,egi,loanPayoff,totalUnleveredCf});
     cashFlows.push({
       year: yr,
       pgi: Math.round(pgi),
@@ -457,7 +459,7 @@ export function runCoreDcf(
     hardCostDeltaPct?: number;
   },
 ): CoreDcfOutput {
-  const { monthlyFlows, holdYears, closingCosts, hardCosts, softCosts, contingency, totalDevelopmentCost,
+  const { monthlyFlows, annual, holdYears, closingCosts, hardCosts, softCosts, contingency, totalDevelopmentCost,
     exitCapPct, stabilizedNoi, y1Pgi, y1Opex, y1Capex, year1Noi, ltcConstrainedLoan,
     valuationBasis, ltvConstrainedLoan, dscrConstrainedLoan, debtYieldConstrainedLoan,
     binding, seniorLoan, totalEquity, ioAnnualDebtService, amortAnnualDebtService,
@@ -537,7 +539,7 @@ export function runCoreDcf(
 
   monthlyFlows?.forEach((row,i)=>{ row.lp=waterfallRun.lpSeries[i+1]; row.gp=waterfallRun.gpSeries[i+1]; });
   const annualPartner = (series:number[],year:number)=> monthlyFlows && year ? sum(series.slice(1+(year-1)*12,1+year*12)) : series[year];
-  const waterfall = {
+  const standardWaterfall = {
     // Includes any later-year shortfall funded pro rata by both partners.
     totalEquity: lpEquity + gpEquity,
     lpEquity,
@@ -591,6 +593,14 @@ export function runCoreDcf(
     ],
   };
 
+  const when=a.partnership?.refiYear ?? 0;
+  const waterfall:CoreDcfOutput["waterfall"] = a.partnership ? allocate(a,monthlyFlows ?? annual,totalEquity,
+    when ? monthlyFlows?.[when*12-1]?.balance ?? remainingLoanBalance(seniorLoan,a.ratePct,a.amortYears,Math.max(0,when*12-a.ioMonths)) : 0,
+    monthlyFlows?12:1) : standardWaterfall;
+  const allocations=waterfall.partnership?.rows;
+  if(allocations && monthlyFlows){
+    monthlyFlows.forEach((m,i)=>{const row=allocations[i+1];m.lp=row.lp;m.gp=row.gp;});
+  }
   return {
     totalDevelopmentCost: Math.round(totalDevelopmentCost),
     closingCosts: Math.round(closingCosts),
@@ -1185,11 +1195,14 @@ export function buildUnderwritingReport(params: {
     });
   }
 
+  const capital=core.waterfall.partnership;
+  const dollars=(n:number)=>`$${Math.round(n).toLocaleString("en-US")}`;
   const narrative = [
+    ...(capital ? [`Preferred equity: ${dollars(capital.preferredCapital)} at ${a.partnership!.couponPct}% simple cumulative; paid ${dollars(capital.preferredPaid)}, unpaid at sale ${dollars(capital.shortfall)}. GP catch-up ${dollars(capital.catchup)}. Sponsor fees ${dollars(capital.fees)}; net sponsor profit including fees ${dollars(capital.sponsorProfit)}. ${capital.refiYear?`Year ${capital.refiYear} interest-only refinance: ${dollars(capital.refiLoan)} less payoff ${dollars(capital.refiPayoff)} and fees ${dollars(capital.refiFees)} = ${dollars(capital.refiNet)} net. Partnership financing IRR ${capital.leveredIrrPct}%. Acquisition returns and offer exclude refinancing.`:''}`] : []),
     ...(bidOps ? [`Monthly model: ${a.operatingPlan!.rentRoll.length} rent roll lines, ${a.operatingPlan!.expenses.length} expense lines. $${renoBudget(a).toLocaleString("en-US")} in unit improvements funded at close. IRRs are annualized from monthly flows. Exit uses forward twelve-month NOI of $${Math.round(bidOps.forward).toLocaleString("en-US")}.`] : []),
     `${deal.dealName} (${deal.address}, ${deal.market}) is modeled as a ${units}-unit ${deal.strategy.replace(/_/g, " ")} ${deal.assetType} execution with a total development cost of $${(core.totalDevelopmentCost / 1e6).toFixed(2)}M ($${Math.round(costPerUnit).toLocaleString()}/unit, $${costPerSqft.toFixed(0)}/SF). Under the ${buyBox.name} (${buyBox.versionTag}) buy box, the deal scores ${total}/100 with a verdict of ${verdict}.`,
     `Over a ${a.holdYears}-year hold at ${a.rentGrowthPct.toFixed(1)}% annual rent growth and a ${a.exitCapPct.toFixed(2)}% exit cap, the asset projects ${core.stabilizedYocPct.toFixed(2)}% Stabilized Yield-on-Cost (+${core.devSpreadBps} bps spread to exit), ${core.unleveredIrrPct.toFixed(1)}% Unlevered IRR, ${core.leveredIrrPct.toFixed(1)}% Levered IRR, and ${core.equityMultiple.toFixed(2)}x Equity Multiple. Senior debt is constrained by ${core.debtSizing.bindingConstraint} at $${(core.seniorLoan / 1e6).toFixed(2)}M (${core.debtSizing.actualLtcPct}% LTC, ${core.debtSizing.stabilizedDscr.toFixed(2)}x stabilized DSCR, ${core.debtSizing.stabilizedDebtYieldPct.toFixed(1)}% Debt Yield).`,
-    `Equity capitalization requires $${(core.totalEquity / 1e6).toFixed(2)}M (${a.lpEquitySplitPct}% LP / ${100 - a.lpEquitySplitPct}% GP), generating ${core.waterfall.lpIrrPct.toFixed(1)}% net LP IRR (${core.waterfall.lpEquityMultiple.toFixed(2)}x EMx) and ${core.waterfall.gpIrrPct.toFixed(1)}% GP IRR with $${(core.waterfall.gpPromoteDollars / 1e6).toFixed(2)}M in sponsor promote. ${targetOffer ? `Opening $${openingOffer.toLocaleString("en-US")}, target $${targetOffer.toLocaleString("en-US")}, maximum allowable offer $${ceilingOffer.toLocaleString("en-US")} (${bidAnalysis.binding}).` : `No bid. ${bidAnalysis.reason || 'Check the asking price.'}`}`,
+    `Equity capitalization requires $${(core.totalEquity / 1e6).toFixed(2)}M (${capital?"common split: ":""}${a.lpEquitySplitPct}% LP / ${100 - a.lpEquitySplitPct}% GP), generating ${core.waterfall.lpIrrPct.toFixed(1)}% net LP IRR (${core.waterfall.lpEquityMultiple.toFixed(2)}x EMx) and ${core.waterfall.gpIrrPct.toFixed(1)}% GP IRR with $${(core.waterfall.gpPromoteDollars / 1e6).toFixed(2)}M in sponsor promote. ${targetOffer ? `Opening $${openingOffer.toLocaleString("en-US")}, target $${targetOffer.toLocaleString("en-US")}, maximum allowable offer $${ceilingOffer.toLocaleString("en-US")} (${bidAnalysis.binding}).` : `No bid. ${bidAnalysis.reason || 'Check the asking price.'}`}`,
   ];
 
   return {
@@ -1292,8 +1305,8 @@ ${report.narrative.map((p) => `${p}\n`).join("\n")}
 | Component | Amount | % of Cost / Notes |
 |---|---:|---|
 | Senior Debt (${d.bindingConstraint}) | $${m.seniorLoan.toLocaleString()} | ${d.actualLtcPct.toFixed(1)}% LTC · ${deal.assumptions.ratePct.toFixed(2)}% · ${deal.assumptions.ioMonths}m IO |
-| LP Equity (${deal.assumptions.lpEquitySplitPct}%) | $${w.lpEquity.toLocaleString()} | Net LP IRR: ${w.lpIrrPct.toFixed(1)}% · ${w.lpEquityMultiple.toFixed(2)}x EMx |
-| GP Co-Invest (${100 - deal.assumptions.lpEquitySplitPct}%) | $${w.gpEquity.toLocaleString()} | GP IRR: ${w.gpIrrPct.toFixed(1)}% · Promote: $${w.gpPromoteDollars.toLocaleString()} |
+${w.partnership?`| Preferred capital | $${Math.round(w.partnership.preferredCapital).toLocaleString()} | Senior to common equity |\n`:""}| LP Equity (${deal.assumptions.lpEquitySplitPct}% of common) | $${Math.round(-w.partnerCashFlows[0].lp).toLocaleString()} | Net LP IRR: ${w.lpIrrPct.toFixed(1)}% · ${w.lpEquityMultiple.toFixed(2)}x EMx |
+| GP Co-Invest (${100 - deal.assumptions.lpEquitySplitPct}% of common) | $${Math.round(-w.partnerCashFlows[0].gp).toLocaleString()} | GP IRR: ${w.gpIrrPct.toFixed(1)}% · Promote: $${Math.round(w.gpPromoteDollars).toLocaleString()} |
 | **Total Capitalization** | **$${m.totalDevelopmentCost.toLocaleString()}** | **100.0%** |
 
 ## 3. Scenario Matrix (Bear / Base / Bull)

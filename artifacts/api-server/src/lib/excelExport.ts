@@ -156,7 +156,7 @@ export async function buildExcelUnderwritingModel(
     for(const e of plan.expenses)ex.addRow([e.label,e.growthPct/100,e.trailing,e.broker,e.reset,...years.map(y=>annualExpense(e,y.year-1))]);
     ex.getColumn(2).numFmt=pctFmt;
     ex.addRow(['Total','','','','',...years.map(y=>y.opex)]).font={bold:true};
-    const t=tab('Monthly DCF',['Month','Offline','At market','Funded draws','Gross rent','Vacancy + concessions','Ancillary','EGI','OpEx','Reserves','NOI','Interest','Principal','Debt service','End balance','Net sale','Loan payoff','Unlevered CF','Levered CF','LP','GP','Vacant units','Vacancy loss','Concessions']);
+    const t=tab('Monthly DCF',['Month','Offline','At market','Funded draws','Gross rent','Vacancy + concessions','Ancillary','EGI','OpEx','Reserves','NOI','Interest','Principal','Debt service','End balance','Net sale','Loan payoff','Unlevered CF','Levered CF','LP (partner terms)','GP (partner terms)','Vacant units','Vacancy loss','Concessions']);
     const initial = report.waterfall.partnerCashFlows[0];
     t.addRow([0,...Array(16).fill(null),-m.totalDevelopmentCost,-m.totalEquity,initial.lp,initial.gp]);
     for(const r of months)t.addRow([r.month,r.offline,r.completed,r.renovation,r.pgi,r.vacancyAndConcessions,r.ancillaryIncome,r.egi,r.opex,r.capexReserves,r.noi,r.interest,r.principal,r.debtService,r.balance,r.exitProceedsNet,r.loanPayoff,r.totalUnleveredCf,r.totalLeveredCf,r.lp,r.gp,r.vacant,r.vacancy,r.concessions]);
@@ -327,13 +327,14 @@ export async function buildExcelUnderwritingModel(
     r.getCell(6).numFmt = currencyFmt;
   });
 
+  const endTier=report.waterfall.tiers.length+1;
   const totRow = s4.addRow([
     "Total Distributions",
     "",
     "",
-    { formula: "SUM(D2:D5)" },
-    { formula: "SUM(E2:E5)" },
-    { formula: "SUM(F2:F5)" },
+    { formula: `SUM(D2:D${endTier})` },
+    { formula: `SUM(E2:E${endTier})` },
+    { formula: `SUM(F2:F${endTier})` },
   ]);
   totRow.font = { bold: true };
   totRow.getCell(4).numFmt = currencyFmt;
@@ -366,6 +367,18 @@ export async function buildExcelUnderwritingModel(
   irr.getCell(4).numFmt = pctFmt;
   irr.getCell(5).numFmt = pctFmt;
 
+  const cap=report.waterfall.partnership;
+  if(cap && a.partnership){
+    const t=wb.addWorksheet('Partnership',{views:[{state:'frozen',xSplit:1,ySplit:1}]});
+    const headers=[months?'Month':'Year','Equity cash','Net refi¹','Debt service¹','Exit payoff¹','Sponsor fees','Preferred CF','Unpaid coupon','Pref balance','LP','GP','Catch-up in GP','Check'];
+    t.columns=headers.map((_,i)=>({width:i===0?30:19}));
+    t.addRow(headers).eachCell(c=>{c.fill=headerFill;c.font=headerFont});
+    for(const r of cap.rows){const n=r.period+2;t.addRow([r.period,r.available,r.refi,r.service,r.payoff,r.fees,r.preferred,r.accrued,r.outstanding,r.lp,r.gp,r.catchup,{formula:`ROUND(B${n}-F${n}-G${n}-J${n}-K${n},2)`}]);}
+    for(let i=2;i<=13;i++)t.getColumn(i).numFmt=currencyFmt;
+    t.addRow(['¹ Already included in equity cash. The property DCF and bid exclude refinancing.']);
+    for(const [label,val] of [['Preferred shortfall',cap.shortfall],['Sponsor net profit',cap.sponsorProfit],['Refinance loan',cap.refiLoan],['Original loan retired',cap.refiPayoff],['Refinance fees',cap.refiFees],['Promote',report.waterfall.gpPromoteDollars]])t.addRow([label,val]);
+    for(const [key,val] of Object.entries(a.partnership))t.addRow([key,val]).getCell(2).numFmt='0.00';
+  }
   // ── TAB 5: Sensitivity & Audit ────────────────────────────────────────
   const s5 = wb.addWorksheet("Sensitivity & Audit");
   s5.columns = [

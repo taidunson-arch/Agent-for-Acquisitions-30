@@ -110,6 +110,91 @@ export const Verdict = {
   PASS: 'PASS',
 } as const;
 
+export interface PartnershipTerms {
+  /**
+     * @minimum 0
+     * @maximum 90
+     */
+  preferredPct: number;
+  /**
+     * @minimum 0
+     * @maximum 50
+     */
+  couponPct: number;
+  /**
+     * @minimum 0
+     * @maximum 90
+     */
+  catchupPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  residualLpPct: number;
+  /**
+     * @minimum 0
+     * @maximum 10
+     */
+  managementPct: number;
+  /**
+     * @minimum 0
+     * @maximum 9
+     */
+  refiYear: number;
+  /**
+     * @minimum 0
+     * @maximum 90
+     */
+  refiLtvPct: number;
+  /**
+     * @minimum 0
+     * @maximum 40
+     */
+  refiRatePct: number;
+  /**
+     * @minimum 0
+     * @maximum 30
+     */
+  refiCapPct: number;
+  /**
+     * @minimum 0
+     * @maximum 10
+     */
+  refiFeePct: number;
+}
+
+export interface AllocationPeriod {
+  period: number;
+  available: number;
+  preferred: number;
+  accrued: number;
+  outstanding: number;
+  lp: number;
+  gp: number;
+  catchup: number;
+  fees: number;
+  refi: number;
+  service: number;
+  payoff: number;
+}
+
+export interface PartnershipOutcome {
+  preferredCapital: number;
+  preferredPaid: number;
+  preferredIrrPct: number;
+  shortfall: number;
+  fees: number;
+  sponsorProfit: number;
+  catchup: number;
+  refiLoan: number;
+  refiPayoff: number;
+  refiFees: number;
+  refiNet: number;
+  refiYear: number;
+  leveredIrrPct: number;
+  rows: AllocationPeriod[];
+}
+
 export type OperatingPlanRentRollItem = {
   /**
      * @minLength 1
@@ -246,6 +331,7 @@ export interface DealAssumptions {
   ioMonths: number;
   minDscr: number;
   minDebtYieldPct: number;
+  partnership?: PartnershipTerms;
   operatingPlan?: OperatingPlan;
   /**
      * @minimum 0
@@ -377,6 +463,7 @@ export interface WaterfallResult {
   totalDistributions: number;
   lpDistributions: number;
   gpDistributions: number;
+  partnership?: PartnershipOutcome;
   gpPromoteDollars: number;
   lpIrrPct: number;
   gpIrrPct: number;

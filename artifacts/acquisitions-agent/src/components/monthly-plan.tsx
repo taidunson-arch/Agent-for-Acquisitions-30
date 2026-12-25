@@ -528,8 +528,8 @@ export function MonthlyLedger({ rows }: { rows: MonthlyFlow[] }) {
     ["loanPayoff", "Payoff"],
     ["totalUnleveredCf", "Unlevered CF"],
     ["totalLeveredCf", "Levered CF"],
-    ["lp", "LP"],
-    ["gp", "GP"],
+    ["lp", "LP · partner terms"],
+    ["gp", "GP · partner terms"],
   ];
   return (
     <div className="min-w-0">

@@ -8,6 +8,7 @@
 
 export * from './advantageLever';
 export * from './advantageLeverKind';
+export * from './allocationPeriod';
 export * from './analystInput';
 export * from './analystInputMode';
 export * from './analystReview';
@@ -55,6 +56,8 @@ export * from './operatingPlan';
 export * from './operatingPlanExpensesItem';
 export * from './operatingPlanRentRollItem';
 export * from './partnerCashFlow';
+export * from './partnershipOutcome';
+export * from './partnershipTerms';
 export * from './portfolioConcentrationCheck';
 export * from './portfolioSummary';
 export * from './reconciliationCheck';

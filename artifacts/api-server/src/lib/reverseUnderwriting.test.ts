@@ -224,3 +224,75 @@ test("monthly turns, annual totals, forward exit and bid reconcile", () => {
     report().metrics,
   );
 });
+
+const terms = {
+  preferredPct: 20,
+  couponPct: 10,
+  managementPct: 1,
+  catchupPct: 20,
+  residualLpPct: 60,
+  refiYear: 3,
+  refiRatePct: 6,
+  refiCapPct: 5.5,
+  refiLtvPct: 65,
+  refiFeePct: 1,
+};
+const nearCash = (a: number, b: number) =>
+  assert.ok(Math.abs(a - b) < 0.0001, `${a} vs ${b}`);
+for (const monthly of [false, true])
+  test(`partnership reconciles ${monthly ? "monthly" : "annual"} refinance without repricing acquisition`, () => {
+    const operatingPlan = monthly
+      ? {
+          enabled: true,
+          rentRoll: [
+            {
+              label: "All",
+              count: 168,
+              rent: 1465,
+              market: 1745,
+              start: 2,
+              pace: 14,
+              downtime: 1,
+              budget: 5000,
+            },
+          ],
+          expenses: [{ label: "All", annualCost: 1100000, growthPct: 3 }],
+        }
+      : undefined;
+    const r = report({ partnership: terms, operatingPlan });
+    const std = report({ operatingPlan });
+    assert.deepEqual(r.bidAnalysis, std.bidAnalysis);
+    assert.deepEqual(r.metrics, std.metrics);
+    const w = r.waterfall,
+      c = w.partnership!,
+      frequency = monthly ? 12 : 1;
+    assert.equal(c.rows.length, 5 * frequency + 1);
+    nearCash(c.refiNet, c.refiLoan * 0.99 - c.refiPayoff);
+    nearCash(c.rows[3 * frequency].refi, c.refiNet);
+    nearCash(
+      c.rows[3 * frequency + 1].service,
+      (c.refiLoan * 0.06) / frequency,
+    );
+    nearCash(c.rows.at(-1)!.payoff, c.refiLoan);
+    nearCash(c.preferredCapital, r.metrics.totalEquity * 0.2);
+    nearCash(c.sponsorProfit, w.gpDistributions - w.gpEquity + c.fees);
+    for (const row of c.rows) {
+      nearCash(row.available, row.lp + row.gp + row.fees + row.preferred);
+      if (monthly && row.period) {
+        nearCash(row.lp, r.monthlyFlows![row.period - 1].lp);
+        nearCash(row.gp, r.monthlyFlows![row.period - 1].gp);
+      }
+    }
+    nearCash(
+      w.tiers.reduce((s, t) => s + t.totalDollars, 0),
+      w.totalDistributions,
+    );
+    nearCash(
+      w.partnerCashFlows.reduce((s, t) => s + t.lp, 0),
+      w.lpDistributions - w.lpEquity,
+    );
+    nearCash(
+      w.partnerCashFlows.reduce((s, t) => s + t.gp, 0),
+      w.gpDistributions - w.gpEquity,
+    );
+  });

@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.3.0
  */
 import type { OperatingPlan } from './operatingPlan';
+import type { PartnershipTerms } from './partnershipTerms';
 
 export interface DealAssumptions {
   askingPrice: number;
@@ -35,6 +36,7 @@ export interface DealAssumptions {
   ioMonths: number;
   minDscr: number;
   minDebtYieldPct: number;
+  partnership?: PartnershipTerms;
   operatingPlan?: OperatingPlan;
   /**
      * @minimum 0
