@@ -18,6 +18,27 @@ tags:
   - name: buyboxes
     description: Versioned Buy Box investment criteria
 paths:
+  /portfolio/risk:
+    post:
+      operationId: simulateRisk
+      tags: [portfolio]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RiskScenario' }
+      responses:
+        '200':
+          description: Seeded simulation at saved asking prices and conditional offers
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RiskReport' }
+        '400':
+          description: Invalid inputs
+        '404':
+          description: Missing deal
+        '429':
+          description: Simulation busy
   /deals/{id}/execution:
     get:
       operationId: getExecution
@@ -691,6 +712,58 @@ components:
         basis: { type: number }
         prefShortfall: { type: number }
         warnings: { type: array, maxItems: 500, items: { type: string } }
+    RiskScenario:
+      type: object
+      required: [ids, target, rent, vacancy, expenses, rate, exit, confidence, seed]
+      properties:
+        ids: { type: array, minItems: 1, maxItems: 20, items: { type: string, minLength: 1, maxLength: 120 } }
+        target: { type: number, minimum: 0, maximum: 60 }
+        rent: { type: number, minimum: 0, maximum: 40 }
+        vacancy: { type: number, minimum: 0, maximum: 20 }
+        expenses: { type: number, minimum: 0, maximum: 50 }
+        rate: { type: number, minimum: 0, maximum: 600 }
+        exit: { type: number, minimum: 0, maximum: 400 }
+        confidence: { type: number, minimum: 1, maximum: 100 }
+        seed: { type: integer, minimum: 1, maximum: 2147483647 }
+    RiskOutcomes:
+      type: object
+      required: [loss, hit, breach, joint, meanLoss, tailLoss, equity, profit, irr, npv, missingIrr]
+      properties:
+        loss: { type: number }
+        hit: { type: number }
+        breach: { type: number }
+        joint: { type: number }
+        meanLoss: { type: number }
+        tailLoss: { type: number }
+        equity: { type: number }
+        profit: { type: array, items: { type: number } }
+        irr: { type: array, items: { type: number } }
+        npv: { type: array, items: { type: number } }
+        missingIrr: { type: integer }
+    RiskDeal:
+      type: object
+      required: [id, name, market, box, ask, ceiling, offer, atOffer, nextDollar, hurdle, hold, outcomes]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        market: { type: string }
+        box: { type: string }
+        ask: { type: number }
+        ceiling: { type: number }
+        offer: { type: number }
+        atOffer: { type: number }
+        nextDollar: { type: number }
+        hurdle: { type: number }
+        hold: { type: number }
+        outcomes: { $ref: "#/components/schemas/RiskOutcomes" }
+    RiskReport:
+      type: object
+      required: [generated, trials, deals, portfolio]
+      properties:
+        generated: { type: string }
+        trials: { type: integer }
+        deals: { type: array, items: { $ref: "#/components/schemas/RiskDeal" } }
+        portfolio: { $ref: "#/components/schemas/RiskOutcomes" }
     PortfolioScenario:
       type: object
       required: [rate, rent, delay, exit, discount]

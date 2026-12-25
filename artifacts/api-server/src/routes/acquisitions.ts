@@ -1,3 +1,4 @@
+import risk from "./risk";
 import {resolveBuyBox} from "./buyBox";
 import execution from "./execution";
 import {candidate} from "../lib/strategy";
@@ -53,6 +54,7 @@ router.use(async (_req, _res, next) => {
 });
 
 router.use(execution);
+router.use(risk);
 
 function serializeBuyBox(b: BuyBoxRow) {
   return {

@@ -235,6 +235,92 @@ export interface TermsReport {
   cases: FinancingCase[];
 }
 
+export interface RiskScenario {
+  /**
+     * @minItems 1
+     * @maxItems 20
+     * @items.minLength 1
+     * @items.maxLength 120
+     */
+  ids: string[];
+  /**
+     * @minimum 0
+     * @maximum 60
+     */
+  target: number;
+  /**
+     * @minimum 0
+     * @maximum 40
+     */
+  rent: number;
+  /**
+     * @minimum 0
+     * @maximum 20
+     */
+  vacancy: number;
+  /**
+     * @minimum 0
+     * @maximum 50
+     */
+  expenses: number;
+  /**
+     * @minimum 0
+     * @maximum 600
+     */
+  rate: number;
+  /**
+     * @minimum 0
+     * @maximum 400
+     */
+  exit: number;
+  /**
+     * @minimum 1
+     * @maximum 100
+     */
+  confidence: number;
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  seed: number;
+}
+
+export interface RiskOutcomes {
+  loss: number;
+  hit: number;
+  breach: number;
+  joint: number;
+  meanLoss: number;
+  tailLoss: number;
+  equity: number;
+  profit: number[];
+  irr: number[];
+  npv: number[];
+  missingIrr: number;
+}
+
+export interface RiskDeal {
+  id: string;
+  name: string;
+  market: string;
+  box: string;
+  ask: number;
+  ceiling: number;
+  offer: number;
+  atOffer: number;
+  nextDollar: number;
+  hurdle: number;
+  hold: number;
+  outcomes: RiskOutcomes;
+}
+
+export interface RiskReport {
+  generated: string;
+  trials: number;
+  deals: RiskDeal[];
+  portfolio: RiskOutcomes;
+}
+
 export interface PortfolioScenario {
   /**
      * @minimum 0

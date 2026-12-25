@@ -8,6 +8,95 @@
 import * as zod from 'zod';
 
 
+export const simulateRiskBodyIdsItemMin = 1;
+export const simulateRiskBodyIdsItemMax = 120;
+
+export const simulateRiskBodyIdsMin = 1;
+export const simulateRiskBodyIdsMax = 20;
+
+export const simulateRiskBodyTargetMin = 0;
+export const simulateRiskBodyTargetMax = 60;
+
+export const simulateRiskBodyRentMin = 0;
+export const simulateRiskBodyRentMax = 40;
+
+export const simulateRiskBodyVacancyMin = 0;
+export const simulateRiskBodyVacancyMax = 20;
+
+export const simulateRiskBodyExpensesMin = 0;
+export const simulateRiskBodyExpensesMax = 50;
+
+export const simulateRiskBodyRateMin = 0;
+export const simulateRiskBodyRateMax = 600;
+
+export const simulateRiskBodyExitMin = 0;
+export const simulateRiskBodyExitMax = 400;
+
+export const simulateRiskBodyConfidenceMin = 1;
+export const simulateRiskBodyConfidenceMax = 100;
+
+export const simulateRiskBodySeedMin = 1;
+export const simulateRiskBodySeedMax = 2147483647;
+
+
+
+export const SimulateRiskBody = zod.object({
+  "ids": zod.array(zod.string().min(simulateRiskBodyIdsItemMin).max(simulateRiskBodyIdsItemMax)).min(simulateRiskBodyIdsMin).max(simulateRiskBodyIdsMax),
+  "target": zod.number().min(simulateRiskBodyTargetMin).max(simulateRiskBodyTargetMax),
+  "rent": zod.number().min(simulateRiskBodyRentMin).max(simulateRiskBodyRentMax),
+  "vacancy": zod.number().min(simulateRiskBodyVacancyMin).max(simulateRiskBodyVacancyMax),
+  "expenses": zod.number().min(simulateRiskBodyExpensesMin).max(simulateRiskBodyExpensesMax),
+  "rate": zod.number().min(simulateRiskBodyRateMin).max(simulateRiskBodyRateMax),
+  "exit": zod.number().min(simulateRiskBodyExitMin).max(simulateRiskBodyExitMax),
+  "confidence": zod.number().min(simulateRiskBodyConfidenceMin).max(simulateRiskBodyConfidenceMax),
+  "seed": zod.int().min(simulateRiskBodySeedMin).max(simulateRiskBodySeedMax)
+})
+
+export const SimulateRiskResponse = zod.object({
+  "generated": zod.string(),
+  "trials": zod.int(),
+  "deals": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "market": zod.string(),
+  "box": zod.string(),
+  "ask": zod.number(),
+  "ceiling": zod.number(),
+  "offer": zod.number(),
+  "atOffer": zod.number(),
+  "nextDollar": zod.number(),
+  "hurdle": zod.number(),
+  "hold": zod.number(),
+  "outcomes": zod.object({
+  "loss": zod.number(),
+  "hit": zod.number(),
+  "breach": zod.number(),
+  "joint": zod.number(),
+  "meanLoss": zod.number(),
+  "tailLoss": zod.number(),
+  "equity": zod.number(),
+  "profit": zod.array(zod.number()),
+  "irr": zod.array(zod.number()),
+  "npv": zod.array(zod.number()),
+  "missingIrr": zod.int()
+})
+})),
+  "portfolio": zod.object({
+  "loss": zod.number(),
+  "hit": zod.number(),
+  "breach": zod.number(),
+  "joint": zod.number(),
+  "meanLoss": zod.number(),
+  "tailLoss": zod.number(),
+  "equity": zod.number(),
+  "profit": zod.array(zod.number()),
+  "irr": zod.array(zod.number()),
+  "npv": zod.array(zod.number()),
+  "missingIrr": zod.int()
+})
+})
+
+
 export const GetExecutionParams = zod.object({
   "id": zod.coerce.string()
 })

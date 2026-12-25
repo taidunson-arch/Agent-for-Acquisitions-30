@@ -85,6 +85,7 @@ export default function DealPage() {
           <select data-testid="select-buybox" className="field !w-auto max-w-full font-mono text-xs" value={deal.buyBoxId ?? ""} disabled={busy || dirty} onChange={(e) => patch({ buyBoxId: e.target.value || null }, "Buy box applied · re-underwritten")}>
             <option value="">Default buy box</option>{boxes?.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.versionTag})</option>)}
           </select>
+          <Btn variant="line" disabled={busy||dirty} onClick={()=>navigate(`/risk/${id}`)}>Monte Carlo</Btn>
           <Btn disabled={busy||dirty} onClick={()=>navigate(`/execution/${id}`)}>Execution</Btn>
           {marketKey(deal.market)&&<Btn variant="line" disabled={busy||dirty} onClick={()=>navigate(`/markets/${marketKey(deal.market)}?deal=${id}`)}>Market check</Btn>}
           <Btn variant="line" disabled={busy||dirty} onClick={()=>navigate(`/intake/${id}`)}>Broker package</Btn>

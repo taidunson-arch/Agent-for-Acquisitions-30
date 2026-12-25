@@ -325,3 +325,11 @@ test('loan assumption replaces senior debt and early maturity requires capital',
 test('credit, preferred contribution and coupon do not reprice underwriting',()=>{
  const [loan,pref]=compare(deal,buyBox,{...proposal,credit:100000,preferred:1000000});assert.equal(pref.basis,report().metrics.totalDevelopmentCost-100000);assert.equal(pref.equity,loan.equity-1000000);assert.equal(loan.firstCash-pref.firstCash,90000);assert.equal(pref.prefShortfall,0);assert.throws(()=>compare(deal,buyBox,{...proposal,preferred:30000000}));
 });
+
+import {simulate} from './risk/simulation';
+test('zero volatility reproduces monthly deal cash flows and bid ceiling without refinancing',async()=>{
+ const assumptions={...base,operatingPlan:{enabled:true,rentRoll:[{label:'All',count:168,rent:1465,market:1745,start:2,pace:14,downtime:1,budget:5000}],expenses:[{label:'Expenses',annualCost:1000000,growthPct:3}]}};
+ const reference=report(assumptions);
+ const result=await simulate([{deal:{...deal,market:'Raleigh, NC',assumptions},box:buyBox}],{ids:[deal.id],rate:0,exit:0,expenses:0,rent:0,vacancy:0,target:15,confidence:80,seed:42});
+ const row=result.deals[0];assert.equal(result.trials,10000);assert.equal(row.ceiling,reference.metrics.ceilingOffer);assert.equal(row.offer,row.ceiling);assert.ok(Math.abs(row.outcomes.irr[2]-reference.metrics.leveredIrrPct)<.01);assert.equal(row.outcomes.profit[0],row.outcomes.profit[4]);
+});

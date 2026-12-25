@@ -56,6 +56,8 @@ import type {
   OfferTerms,
   PortfolioScenario,
   PortfolioSummary,
+  RiskReport,
+  RiskScenario,
   StrategyCandidate,
   TermsReport,
   UnderwriteScenarioInput,
@@ -108,6 +110,74 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getSimulateRiskUrl = () => {
+
+
+
+
+  return `/api/portfolio/risk`
+}
+
+export const simulateRisk = async (riskScenario: RiskScenario, options?: Parameters<typeof customFetch>[1]): Promise<RiskReport> => {
+
+  return customFetch<RiskReport>(getSimulateRiskUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(riskScenario)
+  }
+);}
+
+
+
+
+
+export const getSimulateRiskMutationKey = () => ['simulateRisk'] as const;
+
+export const getSimulateRiskMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof simulateRisk>>, TError,SimulateRiskMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof simulateRisk>>, TError,SimulateRiskMutationVariables, TContext> => {
+
+const mutationKey = getSimulateRiskMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof simulateRisk>>, SimulateRiskMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  simulateRisk(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SimulateRiskMutationResult = NonNullable<Awaited<ReturnType<typeof simulateRisk>>>
+    export type SimulateRiskMutationBody = BodyType<RiskScenario>
+    export type SimulateRiskMutationError = ErrorType<void>
+    export type SimulateRiskMutationVariables = {data: BodyType<RiskScenario>}
+
+    export const useSimulateRisk = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof simulateRisk>>, TError,SimulateRiskMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof simulateRisk>>,
+        TError,
+        SimulateRiskMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSimulateRiskMutationOptions(options), queryClient);
+    }
 
 export const getGetExecutionUrl = (id: string,) => {
 
